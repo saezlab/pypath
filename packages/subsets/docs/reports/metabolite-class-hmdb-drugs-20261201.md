@@ -39,6 +39,10 @@ The section "What this means for the decisions" lists what the figures
 suggest. The section "The decisions taken" gives the filter that the plan
 adopted, with its figures.
 
+**Step 1 of the filter is now built.** It removes 7,217 drug molecules from
+the HMDB part of the subset, 2.6% of it. The section "Step 1 in practice"
+gives the details.
+
 **This version of the report.** The first version counted a reaction in KEGG,
 Rhea, Recon3D or metatlas as evidence that a drug is also a metabolite. The
 plan decided against this: a reaction that breaks down a drug does not make
@@ -390,6 +394,61 @@ among them resolvin E1, maresin 1 and 25-hydroxyvitamin D2. So they keep
 protecting. A rule that removes molecules with only a xenobiotic role would
 catch 404 molecules beyond ChEMBL, against 2,123 for step 2, so it cannot
 replace step 2.
+
+## Step 1 in practice
+
+Step 1 of the filter, the ChEMBL clinical phase, is now in the code (`pypath`
+commits `903f1b739`, `d0de1d722` and `9f7ced338`). We built the subset with it
+over release 2026.11.27, as a trial. The published subset of that release does
+not change. The filter reaches the data in the next release.
+
+**The filter removes 7,217 drug molecules.** Before the filter, the HMDB part
+of the subset holds 272,373 molecules. After it, 265,156 remain. The removed
+molecules are 2.6% of the HMDB part. They bring in 356,108 of the 1,349,547
+relations that pass the HMDB filter, about one relation in four.
+
+| | Molecules |
+|---|---|
+| In the HMDB part before the filter | 272,373 |
+| Removed by the filter | 7,217 |
+| In the HMDB part after the filter | 265,156 |
+
+The removed molecules are of two kinds:
+
+- 3,328 have their own HMDB record.
+- 3,889 are other forms of these molecules, such as a salt, a charged form or
+  a mirror-image form. They were in the subset only because they share a
+  structure with an HMDB molecule, so they go with it.
+
+**Most removed molecules are approved drugs.** All of them reached at least
+phase 1 of clinical trials:
+
+| Highest clinical phase in ChEMBL | Molecules removed |
+|---|---|
+| Phase 4, approved | 3,776 |
+| Phase 3 | 1,043 |
+| Phase 2 | 2,186 |
+| Phase 1 | 212 |
+| **All** | **7,217** |
+
+**Most have the HMDB status `detected`.** 4,623 are `detected`, 2,443
+`expected`, 150 `quantified` and 1 `predicted`.
+
+**The filter keeps the drugs that are also metabolites.** The HMDB part holds
+9,525 molecules that reached a clinical trial. The filter keeps 2,308 of them,
+because ChEBI calls them metabolites. Examples are cortisol and estradiol.
+
+**The build agrees with this report.** The molecules that the build removes
+are exactly the 7,217 molecules that the section "Follow-up 1" counts for
+ChEMBL. No other molecule changes its class.
+
+**A check by hand confirms the result.** We drew 50 removed molecules at
+random and checked each one. 46 are not metabolites. They are man-made
+medicines, their salts and charged forms, and man-made copies of natural
+molecules. Two are natural products that are also drugs: ingenol mebutate,
+from a plant, and exendin-4, from the venom of a lizard. Two are forms of
+plant alkaloids whose structure is not clear. The plan asked for at least 45
+of 50, so the filter passes.
 
 ## Inputs
 
