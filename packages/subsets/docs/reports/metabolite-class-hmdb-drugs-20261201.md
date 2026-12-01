@@ -8,35 +8,42 @@ The `metabolite_class` subset treats every molecule in HMDB as a metabolite.
 HMDB also lists many drugs. This report asks two questions. How many drugs get
 into the subset through HMDB? How much of the filtered network do they bring?
 
-**Answer.** About 1 molecule in 35 that HMDB lets in is a drug with no other
-sign that it is a metabolite. These drugs are few, but they have many
-connections. They bring in one quarter of the relations that pass the HMDB
-filter.
+**Answer.** About 1 molecule in 33 that HMDB lets in is a drug that ChEBI
+does not also call a metabolite. These drugs are few, but they have many
+connections. They bring in almost one third of the relations that pass the
+HMDB filter.
 
 | Measure | Count | Share |
 |---|---|---|
 | Molecules that HMDB lets in | 272,373 | 100% |
 | Molecules with drug evidence | 12,849 | 4.7% |
-| Drugs with no other metabolite evidence ("drug only") | 7,746 | 2.8% |
+| Drugs with no other metabolite evidence ("drug only") | 8,368 | 3.1% |
 | Relations that pass the HMDB filter | 1,349,547 | 100% |
-| Relations that pass only because of a "drug only" molecule | 338,787 | 25% |
+| Relations that pass only because of a "drug only" molecule | 418,635 | 31% |
 
 **The HMDB status does not remove the drugs well.** Most of the "drug only"
 molecules have the status `detected`. That status sits near the top of the
 four HMDB statuses. A filter that keeps only `detected` and `quantified`
 molecules keeps most of the drugs.
 
-**ChEMBL alone finds most of the drugs.** It finds 87% of the "drug only"
+**ChEMBL alone finds most of the drugs.** It finds 86% of the "drug only"
 molecules, and it is already in the release. The section "Follow-up 1" gives
 the details.
 
-**Few drugs are true metabolites.** About 400 "drug only" molecules are also
+**Few drugs are true metabolites.** About 490 "drug only" molecules are also
 something else, such as a salt, a pesticide or a food additive. Most of these
 are not metabolites either. The body makes only a small number of them, such
 as heparin. The section "Follow-up 2" gives the details.
 
-This report gives figures and does not decide. The section "What
-this means for the decisions" lists what the figures suggest.
+The section "What this means for the decisions" lists what the figures
+suggest. The section "The decisions taken" gives the filter that the plan
+adopted, with its figures.
+
+**This version of the report.** The first version counted a reaction in KEGG,
+Rhea, Recon3D or metatlas as evidence that a drug is also a metabolite. The
+plan decided against this: a reaction that breaks down a drug does not make
+the drug a metabolite. So only ChEBI counts as other evidence now. The first
+version found 7,746 "drug only" molecules and 338,787 relations.
 
 ## Background for readers new to this
 
@@ -83,12 +90,14 @@ We used two independent sources of drug evidence:
    when it reached phase 1 or higher.
 
 Some drugs are also natural metabolites. Examples are estradiol and ATP. So
-we also looked for **other metabolite
-evidence**. This is evidence that the molecule is a metabolite for a reason
-other than HMDB:
+we also looked for **other metabolite evidence**: ChEBI gives the molecule the
+role "metabolite" or a role below it. This includes the roles for metabolites
+of other species and the xenobiotic roles, such as "drug metabolite". A
+molecule counts when it or another member of its group has such a role.
 
-- ChEBI gives it the role "metabolite" or a role below it, or
-- a reaction in KEGG, Rhea, Recon3D or metatlas uses it or makes it.
+A reaction in KEGG, Rhea, Recon3D or metatlas does not count. Many drugs
+take part in reactions that break them down, for example methotrexate,
+aspirin, metformin and tamoxifen.
 
 A molecule with drug evidence and no other metabolite evidence is "drug only"
 in this report.
@@ -108,11 +117,11 @@ pass the filter.
 
 | HMDB status | Molecules | ChEBI drug role | ChEMBL phase 1–4 | ChEMBL phase 4 (approved) | Any drug evidence | Also other metabolite evidence | Drug only | Drug-only share |
 |---|---|---|---|---|---|---|---|---|
-| `quantified` | 10,031 | 1,349 | 1,336 | 724 | 1,906 | 1,824 | 82 | 0.8% |
-| `detected` | 37,292 | 3,882 | 5,347 | 1,940 | 6,992 | 1,887 | 5,105 | 13.7% |
-| `expected` | 128,993 | 3,086 | 2,840 | 2,259 | 3,944 | 1,386 | 2,558 | 2.0% |
+| `quantified` | 10,031 | 1,349 | 1,336 | 724 | 1,906 | 1,718 | 188 | 1.9% |
+| `detected` | 37,292 | 3,882 | 5,347 | 1,940 | 6,992 | 1,555 | 5,437 | 14.6% |
+| `expected` | 128,993 | 3,086 | 2,840 | 2,259 | 3,944 | 1,202 | 2,742 | 2.1% |
 | `predicted` | 96,057 | 7 | 2 | 2 | 7 | 6 | 1 | 0.0% |
-| **All** | 272,373 | 8,324 | 9,525 | 4,925 | 12,849 | 5,103 | 7,746 | 2.8% |
+| **All** | 272,373 | 8,324 | 9,525 | 4,925 | 12,849 | 4,481 | 8,368 | 3.1% |
 
 A molecule without its own HMDB record takes the best status in its group.
 
@@ -126,9 +135,11 @@ and ChEMBL alone finds 4,525 more.
   with a DrugBank identifier, 982 are in one block of records, HMDB0240000 to
   HMDB0260000. This looks like one addition of drugs that studies found in
   human samples.
-- **`quantified` has few drugs, and most are also metabolites.** The 82 drugs
-  that remain are common medicines that studies measured in people, such as
-  ibuprofen, celecoxib and gabapentin.
+- **`quantified` has few drugs, and most are also metabolites.** The 188
+  drugs that remain are mostly common medicines that studies measured in
+  people, such as aspirin, metformin, simvastatin, ibuprofen and celecoxib.
+  A few are other chemicals that people take in, such as bisphenol A,
+  triclosan and toluene.
 - **`predicted` has almost no drugs.** Removing the `predicted` molecules
   does not remove drugs.
 
@@ -138,11 +149,11 @@ The status of a relation is the best status of its HMDB-admitted ends.
 
 | HMDB status | Relations | Drug only | Drug-only share |
 |---|---|---|---|
-| `quantified` | 472,296 | 11,325 | 2.4% |
-| `detected` | 479,387 | 162,369 | 33.9% |
-| `expected` | 396,987 | 165,093 | 41.6% |
+| `quantified` | 472,296 | 50,783 | 10.8% |
+| `detected` | 479,387 | 180,596 | 37.7% |
+| `expected` | 396,987 | 187,256 | 47.2% |
 | `predicted` | 877 | 0 | 0% |
-| **All** | 1,349,547 | 338,787 | 25.1% |
+| **All** | 1,349,547 | 418,635 | 31.0% |
 
 ### Relations by source database
 
@@ -150,46 +161,54 @@ The drug databases depend most on the drugs that HMDB lets in.
 
 | Database | Relations that pass the HMDB filter | Drug only | Drug-only share |
 |---|---|---|---|
-| DrugCentral | 17,470 | 13,968 | 80.0% |
-| CancerDrugsDB | 4,622 | 3,138 | 67.9% |
-| IntAct | 6,010 | 3,933 | 65.4% |
-| ChEMBL | 101,760 | 58,702 | 57.7% |
-| BindingDB | 36,301 | 20,457 | 56.4% |
-| Guide to Pharmacology | 7,931 | 4,253 | 53.6% |
-| DGIdb | 6,141 | 2,268 | 36.9% |
-| SIGNOR | 3,743 | 1,206 | 32.2% |
-| STITCH | 465,521 | 117,116 | 25.2% |
-| Pathway Commons | 482,118 | 98,494 | 20.4% |
-| BRENDA | 144,888 | 14,459 | 10.0% |
-| TCDB | 11,320 | 393 | 3.5% |
+| DrugCentral | 17,470 | 14,894 | 85.3% |
+| CancerDrugsDB | 4,622 | 3,692 | 79.9% |
+| IntAct | 6,010 | 3,944 | 65.6% |
+| ChEMBL | 101,760 | 62,410 | 61.3% |
+| BindingDB | 36,301 | 21,238 | 58.5% |
+| Guide to Pharmacology | 7,931 | 4,495 | 56.7% |
+| DGIdb | 6,141 | 2,397 | 39.0% |
+| SIGNOR | 3,743 | 1,275 | 34.1% |
+| Pathway Commons | 482,118 | 143,871 | 29.8% |
+| STITCH | 465,521 | 135,416 | 29.1% |
+| BRENDA | 144,888 | 23,189 | 16.0% |
+| TCDB | 11,320 | 697 | 6.2% |
+
+MatrixDB has only 149 relations that pass the HMDB filter, and all are "drug
+only".
 
 ### Examples
 
-**"Drug only" molecules with the most relations.** Most are clear drugs.
-Copper sulfate and heparin are not, as the section "Limits of this analysis"
-explains.
+**"Drug only" molecules with the most relations.** Most are drugs or
+chemicals from outside the body. Copper sulfate and magnesium are
+borderline, as the section "Limits of this analysis" explains.
 
 | Molecule | HMDB status | Relations |
 |---|---|---|
+| Valproic acid (HMDB calls it "FA 8:0") | `quantified` | 15,723 |
+| Bisphenol A | `quantified` | 11,578 |
 | Sunitinib | `expected` | 8,252 |
 | Copper sulfate | `expected` | 6,309 |
+| Magnesium | `quantified` | 5,977 |
+| Edetic acid (EDTA) | `expected` | 4,331 |
 | Dexamethasone | `expected` | 4,149 |
 | Fulvestrant | `detected` | 4,093 |
-| Vorinostat | `expected` | 3,680 |
-| Temozolomide | `expected` | 3,253 |
-| Entinostat | `detected` | 3,165 |
-| Heparin | `quantified` | 3,147 |
 
-**Drugs that are also metabolites.** Their other metabolite evidence keeps
-them out of "drug only". These are correct: ATP, 17beta-estradiol, octanoic
-acid (FA 8:0), resveratrol, quercetin and hydrogen peroxide.
+HMDB names valproic acid by its lipid shorthand "FA 8:0", a fatty acid with
+8 carbons. It is not octanoic acid, which has the same shorthand. The first
+version of this report kept valproic acid through a reaction and listed it
+wrongly as octanoic acid.
+
+**Drugs that are also metabolites.** Their ChEBI metabolite role keeps them
+out of "drug only". These are correct: ATP, 17beta-estradiol, resveratrol,
+quercetin and hydrogen peroxide.
 
 ## Limits of this analysis
 
 - **The drug sources catch some molecules that are not drugs.** ChEBI gives a
   drug role to copper sulfate, magnesium and bisphenol A. Heparin and
-  "estrogen" count as "drug only", but the body makes both. So the "drug
-  only" count is a little too high.
+  "estrogen" count as "drug only", but the body makes both. Magnesium is an
+  ion that the body uses. So the "drug only" count is a little too high.
 - **The other metabolite evidence is broad.** The ChEBI role "metabolite"
   includes metabolites of bacteria and plants. So doxorubicin and
   trichostatin A, which microbes make, do not count as "drug only". This makes
@@ -227,9 +246,9 @@ either source flags. Each source finds molecules that the other does not:
 
 | Found by | Molecules | Drug only | Relations that pass only because of these molecules |
 |---|---|---|---|
-| Both | 5,000 | 3,240 | 229,177 |
-| ChEMBL only | 4,525 | 3,523 | 72,148 |
-| ChEBI only | 3,324 | 983 | 37,472 |
+| Both | 5,000 | 3,533 | 276,732 |
+| ChEMBL only | 4,525 | 3,684 | 79,376 |
+| ChEBI only | 3,324 | 1,151 | 62,527 |
 
 **What ChEMBL finds alone.** These are mostly compounds in clinical trials
 that ChEBI does not yet give a drug role, for example cediranib, entinostat
@@ -244,9 +263,9 @@ kinds:
 - pesticides, such as clothianidin
 - toxic chemicals, such as ethyl methanesulfonate
 
-**ChEMBL alone is a good first step.** It finds 87% of the "drug only"
-molecules (6,763 of 7,746). It finds 89% of their relations (301,317 of
-338,787). ChEMBL is already in the release with its phases. The ChEBI drug
+**ChEMBL alone is a good first step.** It finds 86% of the "drug only"
+molecules (7,217 of 8,368). It finds 85% of their relations (356,108 of
+418,635). ChEMBL is already in the release with its phases. The ChEBI drug
 role needs a change to the ChEBI build first.
 
 The molecules that ChEMBL alone misses are not metabolites either. If the aim
@@ -262,26 +281,26 @@ gets phase 2 in this way.
 
 Some molecules with drug evidence are also something else. Heparin is an
 example: it is a medicine, but the body also makes it. To find these
-molecules, we sorted the 7,746 "drug only" molecules into groups. The groups
+molecules, we sorted the 8,368 "drug only" molecules into groups. The groups
 use the ChEBI roles of each molecule and the HMDB chemical kingdom (organic or
 inorganic). Each molecule goes into the first group that fits.
 
 | Group | Molecules | Relations at these molecules | Examples |
 |---|---|---|---|
-| Inorganic salt or element | 33 | 9,335 | Copper sulfate, sodium chloride, potassium chloride, sodium nitrite |
-| Hormone-like (ChEBI role "hormone" or "vitamin") | 127 | 11,010 | Fulvestrant, levonorgestrel, medroxyprogesterone, testosterone enanthate |
-| Food additive or nutrient | 25 | 380 | Saccharin, aspartame, sucralose, sodium citrate |
-| Pesticide or farm chemical | 118 | 10,137 | Triclosan, diazinon, malathion, DEET, dieldrin |
-| Industrial or laboratory chemical, or toxic chemical | 95 | 13,136 | Chloroform, N-nitrosodimethylamine, picric acid, and cancer drugs that ChEBI calls mutagens, such as temozolomide |
-| Laboratory research compound (ChEBI drug role, no clinical phase) | 874 | 24,717 | U0126, KN-93, MG132, heparin |
-| Approved drug, nothing else known | 3,338 | 187,594 | Sunitinib, dexamethasone, dasatinib, gefitinib |
-| Compound in clinical trials, nothing else known | 3,136 | 82,488 | Entinostat, bortezomib, cediranib |
+| Inorganic salt or element | 39 | 15,526 | Copper sulfate, magnesium, sodium chloride, potassium chloride |
+| Hormone-like (ChEBI role "hormone" or "vitamin") | 159 | 26,869 | Bisphenol A, fulvestrant, ethinylestradiol, levonorgestrel |
+| Food additive or nutrient | 30 | 427 | Saccharin, aspartame, sucralose, calcium citrate |
+| Pesticide or farm chemical | 144 | 13,606 | Triclosan, diazinon, aspirin, malathion, DEET |
+| Industrial or laboratory chemical, or toxic chemical | 116 | 16,066 | Toluene, ethyl methanesulfonate, tromethamine, and cancer drugs that ChEBI calls mutagens, such as temozolomide |
+| Laboratory research compound (ChEBI drug role, no clinical phase) | 1,025 | 27,806 | U0126, KN-93, MG132, heparin |
+| Approved drug, nothing else known | 3,549 | 225,678 | Valproic acid, sunitinib, dexamethasone, methotrexate |
+| Compound in clinical trials, nothing else known | 3,306 | 92,674 | Edetic acid, entinostat, bortezomib, cediranib |
 
 A relation with "drug only" molecules at both ends counts once for each
-molecule. So this column adds up to more than 338,787.
+molecule. So this column adds up to more than 418,635.
 
-**About 400 molecules have a second identity.** These are the first five
-groups. Another 874 molecules are laboratory research compounds. The groups
+**About 490 molecules have a second identity.** These are the first five
+groups. Another 1,025 molecules are laboratory research compounds. The groups
 are not all alike:
 
 - **Most of the second identities are not metabolites either.** Salts,
@@ -289,9 +308,10 @@ are not all alike:
   metabolite network. A drug filter can remove them without harm.
 - **The "hormone-like" group holds man-made hormones.** ChEBI gives a role by
   what a molecule does, so a synthetic hormone gets a hormone role. Almost all
-  127 molecules in this group are man-made medicines. The body's own hormones,
-  such as estradiol and testosterone, have other metabolite evidence. So they
-  are not in this table.
+  159 molecules in this group are man-made medicines or chemicals that act
+  like hormones, such as bisphenol A. The body's own hormones, such as
+  estradiol and testosterone, have a ChEBI metabolite role. So they are not
+  in this table.
 - **True mistakes like heparin are rare.** No source marks them well. The
   only sign that the body makes heparin is the HMDB source tag "Endogenous".
   ChEBI gives heparin only the role "anticoagulant". The HMDB tag is not
@@ -303,8 +323,8 @@ are not all alike:
 
 **What this means.** A rule "drug evidence and no other metabolite evidence"
 would wrongly remove only a small number of molecules like heparin. A short
-list of molecules to keep, written by hand, can cover them. The subset already
-uses override files of this kind.
+list of molecules to keep, written by hand, could cover them. The plan
+decided against such a list, because it is hard to maintain.
 
 **Limits of these groups.** The groups depend on the ChEBI roles, and no one
 checked the molecules by hand. One placement is wrong: teniposide, a cancer
@@ -318,17 +338,58 @@ should the HMDB source keep only some statuses? These figures add to that
 decision:
 
 - **A status filter does not remove drugs well.** Keeping only `quantified`
-  and `detected` removes `expected` drugs, but keeps the 5,105 `detected`
+  and `detected` removes `expected` drugs, but keeps the 5,437 `detected`
   drugs. It also removes many real metabolites.
 - **A drug filter would act on the problem directly.** A rule such as "drug
-  evidence and no other metabolite evidence" would target 7,746 molecules and
-  338,787 relations. It could apply in the subset or in the network filter.
+  evidence and no other metabolite evidence" would target 8,368 molecules and
+  418,635 relations. It could apply in the subset or in the network filter.
   A check of a random sample by hand should confirm the counts first.
 - **ChEMBL alone is enough to start.** It finds most of the drugs and needs
   no change to the build. The ChEBI drug role can follow later. It needs the
   ChEBI build to keep the drug roles.
 - **A short keep list protects the rare true metabolites.** Heparin is the
   clearest case.
+
+## The decisions taken
+
+The plan `saezverse/projects/omnipath/plans/2026-11-metabolite-classification-logic.md`
+took these decisions on 2026-12-01:
+
+- **A "non-metabolite filter" removes molecules from the subset.** A molecule
+  goes when ChEMBL records it at phase 1 or higher (step 1), or when ChEBI
+  gives it a role in the "application" branch (step 2). That branch holds
+  drugs, pesticides, dyes, solvents, food additives and fragrances.
+- **Only a ChEBI metabolite role protects a molecule.** This includes the
+  xenobiotic roles. A reaction does not protect a molecule.
+- **No keep list.** The filter accepts the loss of heparin and similar
+  molecules.
+- **No status filter.** The plan does not narrow `hmdb` by HMDB status.
+
+The filter removes these amounts from release 2026.11.27:
+
+| | Molecules removed | Relations removed |
+|---|---|---|
+| Step 1, ChEMBL | 7,217 | 356,108 |
+| Step 2 adds, ChEBI application | 2,123 | 89,975 |
+| Both | 9,340 | 446,083 |
+
+Both steps remove 3.4% of the molecules and 33% of the relations that pass
+the HMDB filter. Step 1 removes the same molecules as the "ChEMBL" rows of
+follow-up 1.
+
+**What step 2 adds beyond drugs.** Of its 2,123 molecules, 972 have no drug
+evidence. They are mostly pesticides, food additives, dyes, solvents and
+fragrances, for example atrazine, sodium sulfite, DAPI, benzene and
+galaxolide. A few are made by plants or by the body, and have no ChEBI
+metabolite role: beta-ionone, 2-ethylpyrazine, potassium acetate and
+nitrogen.
+
+**The xenobiotic roles.** ChEBI has six xenobiotic metabolite roles. If
+these roles did not protect a molecule, the filter would remove 196 more,
+among them resolvin E1, maresin 1 and 25-hydroxyvitamin D2. So they keep
+protecting. A rule that removes molecules with only a xenobiotic role would
+catch 404 molecules beyond ChEMBL, against 2,123 for step 2, so it cannot
+replace step 2.
 
 ## Inputs
 
@@ -341,7 +402,8 @@ decision:
 | ChEBI, molecules | `chebi` at `2026.11.27`. The ChEBI number links a ChEBI ID to a release molecule |
 | ChEBI, drug roles | The raw `chebi.obo.gz` in the pypath cache, version 252 of 2026-05-01. The "has role" link is `RO:0000087` there |
 | HMDB fields | The raw `hmdb_metabolites.xml` in the pypath cache: DrugBank identifier, chemical formula, chemical kingdom, and the source and role tags of ChemFOnt |
-| ChEBI, all roles | Every role of each molecule in the raw `chebi.obo.gz`, with the roles above it. Used for the groups of follow-up 2 |
+| ChEBI, all roles | Every role of each molecule in the raw `chebi.obo.gz`, with the roles above it. Used for the groups of follow-up 2 and for the "application" branch (`CHEBI:33232`) of step 2 |
+| ChEBI, metabolite roles | The walk from `CHEBI:25212` in the release, as signal 2 of the subset does |
 | Code | `pypath` at `4aa1c8fbe`. The analysis used DuckDB on the release Parquet files and did not change the build |
 
 We did not keep the analysis scripts. To repeat the measurement, follow the
