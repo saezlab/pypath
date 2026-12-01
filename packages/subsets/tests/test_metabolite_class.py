@@ -290,7 +290,7 @@ def test_without_step_two_a_pesticide_that_hmdb_lists_keeps_its_class(table):
     assert table['atrazine']['metabolite_class'] == 'hmdb'
 
 
-def test_a_molecule_with_a_role_below_application_has_no_row(step_two):
+def test_a_molecule_with_a_role_two_levels_below_application_has_no_row(step_two):
 
     assert 'atrazine' not in by_entity(step_two[0])
 
@@ -307,7 +307,9 @@ def test_a_molecule_with_an_application_and_a_metabolite_role_keeps_its_class(st
 
 def test_the_role_terms_of_application_get_no_row(step_two):
 
-    assert {'role_application', 'role_pesticide'}.isdisjoint(by_entity(step_two[0]))
+    assert {'role_application', 'role_pesticide', 'role_herbicide'}.isdisjoint(
+        by_entity(step_two[0]),
+    )
 
 
 def test_step_two_reports_its_own_rows_with_the_root(step_two):
@@ -523,6 +525,9 @@ BROKEN = {
     'exclusion with two kinds of evidence': (
         "exclude:\n  - {chembl_min_phase: 1, chebi_role_root: 'CHEBI:33232', "
         'from: [hmdb], unless: [chebi_role]}\n'
+    ),
+    'exclusion with an empty ChEBI identifier': (
+        "exclude:\n  - {chebi_role_root: 'CHEBI:', from: [hmdb], unless: [chebi_role]}\n"
     ),
     'exclusion with a role that is not a ChEBI identifier': (
         'exclude:\n  - {chebi_role_root: 33232, from: [hmdb], unless: [chebi_role]}\n'

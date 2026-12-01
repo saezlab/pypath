@@ -146,6 +146,16 @@ def _exclude(con: duckdb.DuckDBPyConnection, exclusion: Exclusion) -> dict[str, 
             'min_phase': exclusion.chembl_min_phase,
         },
     )
+
+    if not con.execute('SELECT count(*) FROM mc_evidence').fetchone()[0]:
+
+        # A ChEBI build without the role branch gives no evidence, and the exclusion
+        # then silently removes nothing.
+        logger.warning(
+            'metabolite_class: exclusion %s finds no evidence (%s)',
+            exclusion.rule,
+            exclusion.chebi_role_root or f'phase {exclusion.chembl_min_phase}',
+        )
     run_script(
         con,
         _sql('exclude'),

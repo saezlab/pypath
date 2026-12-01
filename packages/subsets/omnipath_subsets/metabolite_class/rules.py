@@ -9,6 +9,7 @@ stops the build with the reason instead of publishing a wrong table.
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -31,6 +32,7 @@ _EXCLUSION_COMMON = {'from', 'unless'}
 # The top-level keys of the file, and ChEMBL's highest clinical phase (approved).
 _TOP_LEVEL = {'classes', 'default', 'sources', 'exclude'}
 _MAX_PHASE = 4
+_CHEBI_ID = re.compile(r'CHEBI:[0-9]+')
 
 
 class RuleError(ValueError):
@@ -290,7 +292,7 @@ def _exclusion(entry, classes: dict[str, int], default: str, index: int) -> Excl
 
         root = entry['chebi_role_root']
 
-        if not isinstance(root, str) or not root.startswith('CHEBI:'):
+        if not isinstance(root, str) or not _CHEBI_ID.fullmatch(root):
 
             raise RuleError(f'{where} needs chebi_role_root as a ChEBI identifier')
 

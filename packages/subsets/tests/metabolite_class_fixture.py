@@ -14,7 +14,8 @@ reaction claims; an HMDB molecule at phase 1 exactly; and three HMDB molecules w
 phase does not count (0.5, -1 and a value that is not a number).
 
 Step 2 of the filter reads the ChEBI role "application": atrazine has only the role
-"pesticide", below it; caffeine has "pesticide" and "human metabolite".
+"herbicide", two levels below it (herbicide, pesticide, application); caffeine has
+"pesticide" and "human metabolite".
 """
 
 from __future__ import annotations
@@ -185,6 +186,7 @@ def resources() -> dict:
                 _molecule('caffeine', CAFFEINE_KEY, 'caffeine'),
                 _term('role_application', 'chebi', 'CHEBI:33232', 'application'),
                 _term('role_pesticide', 'chebi', 'CHEBI:25944', 'pesticide'),
+                _term('role_herbicide', 'chebi', 'CHEBI:24527', 'herbicide'),
             ],
             [
                 _relation(
@@ -227,7 +229,15 @@ def resources() -> dict:
                     'role_application',
                     **ontology
                 ),
-                _relation(6, 'chebi', 'atrazine', 'has_chemical_role', 'role_pesticide', **ontology),
+                _relation(6, 'chebi', 'atrazine', 'has_chemical_role', 'role_herbicide', **ontology),
+                _relation(
+                    9,
+                    'chebi',
+                    'role_herbicide',
+                    'subclass_of',
+                    'role_pesticide',
+                    **ontology
+                ),
                 _relation(7, 'chebi', 'caffeine', 'has_chemical_role', 'role_pesticide', **ontology),
                 _relation(
                     8,
