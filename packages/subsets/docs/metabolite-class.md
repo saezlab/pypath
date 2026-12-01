@@ -63,8 +63,9 @@ them, so a dataset that uses their native identifier can still find them.
 
 HMDB lists many drugs, and reactions use drugs too. The non-metabolite filter
 takes them out. It runs after every source and before the groups spread the
-best bucket. Step 1 of the filter is in the code. Step 2 reads the ChEBI role
-"application". It comes later, because it needs a rebuild of ChEBI.
+best bucket. Step 1 of the filter is on. Step 2 reads the ChEBI role
+"application". Its code is ready, but it goes on only after a rebuild of
+ChEBI.
 
 **The evidence.** A molecule is a clinical drug when ChEMBL records it at
 clinical phase 1 or higher. The ChEMBL annotation `chembl:max_phase` is then 1,
@@ -104,6 +105,20 @@ exclude:
 - `unless`: the buckets whose claim protects a molecule.
 
 The exclusions run in the order of the file, each with one kind of evidence.
+An exclusion takes `chebi_role_root` instead of `chembl_min_phase` to read a
+ChEBI role and the roles below it as the evidence.
+
+**Step 2.** Step 2 reads the ChEBI role "application" (`CHEBI:33232`). That
+branch holds drugs, pesticides, dyes, solvents, food additives and
+fragrances. The rule file holds its row, commented out:
+
+```yaml
+  - {chebi_role_root: 'CHEBI:33232', from: [hmdb, metabolic_network], unless: [chebi_role]}
+```
+
+The ChEBI parser keeps the branch since 2026-12-01. The release 2026.11.27
+does not hold it, so the row removes nothing there. Switch the row on after a
+ChEBI build that holds the branch.
 
 **On release 2026.11.27.** Without the filter, the bucket `hmdb` holds 272,373
 rows. The filter removes 7,217 of them. Of these, 3,328 are molecules that lose
