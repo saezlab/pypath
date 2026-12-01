@@ -10,10 +10,10 @@ from typing import Any
 _DATA_CACHE: dict[str, list[dict[str, Any]]] = {}
 
 _CHEMICAL_ENTITY_ROOT = 'CHEBI:24431'
+# Every role below this root is kept, the branch "application" (CHEBI:33232)
+# included: the metabolite classes read it as evidence that a molecule is a
+# drug, a pesticide, a dye or another product that is not a metabolite.
 _ROLE_ROOT = 'CHEBI:50906'
-_EXCLUDED_ROOTS = {
-    'CHEBI:33232',  # application, a branch of role
-}
 
 _TRUE_VALUES = {'1', 'true', 'yes'}
 _STRUCTURAL_PROPERTY_KEYS = {
@@ -395,9 +395,6 @@ def _is_included_chemical_term(term_id: str, term: dict[str, Any], ancestor_map:
     if term_id != _CHEMICAL_ENTITY_ROOT and _CHEMICAL_ENTITY_ROOT not in ancestors:
         return False
 
-    if any(root == term_id or root in ancestors for root in _EXCLUDED_ROOTS):
-        return False
-
     return True
 
 
@@ -407,29 +404,16 @@ def _role_terms(
     ancestor_map: dict[str, set[str]],
 ) -> set[str]:
     """
-    Role terms that reach the role root by an `is_a` path outside application.
-
-    A role with a second parent below application stays a role. Its parent
-    below application is not a record, so its `is_a` keeps only the role side.
+    Role terms: the role root and every named, current term below it.
     """
-
-    role_parent_map = {
-        term_id: [parent for parent in parents if parent not in _EXCLUDED_ROOTS]
-        for term_id, parents in parent_map.items()
-        if term_id not in _EXCLUDED_ROOTS
-    }
 
     return {
         term_id
-        for term_id in role_parent_map
+        for term_id in parent_map
         if (
             (term_id == _ROLE_ROOT or _ROLE_ROOT in ancestor_map[term_id]) and
             not terms[term_id].get('is_obsolete') and
-            terms[term_id].get('name') and
-            (
-                term_id == _ROLE_ROOT or
-                _ROLE_ROOT in _ancestor_closure(term_id, role_parent_map)
-            )
+            terms[term_id].get('name')
         )
     }
 

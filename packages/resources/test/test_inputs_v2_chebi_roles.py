@@ -1,5 +1,5 @@
 """
-The ChEBI input keeps the role branch, and leaves application out.
+The ChEBI input keeps the role branch, the branch application included.
 
 The tests parse a small synthetic OBO text: the container holds no ChEBI
 download. Each test states one rule.
@@ -101,6 +101,7 @@ _ROLE_IDS = {
     'CHEBI:90002',
 }
 _APPLICATION_IDS = {'CHEBI:33232', 'CHEBI:23888'}
+_ALL_ROLE_IDS = _ROLE_IDS | _APPLICATION_IDS
 
 # The fields of the molecule rows that the role branch could change, as the
 # parser built them before it kept roles. The full rows were checked equal.
@@ -259,15 +260,15 @@ def test_role_never_becomes_a_structured_molecule(records, rows, silver):
 
     ontology_ids = {term['id'] for term in records['ontology_terms']}
 
-    assert _ROLE_IDS <= ontology_ids
+    assert _ALL_ROLE_IDS <= ontology_ids
 
     role_entities = [
         entity
         for entity in silver.entities.values()
-        if entity.evidence and entity.identifier in {_chebi(i) for i in _ROLE_IDS}
+        if entity.evidence and entity.identifier in {_chebi(i) for i in _ALL_ROLE_IDS}
     ]
 
-    assert len(role_entities) == len(_ROLE_IDS)
+    assert len(role_entities) == len(_ALL_ROLE_IDS)
 
     for entity in role_entities:
 
@@ -279,21 +280,41 @@ def test_role_never_becomes_a_structured_molecule(records, rows, silver):
 
     assert not [
         id_row
-        for role_id in _ROLE_IDS
+        for role_id in _ALL_ROLE_IDS
         for id_row in chebi._id_translation_rows(rows[role_id])
     ]
 
 
-def test_application_branch_stays_excluded(rows, records):
+def test_the_application_branch_is_kept_as_roles(rows, records, silver):
 
-    assert not _APPLICATION_IDS & set(rows)
-    assert not _APPLICATION_IDS & {term['id'] for term in records['ontology_terms']}
+    assert _APPLICATION_IDS <= set(rows)
+    assert _APPLICATION_IDS <= {term['id'] for term in records['ontology_terms']}
+    assert rows['CHEBI:23888']['is_a'] == ['CHEBI:33232']
+    assert ('23888', '33232') in _edges(silver, 'subclass_of')
+    assert ('33232', '50906') in _edges(silver, 'subclass_of')
+
+    entities = {
+        entity.identifier: entity.entity_type
+        for entity in silver.entities.values()
+        if entity.evidence
+    }
+
+    assert entities['23888'] == entities['33232'] == 'chemical_entity'
+
+
+def test_a_molecule_with_a_drug_role_points_to_the_drug_role_entity(silver):
+
+    assert ('15377', '23888') in _edges(silver, 'has_chemical_role')
+
+
+def test_an_obsolete_role_is_not_kept(rows):
+
     assert 'CHEBI:90003' not in rows
 
 
-def test_role_with_a_parent_below_application_keeps_its_role_parent(rows):
+def test_a_role_below_metabolite_and_drug_keeps_both_parents(rows):
 
-    assert rows['CHEBI:90001']['is_a'] == ['CHEBI:25212']
+    assert rows['CHEBI:90001']['is_a'] == ['CHEBI:25212', 'CHEBI:23888']
 
 
 def test_molecule_records_are_unchanged(rows):
@@ -304,4 +325,4 @@ def test_molecule_records_are_unchanged(rows):
     }
 
     assert molecules == _MOLECULES_BEFORE
-    assert set(rows) == set(_MOLECULES_BEFORE) | _ROLE_IDS
+    assert set(rows) == set(_MOLECULES_BEFORE) | _ALL_ROLE_IDS
