@@ -20,6 +20,7 @@ from omnipath_subsets.parquet_products import build_release_subsets
 from metabolite_class_fixture import (
     ALL_SIGNALS,
     CORTISOL_17S_KEY,
+    STEP_TWO,
     CORTISOL_KEY,
     write_release,
     write_rules,
@@ -163,7 +164,7 @@ def test_a_fallback_and_a_lipid_keep_their_own_class_without_an_inchikey(table):
 
 def test_no_entity_is_merged_with_another(table):
 
-    assert len({row['entity_key'] for row in table.values()}) == len(table) == 13
+    assert len({row['entity_key'] for row in table.values()}) == len(table) == 15
 
 
 # The exclusion by ChEMBL clinical phase.
@@ -275,6 +276,63 @@ def test_a_molecule_without_claims_is_a_variant_of_a_class_that_the_exclusion_le
     assert estradiol['supported_by'] == []
 
 
+# The exclusion by ChEBI application role (step 2).
+
+
+@pytest.fixture
+def step_two(tmp_path):
+
+    return build(tmp_path, STEP_TWO)
+
+
+def test_without_step_two_a_pesticide_that_hmdb_lists_keeps_its_class(table):
+
+    assert table['atrazine']['metabolite_class'] == 'hmdb'
+
+
+def test_a_molecule_with_a_role_below_application_has_no_row(step_two):
+
+    assert 'atrazine' not in by_entity(step_two[0])
+
+
+def test_a_molecule_with_an_application_and_a_metabolite_role_keeps_its_class(step_two):
+
+    caffeine = by_entity(step_two[0])['caffeine']
+
+    assert (caffeine['metabolite_class'], caffeine['supported_by']) == (
+        'hmdb',
+        ['chebi', 'hmdb'],
+    )
+
+
+def test_the_role_terms_of_application_get_no_row(step_two):
+
+    assert {'role_application', 'role_pesticide'}.isdisjoint(by_entity(step_two[0]))
+
+
+def test_step_two_reports_its_own_rows_with_the_root(step_two):
+
+    directory, manifest = step_two
+    excluded = [
+        (json.loads(row['detail']), row['metabolite_class'], row['n'])
+        for row in rows(directory, 'metabolite_class_report')
+        if row['kind'] == 'excluded'
+    ]
+    second = {name: (detail, n) for detail, name, n in excluded if detail['rule'] == 2}
+
+    assert {name: n for name, (_, n) in second.items()} == {
+        'hmdb': 1,
+        'metabolic_network': 0,
+    }
+    assert second['hmdb'][0]['signal'] == 'chebi_role'
+    assert second['hmdb'][0]['root'] == 'CHEBI:33232'
+    assert second['hmdb'][0]['molecules'] == [{'key': 'atrazine', 'label': 'Atrazine'}]
+    assert manifest['stats']['exclusions'][1]['removed'] == {
+        'hmdb': 1,
+        'metabolic_network': 0,
+    }
+
+
 # The readable columns.
 
 
@@ -319,7 +377,7 @@ def test_the_report_gives_the_size_of_every_class(built):
 
     sizes = {name: row['n'] for name, row in report(built[0], 'class_size').items()}
 
-    assert sizes == {'hmdb': 10, 'chebi_role': 1, 'metabolic_network': 2}
+    assert sizes == {'hmdb': 12, 'chebi_role': 1, 'metabolic_network': 2}
 
 
 def test_the_report_counts_each_combination_of_signals(built):
@@ -332,8 +390,8 @@ def test_the_report_counts_each_combination_of_signals(built):
 
     # The claims that the exclusion leaves: sunitinib, tamoxifen and methotrexate have none.
     assert overlap == {
-        ('chebi_role', 'hmdb'): 1,
-        ('hmdb',): 6,
+        ('chebi_role', 'hmdb'): 2,
+        ('hmdb',): 7,
         ('chebi_role',): 2,
         ('metabolic_network',): 3,
     }
@@ -462,6 +520,13 @@ BROKEN = {
     'exclusions as a mapping': (
         'exclude:\n  drugs: {chembl_min_phase: 1, from: [hmdb], unless: [chebi_role]}\n'
     ),
+    'exclusion with two kinds of evidence': (
+        "exclude:\n  - {chembl_min_phase: 1, chebi_role_root: 'CHEBI:33232', "
+        'from: [hmdb], unless: [chebi_role]}\n'
+    ),
+    'exclusion with a role that is not a ChEBI identifier': (
+        'exclude:\n  - {chebi_role_root: 33232, from: [hmdb], unless: [chebi_role]}\n'
+    ),
     'misspelt top-level key': (
         'excludes:\n  - {chembl_min_phase: 1, from: [hmdb], unless: [chebi_role]}\n'
     ),
@@ -505,7 +570,7 @@ def test_every_row_carries_the_release_digest(built):
 
     assert manifest['row_contract'] == layout.ROW_CONTRACTS['metabolite_class']
     assert manifest['stats']['classes'] == {
-        'hmdb': 10,
+        'hmdb': 12,
         'chebi_role': 1,
         'metabolic_network': 2,
     }
@@ -514,6 +579,7 @@ def test_every_row_carries_the_release_digest(built):
             'rule': 1,
             'signal': 'chembl_phase',
             'threshold': 1.0,
+            'root': None,
             'from': ['hmdb', 'metabolic_network'],
             'unless': ['chebi_role'],
             'removed': {'hmdb': 3, 'metabolic_network': 1},

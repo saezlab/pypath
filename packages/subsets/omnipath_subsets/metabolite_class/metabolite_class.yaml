@@ -18,6 +18,7 @@
 #
 # An exclusion takes one kind of evidence:
 #   chembl_min_phase: the chemicals that ChEMBL records at this clinical phase or higher
+#   chebi_role_root:  the chemicals that ChEBI gives that role, or a role below it
 
 classes:
   - {name: hmdb,              precedence: 1}
@@ -44,3 +45,7 @@ sources:
 # reactions that break them down.
 exclude:
   - {chembl_min_phase: 1, from: [hmdb, metabolic_network], unless: [chebi_role]}
+  # Step 2: the ChEBI role "application" and every role below it: drugs, pesticides, dyes,
+  # solvents, food additives and fragrances. It waits for a ChEBI build that keeps the
+  # branch (the parser kept it from 2026-12-01); on release 2026.11.27 it removes nothing.
+  # - {chebi_role_root: 'CHEBI:33232', from: [hmdb, metabolic_network], unless: [chebi_role]}

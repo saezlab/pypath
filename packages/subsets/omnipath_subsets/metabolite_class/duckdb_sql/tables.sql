@@ -45,7 +45,8 @@ CREATE TEMP TABLE mc_claim (
 -- Each exclusion and class it removes the claims of, the evidence of the exclusion that
 -- runs, and the claims each exclusion took away.
 CREATE TEMP TABLE mc_exclusion (
-  rule INTEGER NOT NULL, signal VARCHAR NOT NULL, threshold DOUBLE, name VARCHAR NOT NULL
+  rule INTEGER NOT NULL, signal VARCHAR NOT NULL, threshold DOUBLE, root VARCHAR,
+  name VARCHAR NOT NULL
 );
 CREATE TEMP TABLE mc_evidence (entity_key VARCHAR NOT NULL);
 CREATE TEMP TABLE mc_excluded (

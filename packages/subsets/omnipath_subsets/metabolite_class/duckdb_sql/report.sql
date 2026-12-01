@@ -94,6 +94,7 @@ SELECT 'excluded', t.name, count(u.entity_key)::INTEGER,
          'rule', t.rule,
          'signal', t.signal,
          'threshold', t.threshold,
+         'root', t.root,
          'molecules', coalesce(to_json(list(json_object('key', u.entity_key, 'label', u.label)
                                             ORDER BY u.k) FILTER (WHERE u.k <= 1000)),
                                '[]'::JSON),
@@ -102,4 +103,4 @@ SELECT 'excluded', t.name, count(u.entity_key)::INTEGER,
        $build_id
 FROM mc_exclusion t
 LEFT JOIN numbered u ON u.rule = t.rule AND u.metabolite_class = t.name
-GROUP BY t.rule, t.signal, t.threshold, t.name;
+GROUP BY t.rule, t.signal, t.threshold, t.root, t.name;

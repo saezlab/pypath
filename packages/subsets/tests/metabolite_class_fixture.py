@@ -12,6 +12,9 @@ cortisol, which ChEBI also calls a metabolite; tamoxifen, whose citrate in ChEMB
 the phase; estradiol, whose ion ChEBI calls a metabolite; methotrexate, which only a
 reaction claims; an HMDB molecule at phase 1 exactly; and three HMDB molecules whose
 phase does not count (0.5, -1 and a value that is not a number).
+
+Step 2 of the filter reads the ChEBI role "application": atrazine has only the role
+"pesticide", below it; caffeine has "pesticide" and "human metabolite".
 """
 
 from __future__ import annotations
@@ -38,6 +41,8 @@ EARLY_PHASE_KEY = 'CCCCCCCCCCCCCC-UHFFFAOYSA-N'
 UNKNOWN_PHASE_KEY = 'DDDDDDDDDDDDDD-UHFFFAOYSA-N'
 PHASE_ONE_KEY = 'EEEEEEEEEEEEEE-UHFFFAOYSA-N'
 TEXT_PHASE_KEY = 'FFFFFFFFFFFFFF-UHFFFAOYSA-N'
+ATRAZINE_KEY = 'MXWJVTOOROXGIU-UHFFFAOYSA-N'
+CAFFEINE_KEY = 'RYYVLZVUVIJVGH-UHFFFAOYSA-N'
 
 CHEMICAL = 'chemical_entity'
 
@@ -157,6 +162,8 @@ def resources() -> dict:
                 _molecule('unknown_phase', UNKNOWN_PHASE_KEY, 'Unknown phase compound'),
                 _molecule('phase_one', PHASE_ONE_KEY, 'Phase one compound'),
                 _molecule('text_phase', TEXT_PHASE_KEY, 'Text phase compound'),
+                _molecule('atrazine', ATRAZINE_KEY, 'Atrazine'),
+                _molecule('caffeine', CAFFEINE_KEY, 'Caffeine'),
                 # HMDB's own disease terms are not chemicals and are not claimed.
                 _term('hmdb_disease', 'hmdb_disease', 'D1', 'A disease', 'ontology_class'),
             ],
@@ -174,6 +181,10 @@ def resources() -> dict:
                 _molecule('estradiol_ion', ESTRADIOL_ION_KEY, 'estradiol(1-)'),
                 _term('role_metabolite', 'chebi', 'CHEBI:25212', 'metabolite'),
                 _term('role_human_metabolite', 'chebi', 'CHEBI:77746', 'human metabolite'),
+                _molecule('atrazine', ATRAZINE_KEY, 'atrazine'),
+                _molecule('caffeine', CAFFEINE_KEY, 'caffeine'),
+                _term('role_application', 'chebi', 'CHEBI:33232', 'application'),
+                _term('role_pesticide', 'chebi', 'CHEBI:25944', 'pesticide'),
             ],
             [
                 _relation(
@@ -204,6 +215,24 @@ def resources() -> dict:
                     4,
                     'chebi',
                     'estradiol_ion',
+                    'has_chemical_role',
+                    'role_human_metabolite',
+                    **ontology
+                ),
+                _relation(
+                    5,
+                    'chebi',
+                    'role_pesticide',
+                    'subclass_of',
+                    'role_application',
+                    **ontology
+                ),
+                _relation(6, 'chebi', 'atrazine', 'has_chemical_role', 'role_pesticide', **ontology),
+                _relation(7, 'chebi', 'caffeine', 'has_chemical_role', 'role_pesticide', **ontology),
+                _relation(
+                    8,
+                    'chebi',
+                    'caffeine',
                     'has_chemical_role',
                     'role_human_metabolite',
                     **ontology
@@ -311,6 +340,12 @@ sources:
      resources: [kegg, rhea, recon3d, metatlas]}
 exclude:
   - {chembl_min_phase: 1, from: [hmdb, metabolic_network], unless: [chebi_role]}
+"""
+
+
+# Step 2 of the non-metabolite filter, after step 1.
+STEP_TWO = ALL_SIGNALS + """\
+  - {chebi_role_root: 'CHEBI:33232', from: [hmdb, metabolic_network], unless: [chebi_role]}
 """
 
 

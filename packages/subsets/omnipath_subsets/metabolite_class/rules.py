@@ -25,7 +25,7 @@ _SIGNALS = {
 _COMMON = {'priority', 'class'}
 
 # The keys that name the evidence of an exclusion, and the keys every exclusion takes.
-_EXCLUSION_SIGNALS = {'chembl_min_phase'}
+_EXCLUSION_SIGNALS = {'chembl_min_phase', 'chebi_role_root'}
 _EXCLUSION_COMMON = {'from', 'unless'}
 
 # The top-level keys of the file, and ChEMBL's highest clinical phase (approved).
@@ -88,11 +88,13 @@ class Exclusion:
 
     Args:
         rule: The position of the exclusion in the rule file, from 1.
-        signal: ``chembl_phase``.
+        signal: ``chembl_phase`` or ``chebi_role``.
         from_classes: The classes whose claims the exclusion removes.
         unless_classes: The classes whose claims protect a molecule.
         chembl_min_phase: For a ``chembl_phase`` signal, the lowest ChEMBL ``max_phase``
             that counts.
+        chebi_role_root: For a ``chebi_role`` signal, the ChEBI role term whose carriers,
+            and the carriers of the roles below it, are the evidence.
     """
 
     rule: int
@@ -100,6 +102,7 @@ class Exclusion:
     from_classes: tuple[str, ...]
     unless_classes: tuple[str, ...]
     chembl_min_phase: float | None = None
+    chebi_role_root: str | None = None
 
 
 @dataclass(frozen = True)
@@ -282,6 +285,22 @@ def _exclusion(entry, classes: dict[str, int], default: str, index: int) -> Excl
     if set(from_classes) & set(unless_classes):
 
         raise RuleError(f'{where} names a class both in "from" and in "unless"')
+
+    if 'chebi_role_root' in entry:
+
+        root = entry['chebi_role_root']
+
+        if not isinstance(root, str) or not root.startswith('CHEBI:'):
+
+            raise RuleError(f'{where} needs chebi_role_root as a ChEBI identifier')
+
+        return Exclusion(
+            rule = index + 1,
+            signal = 'chebi_role',
+            from_classes = from_classes,
+            unless_classes = unless_classes,
+            chebi_role_root = root,
+        )
 
     phase = entry['chembl_min_phase']
 

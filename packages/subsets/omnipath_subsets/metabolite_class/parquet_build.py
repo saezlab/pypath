@@ -38,7 +38,11 @@ _CLAIMS = {
 }
 _EVIDENCE = {
     'chembl_phase': 'evidence_chembl_phase',
+    'chebi_role': 'evidence_chebi_role',
 }
+
+# The signals whose SQL reads `mc_role_carrier`, which the role walk fills first.
+_ROLE_WALK = {'chebi_role'}
 
 
 def _sql(name: str) -> str:
@@ -71,6 +75,10 @@ def _claim(con: duckdb.DuckDBPyConnection, source: Source) -> int:
 
     text = _sql(_CLAIMS[source.signal])
 
+    if source.signal in _ROLE_WALK:
+
+        _role_walk(con, source.chebi_role_root)
+
     if source.signal == 'network':
 
         text = text.replace('{resources}', _literals(source.resources))
@@ -102,6 +110,18 @@ def _claim(con: duckdb.DuckDBPyConnection, source: Source) -> int:
     return claimed
 
 
+def _role_walk(con: duckdb.DuckDBPyConnection, root: str) -> None:
+    """
+    Fill ``mc_role_carrier`` with the chemicals that ChEBI gives ``root`` or a role below.
+    """
+
+    run_script(
+        con,
+        _sql('chebi_role_carriers'),
+        {'root': root, 'entity_types': list(CHEMICAL_ENTITY_TYPES)},
+    )
+
+
 def _exclude(con: duckdb.DuckDBPyConnection, exclusion: Exclusion) -> dict[str, int]:
     """
     Take away the claims that one exclusion removes.
@@ -113,6 +133,10 @@ def _exclude(con: duckdb.DuckDBPyConnection, exclusion: Exclusion) -> dict[str, 
     Returns:
         The number of molecules that lost a claim, for each class of ``from``.
     """
+
+    if exclusion.signal in _ROLE_WALK:
+
+        _role_walk(con, exclusion.chebi_role_root)
 
     run_script(
         con,
@@ -161,14 +185,14 @@ def build_tables(con: duckdb.DuckDBPyConnection, *, build_id: str, rules: Rules)
         [(c.name, c.precedence) for c in rules.classes],
     )
     targets = [
-        (x.rule, x.signal, x.chembl_min_phase, name)
+        (x.rule, x.signal, x.chembl_min_phase, x.chebi_role_root, name)
         for x in rules.exclusions
         for name in x.from_classes
     ]
 
     if targets:
 
-        con.executemany('INSERT INTO mc_exclusion VALUES (?, ?, ?, ?)', targets)
+        con.executemany('INSERT INTO mc_exclusion VALUES (?, ?, ?, ?, ?)', targets)
 
     claims = {source.priority: _claim(con, source) for source in rules.sources}
 
@@ -209,6 +233,7 @@ def build_tables(con: duckdb.DuckDBPyConnection, *, build_id: str, rules: Rules)
                 'rule': x.rule,
                 'signal': x.signal,
                 'threshold': x.chembl_min_phase,
+                'root': x.chebi_role_root,
                 'from': list(x.from_classes),
                 'unless': list(x.unless_classes),
                 'removed': excluded[x.rule],
