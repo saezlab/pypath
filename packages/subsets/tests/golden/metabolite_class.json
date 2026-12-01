@@ -132,6 +132,18 @@
    "via_entity_key": null
   },
   {
+   "entity_key": "text_phase",
+   "hmdb": null,
+   "inchikey": "FFFFFFFFFFFFFF-UHFFFAOYSA-N",
+   "label": "Text phase compound",
+   "match_kind": "entity",
+   "metabolite_class": "hmdb",
+   "supported_by": [
+    "hmdb"
+   ],
+   "via_entity_key": null
+  },
+  {
    "entity_key": "unknown_phase",
    "hmdb": null,
    "inchikey": "DDDDDDDDDDDDDD-UHFFFAOYSA-N",
@@ -155,7 +167,7 @@
    "detail": null,
    "kind": "class_size",
    "metabolite_class": "hmdb",
-   "n": 9
+   "n": 10
   },
   {
    "detail": null,
@@ -164,10 +176,10 @@
    "n": 2
   },
   {
-   "detail": "{\"rule\":1,\"signal\":\"chembl_phase\",\"threshold\":1.0,\"molecules\":[{\"key\":\"sunitinib\",\"label\":\"Sunitinib\"},{\"key\":\"tamoxifen\",\"label\":\"Tamoxifen\"}],\"truncated\":false}",
+   "detail": "{\"rule\":1,\"signal\":\"chembl_phase\",\"threshold\":1.0,\"molecules\":[{\"key\":\"phase_one\",\"label\":\"Phase one compound\"},{\"key\":\"sunitinib\",\"label\":\"Sunitinib\"},{\"key\":\"tamoxifen\",\"label\":\"Tamoxifen\"}],\"truncated\":false}",
    "kind": "excluded",
    "metabolite_class": "hmdb",
-   "n": 2
+   "n": 3
   },
   {
    "detail": "{\"rule\":1,\"signal\":\"chembl_phase\",\"threshold\":1.0,\"molecules\":[{\"key\":\"methotrexate\",\"label\":\"METHOTREXATE\"}],\"truncated\":false}",
@@ -209,7 +221,7 @@
    "detail": "{\"classes\":[\"hmdb\"]}",
    "kind": "overlap",
    "metabolite_class": null,
-   "n": 5
+   "n": 6
   },
   {
    "detail": "{\"classes\":[\"metabolic_network\"]}",

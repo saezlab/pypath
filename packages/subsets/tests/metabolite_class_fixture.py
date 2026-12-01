@@ -10,7 +10,8 @@ metabolite role claims. Entity keys are readable names.
 The drugs test the exclusion by ChEMBL clinical phase: sunitinib, which only HMDB claims;
 cortisol, which ChEBI also calls a metabolite; tamoxifen, whose citrate in ChEMBL carries
 the phase; estradiol, whose ion ChEBI calls a metabolite; methotrexate, which only a
-reaction claims; and two HMDB molecules whose phase (0.5 and -1) does not count.
+reaction claims; an HMDB molecule at phase 1 exactly; and three HMDB molecules whose
+phase does not count (0.5, -1 and a value that is not a number).
 """
 
 from __future__ import annotations
@@ -35,6 +36,8 @@ ESTRADIOL_ION_KEY = 'VOXZDWNPVJITMN-ZBRFXRBCSA-M'
 METHOTREXATE_KEY = 'FBOZXECLQNJBKD-ZDUSSCGKSA-N'
 EARLY_PHASE_KEY = 'CCCCCCCCCCCCCC-UHFFFAOYSA-N'
 UNKNOWN_PHASE_KEY = 'DDDDDDDDDDDDDD-UHFFFAOYSA-N'
+PHASE_ONE_KEY = 'EEEEEEEEEEEEEE-UHFFFAOYSA-N'
+TEXT_PHASE_KEY = 'FFFFFFFFFFFFFF-UHFFFAOYSA-N'
 
 CHEMICAL = 'chemical_entity'
 
@@ -152,6 +155,8 @@ def resources() -> dict:
                 _molecule('estradiol', ESTRADIOL_KEY, 'Estradiol'),
                 _molecule('early_phase', EARLY_PHASE_KEY, 'Early phase compound'),
                 _molecule('unknown_phase', UNKNOWN_PHASE_KEY, 'Unknown phase compound'),
+                _molecule('phase_one', PHASE_ONE_KEY, 'Phase one compound'),
+                _molecule('text_phase', TEXT_PHASE_KEY, 'Text phase compound'),
                 # HMDB's own disease terms are not chemicals and are not claimed.
                 _term('hmdb_disease', 'hmdb_disease', 'D1', 'A disease', 'ontology_class'),
             ],
@@ -268,6 +273,8 @@ def resources() -> dict:
                 _phase(_molecule('methotrexate', METHOTREXATE_KEY, 'METHOTREXATE'), '4.0'),
                 _phase(_molecule('early_phase', EARLY_PHASE_KEY, 'CHEMBL3'), '0.5'),
                 _phase(_molecule('unknown_phase', UNKNOWN_PHASE_KEY, 'CHEMBL4'), '-1.0'),
+                _phase(_molecule('phase_one', PHASE_ONE_KEY, 'CHEMBL5'), '1'),
+                _phase(_molecule('text_phase', TEXT_PHASE_KEY, 'CHEMBL6'), 'unknown'),
                 _term('receptor', 'uniprot', 'P04150', 'NR3C1', 'protein'),
             ],
             [

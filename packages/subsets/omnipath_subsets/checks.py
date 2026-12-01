@@ -302,6 +302,7 @@ def check_metabolite_class(
     release: duckdb.DuckDBPyConnection | None = None,
     build_id: str | None = None,
     classes: tuple[str, ...] | None = None,
+    exclusions: tuple[tuple[int, str], ...] | None = None,
 ) -> list[Finding]:
     """
     The metabolite class tables against their contract, and against the release if given.
@@ -312,12 +313,22 @@ def check_metabolite_class(
         release: A connection with the release views, to check the entities against.
         build_id: The release digest every row must carry.
         classes: The classes of the rule file the build used; the packaged ones by default.
+        exclusions: The exclusions of that rule file, as pairs of the rule number and a
+            class of its ``from``; the packaged ones by default.
 
     Returns:
         The findings; empty when the tables hold.
     """
 
-    classes = classes or read_rules().claimable
+    if classes is None or exclusions is None:
+
+        rules = read_rules()
+        classes = classes or rules.claimable
+        exclusions = exclusions if exclusions is not None else tuple(
+            (x.rule, name)
+            for x in rules.exclusions
+            for name in x.from_classes
+        )
     t = _Table(Path(members), 'm')
     t.con.execute(f'CREATE VIEW r AS SELECT * FROM read_parquet({_literal(Path(report))})')
 
@@ -355,6 +366,29 @@ def check_metabolite_class(
         'LEFT JOIN (SELECT metabolite_class, count(*) AS n FROM m GROUP BY 1) s '
         'ON s.metabolite_class = c.cls '
         'WHERE r.n IS NULL OR r.n IS DISTINCT FROM coalesce(s.n, 0)',
+    )
+    expected = (
+        'SELECT * FROM (VALUES '
+        + ', '.join(f'({int(rule)}, {_literal(name)})' for rule, name in exclusions)
+        + ') AS x(rule, cls)'
+        if exclusions else
+        'SELECT NULL::INTEGER AS rule, NULL::VARCHAR AS cls WHERE false'
+    )
+    t.expect_none(
+        'report_exclusions',
+        'the report lacks a row for an exclusion and class, or has one the rule file lacks',
+        "WITH e AS (SELECT CAST(json_extract(detail, '$.rule') AS INTEGER) AS rule, "
+        "metabolite_class AS cls FROM r WHERE kind = 'excluded'), "
+        f'x AS ({expected}) '
+        'SELECT * FROM (SELECT * FROM x EXCEPT SELECT * FROM e) '
+        'UNION ALL SELECT * FROM (SELECT * FROM e EXCEPT SELECT * FROM x)',
+    )
+    t.expect_none(
+        'report_excluded_molecules',
+        'an excluded row lists another number of molecules than it counts',
+        "SELECT metabolite_class, n FROM r WHERE kind = 'excluded' "
+        "AND NOT CAST(json_extract(detail, '$.truncated') AS BOOLEAN) "
+        "AND n <> json_array_length(json_extract(detail, '$.molecules'))",
     )
 
     if build_id is not None:
@@ -402,6 +436,13 @@ def check_release(
                     subset.directory / 'metabolite_class_report.parquet',
                     release = connection,
                     build_id = build_id,
+                    # The exclusions the build ran, from its own manifest: a subset built
+                    # before the rule file gained one has no rows for it.
+                    exclusions = tuple(
+                        (x['rule'], name)
+                        for x in (subset.manifest.get('stats') or {}).get('exclusions', [])
+                        for name in x['from']
+                    ),
                 )
             else:
                 results[product] = check_exclusion(

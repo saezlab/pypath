@@ -163,7 +163,7 @@ def test_a_fallback_and_a_lipid_keep_their_own_class_without_an_inchikey(table):
 
 def test_no_entity_is_merged_with_another(table):
 
-    assert len({row['entity_key'] for row in table.values()}) == len(table) == 12
+    assert len({row['entity_key'] for row in table.values()}) == len(table) == 13
 
 
 # The exclusion by ChEMBL clinical phase.
@@ -206,6 +206,12 @@ def test_an_early_or_unknown_clinical_phase_is_not_evidence(table):
 
     assert table['early_phase']['metabolite_class'] == 'hmdb'
     assert table['unknown_phase']['metabolite_class'] == 'hmdb'
+    assert table['text_phase']['metabolite_class'] == 'hmdb'
+
+
+def test_a_phase_equal_to_the_threshold_is_evidence(table):
+
+    assert 'phase_one' not in table
 
 
 def test_without_an_exclusion_the_drugs_keep_their_classes(tmp_path):
@@ -229,6 +235,44 @@ def test_an_exclusion_leaves_the_claims_of_a_class_it_does_not_name(tmp_path):
 
     assert 'sunitinib' not in table
     assert table['methotrexate']['metabolite_class'] == 'metabolic_network'
+
+
+def test_exclusions_run_in_the_order_of_the_file_and_each_reports_its_own_rows(tmp_path):
+
+    two = ALL_SIGNALS.replace(
+        'exclude:\n',
+        'exclude:\n  - {chembl_min_phase: 4, from: [hmdb], unless: [chebi_role]}\n',
+    )
+    directory, _ = build(tmp_path, two)
+    excluded = {
+        (json.loads(row['detail'])['rule'], row['metabolite_class']): row['n']
+        for row in rows(directory, 'metabolite_class_report')
+        if row['kind'] == 'excluded'
+    }
+
+    # Phase 4 goes first; the second exclusion takes what is left at phase 1 to 3, and the
+    # reaction's claim of methotrexate, which the first leaves.
+    assert excluded == {
+        (1, 'hmdb'): 1,
+        (2, 'hmdb'): 2,
+        (2, 'metabolic_network'): 1,
+    }
+
+
+def test_a_molecule_without_claims_is_a_variant_of_a_class_that_the_exclusion_leaves(
+    tmp_path,
+):
+
+    # Nothing protects estradiol, so it loses its HMDB claim. ChEBI's claim of its ion is
+    # neither removed nor protecting, and the group takes its class.
+    directory, _ = build(tmp_path, ALL_SIGNALS.replace('unless: [chebi_role]', 'unless: []'))
+    estradiol = by_entity(directory)['estradiol']
+
+    assert (estradiol['metabolite_class'], estradiol['match_kind']) == (
+        'chebi_role',
+        'structure_key',
+    )
+    assert estradiol['supported_by'] == []
 
 
 # The readable columns.
@@ -275,7 +319,7 @@ def test_the_report_gives_the_size_of_every_class(built):
 
     sizes = {name: row['n'] for name, row in report(built[0], 'class_size').items()}
 
-    assert sizes == {'hmdb': 9, 'chebi_role': 1, 'metabolic_network': 2}
+    assert sizes == {'hmdb': 10, 'chebi_role': 1, 'metabolic_network': 2}
 
 
 def test_the_report_counts_each_combination_of_signals(built):
@@ -289,7 +333,7 @@ def test_the_report_counts_each_combination_of_signals(built):
     # The claims that the exclusion leaves: sunitinib, tamoxifen and methotrexate have none.
     assert overlap == {
         ('chebi_role', 'hmdb'): 1,
-        ('hmdb',): 5,
+        ('hmdb',): 6,
         ('chebi_role',): 2,
         ('metabolic_network',): 3,
     }
@@ -327,10 +371,11 @@ def test_the_report_names_the_molecules_each_exclusion_took_a_claim_from(built):
     detail = {name: json.loads(row['detail']) for name, row in excluded.items()}
 
     assert {name: row['n'] for name, row in excluded.items()} == {
-        'hmdb': 2,
+        'hmdb': 3,
         'metabolic_network': 1,
     }
     assert detail['hmdb']['molecules'] == [
+        {'key': 'phase_one', 'label': 'Phase one compound'},
         {'key': 'sunitinib', 'label': 'Sunitinib'},
         {'key': 'tamoxifen', 'label': 'Tamoxifen'},
     ]
@@ -408,6 +453,18 @@ BROKEN = {
     'exclusion with an unknown key': (
         'exclude:\n  - {chembl_min_phase: 1, from: [hmdb], unless: [], taxon: 9606}\n'
     ),
+    'exclusion with a phase that is not finite': (
+        'exclude:\n  - {chembl_min_phase: .nan, from: [hmdb], unless: [chebi_role]}\n'
+    ),
+    'exclusion with a phase above approval': (
+        'exclude:\n  - {chembl_min_phase: 5, from: [hmdb], unless: [chebi_role]}\n'
+    ),
+    'exclusions as a mapping': (
+        'exclude:\n  drugs: {chembl_min_phase: 1, from: [hmdb], unless: [chebi_role]}\n'
+    ),
+    'misspelt top-level key': (
+        'excludes:\n  - {chembl_min_phase: 1, from: [hmdb], unless: [chebi_role]}\n'
+    ),
 }
 CLASSES = (
     'classes:\n  - {name: hmdb, precedence: 1}\n  - {name: chebi_role, precedence: 2}\n'
@@ -448,7 +505,7 @@ def test_every_row_carries_the_release_digest(built):
 
     assert manifest['row_contract'] == layout.ROW_CONTRACTS['metabolite_class']
     assert manifest['stats']['classes'] == {
-        'hmdb': 9,
+        'hmdb': 10,
         'chebi_role': 1,
         'metabolic_network': 2,
     }
@@ -459,7 +516,7 @@ def test_every_row_carries_the_release_digest(built):
             'threshold': 1.0,
             'from': ['hmdb', 'metabolic_network'],
             'unless': ['chebi_role'],
-            'removed': {'hmdb': 2, 'metabolic_network': 1},
+            'removed': {'hmdb': 3, 'metabolic_network': 1},
         },
     ]
 
@@ -514,6 +571,38 @@ def test_the_checks_pass_on_a_built_product_and_find_a_broken_one(tmp_path):
         'structure_key_members',
         'report_classes',
     } <= found
+
+
+def test_the_checks_find_a_report_that_does_not_match_the_exclusions(tmp_path):
+
+    directory, _ = build(tmp_path)
+    members = directory / 'metabolite_class.parquet'
+    report_file = directory / 'metabolite_class_report.parquet'
+    used = ((1, 'hmdb'), (1, 'metabolic_network'))
+
+    assert check_metabolite_class(members, report_file, exclusions = used) == []
+
+    # A rule file with a second exclusion expects rows the report lacks.
+    found = {
+        f.check
+        for f in check_metabolite_class(
+            members,
+            report_file,
+            exclusions = (*used, (2, 'hmdb')),
+        )
+    }
+
+    assert 'report_exclusions' in found
+
+    # A count that does not match the molecules the row lists.
+    broken = tmp_path / 'broken_report.parquet'
+    duckdb.connect().execute(
+        f"COPY (SELECT * REPLACE (CASE WHEN kind = 'excluded' THEN n + 1 ELSE n END AS n) "
+        f"FROM read_parquet('{report_file}')) TO '{broken}' (FORMAT parquet)"
+    )
+    found = {f.check for f in check_metabolite_class(members, broken, exclusions = used)}
+
+    assert found == {'report_excluded_molecules'}
 
 
 # The frozen rows.

@@ -8,7 +8,8 @@
 # Every exclusion then runs, in the order of the file. It takes the claims of the classes of
 # `from` away from a molecule with its evidence, unless the molecule holds a claim of a class
 # of `unless`. Both the evidence and the protection spread across the connectivity group. A
-# molecule left without a claim gets no row.
+# molecule left without a claim gets no row, unless another member of its group keeps a
+# claim of a class in neither list; then it is a variant of that class.
 #
 # A source is one of three signals:
 #   resource:        the chemicals of that release resource

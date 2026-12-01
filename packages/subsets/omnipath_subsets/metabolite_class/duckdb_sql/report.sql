@@ -75,7 +75,9 @@ GROUP BY c.name;
 INSERT INTO metabolite_class_report
 WITH named AS (
   SELECT e.rule, e.metabolite_class, e.entity_key,
+         -- The label as `publish.sql` gives it: HMDB, then ChEBI, then the release label.
          coalesce(min(r.label) FILTER (WHERE r.resource = 'hmdb'),
+                  min(r.label) FILTER (WHERE r.resource = 'chebi'),
                   arg_min(r.label, r.resource) FILTER (WHERE r.label IS NOT NULL),
                   e.entity_key) AS label
   FROM mc_excluded e

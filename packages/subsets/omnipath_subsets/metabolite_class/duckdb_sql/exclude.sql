@@ -5,7 +5,8 @@
 -- marked when it or another chemical of its group has the evidence, and protected when it
 -- or another member of its group holds a claim of an `unless` class. A molecule without a
 -- structure key counts on its own. A molecule left without a claim gets no row, as one that
--- no source claims.
+-- no source claims, unless another member of its group keeps a claim of a class in neither
+-- list: then `assign.sql` makes it a variant of that class.
 
 CREATE OR REPLACE TEMP TABLE mc_marked AS
 WITH marked_group AS (

@@ -8,6 +8,7 @@ stops the build with the reason instead of publishing a wrong table.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -26,6 +27,10 @@ _COMMON = {'priority', 'class'}
 # The keys that name the evidence of an exclusion, and the keys every exclusion takes.
 _EXCLUSION_SIGNALS = {'chembl_min_phase'}
 _EXCLUSION_COMMON = {'from', 'unless'}
+
+# The top-level keys of the file, and ChEMBL's highest clinical phase (approved).
+_TOP_LEVEL = {'classes', 'default', 'sources', 'exclude'}
+_MAX_PHASE = 4
 
 
 class RuleError(ValueError):
@@ -280,9 +285,16 @@ def _exclusion(entry, classes: dict[str, int], default: str, index: int) -> Excl
 
     phase = entry['chembl_min_phase']
 
-    if not isinstance(phase, (int, float)) or isinstance(phase, bool) or phase <= 0:
+    if (
+        not isinstance(phase, (int, float)) or
+        isinstance(phase, bool) or
+        not math.isfinite(phase) or
+        not 0 < phase <= _MAX_PHASE
+    ):
 
-        raise RuleError(f'{where} needs chembl_min_phase as a number above 0')
+        raise RuleError(
+            f'{where} needs chembl_min_phase as a number above 0 and at most {_MAX_PHASE}'
+        )
 
     return Exclusion(
         rule = index + 1,
@@ -306,6 +318,23 @@ def read_rules(path: Path | str | None = None) -> Rules:
 
     path = Path(path) if path is not None else RULE_FILE
     data = yaml.safe_load(path.read_text(encoding = 'utf-8')) or {}
+
+    if not isinstance(data, dict):
+
+        raise RuleError('the rule file is not a mapping')
+
+    unknown = set(data) - _TOP_LEVEL
+
+    if unknown:
+
+        raise RuleError(f'the rule file has unknown keys: {", ".join(sorted(unknown))}')
+
+    for key in ('sources', 'exclude'):
+
+        if not isinstance(data.get(key) or [], list):
+
+            raise RuleError(f'{key!r} must be a list')
+
     classes = {}
 
     for entry in data.get('classes') or []:
