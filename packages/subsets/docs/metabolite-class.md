@@ -25,7 +25,9 @@ first one that says yes.
 | — | `none` | nothing says yes |
 
 A molecule gets one bucket, the first that applies. A later source never
-overrides an earlier one, and no source takes a molecule out. Buckets 2 and 3
+overrides an earlier one, and no source takes a molecule out. After the
+sources, the non-metabolite filter takes clinical drugs out (see
+[Drugs that are not metabolites](#drugs-that-are-not-metabolites)). Buckets 2 and 3
 switch on after an audit. Until then the subset fills `hmdb` alone.
 
 ## Variants of one molecule
@@ -57,6 +59,65 @@ records the resolver could not match to a chemical database (native
 fallbacks). They join no group and keep their own bucket. The subset keeps
 them, so a dataset that uses their native identifier can still find them.
 
+## Drugs that are not metabolites
+
+HMDB lists many drugs, and reactions use drugs too. The non-metabolite filter
+takes them out. It runs after every source and before the groups spread the
+best bucket. Step 1 of the filter is in the code. Step 2 reads the ChEBI role
+"application". It comes later, because it needs a rebuild of ChEBI.
+
+**The evidence.** A molecule is a clinical drug when ChEMBL records it at
+clinical phase 1 or higher. The ChEMBL annotation `chembl:max_phase` is then 1,
+2, 3 or 4. ChEMBL writes -1 for an unknown phase and 0.5 for early phase 1.
+Neither counts, and a value that is not a number does not count.
+
+**The protection.** A molecule stays when ChEBI calls it a metabolite, that is
+when the bucket `chebi_role` claims it. That claim comes from the ChEBI role
+"metabolite" or a role below it, the xenobiotic roles included.
+
+**The group.** The evidence and the protection both spread across the
+connectivity group. The filter marks a molecule when it or another member of
+its group has the evidence. A claim of `chebi_role` on the molecule or on
+another member of its group protects it. A molecule without an InChIKey counts
+on its own.
+
+**What it takes away.** The filter removes the claims of `hmdb` and
+`metabolic_network` from a marked molecule that has no protection. So a reaction
+never protects a drug: methotrexate and aspirin take part in the reactions that
+break them down. A molecule left without a claim gets no row, so it is in
+`none`. The variants that its group would pull in get no row either.
+
+This holds when `from` and `unless` together name every bucket, as in the
+packaged rule file. If a rule file leaves a bucket out of both lists, a claim
+of that bucket by another member of the group stays. The molecule is then a
+variant of that bucket.
+
+The rule file holds the filter as one row:
+
+```yaml
+exclude:
+  - {chembl_min_phase: 1, from: [hmdb, metabolic_network], unless: [chebi_role]}
+```
+
+- `chembl_min_phase`: the evidence, the lowest clinical phase that counts.
+- `from`: the buckets whose claims the exclusion removes.
+- `unless`: the buckets whose claim protects a molecule.
+
+The exclusions run in the order of the file, each with one kind of evidence.
+
+**On release 2026.11.27.** Without the filter, the bucket `hmdb` holds 272,373
+rows. The filter removes 7,217 of them. Of these, 3,328 are molecules that lose
+their own HMDB claim, and 3,889 are variants of their groups. No other row
+changes its bucket. Drugs that ChEBI protects stay, for example cortisol and
+estradiol. The filter accepts the loss of a few molecules that the body makes,
+such as heparin. No keep list brings them back.
+
+A check by hand of 50 removed rows, drawn at random, found 46 molecules that
+are not metabolites. Two are natural products that are also drugs: ingenol
+mebutate, from a plant, and exendin-4, from the venom of a lizard. Two are
+forms of plant alkaloids with an unclear stereo structure. The plan asked for
+at least 45.
+
 ## What the tables hold
 
 **`metabolite_class`**: one row per molecule in a bucket. A molecule with no row
@@ -83,6 +144,18 @@ Each report row has a `kind`, a bucket, a count `n` and the details as JSON text
 - `shared_key`: the groups that pulled in variants, and the variants.
 - `no_key`: the molecules a source claimed that have no InChIKey, so the
   subset cannot add variants for them.
+- `excluded`: the molecules that each exclusion took a claim from, one row
+  for each bucket of its `from`.
+
+An `excluded` row exists even when the exclusion removed nothing. Its `n` counts
+the molecules that lost their own claim of that bucket. The group variants that
+go with them are not in `n`. The details give `rule` (the position of the
+exclusion in the file, from 1), `signal`, `threshold`, `molecules` and
+`truncated`. Each molecule has a `key` and a `label`. The list stops at 1,000
+molecules, and `truncated` is then true.
+
+The manifest of the build lists each exclusion under `stats.exclusions`, with
+the number of molecules it removed from each bucket.
 
 On the 2026.11.19 release, with all three signals switched on:
 
@@ -226,7 +299,11 @@ The tests of the subset are `packages/subsets/tests/test_metabolite_class.py`,
 next to the tests of `exclusion_metabolites`. They build the subset over the
 small release of `metabolite_class_fixture.py`, written straight to Parquet. The release holds cortisol and its
 stereoisomer, a charged form, a ChEMBL compound, a native fallback, a lipid, two
-reaction molecules and a receptor. The tests need no database.
+reaction molecules and a receptor. For the filter, it also holds drugs with a
+ChEMBL clinical phase: sunitinib, tamoxifen and its citrate, estradiol and its
+ion, and methotrexate. One molecule has the phase 1 exactly. Three more have
+the phases 0.5 and -1 and a value that is not a number. The tests need no
+database.
 
 Each rule on this page has one test, and the name of the test states the rule.
 For example, a test shows that the stereoisomer of cortisol gets the badge
