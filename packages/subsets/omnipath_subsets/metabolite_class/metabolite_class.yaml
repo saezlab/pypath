@@ -5,10 +5,18 @@
 # of its members, by `precedence`, and every member of the group gets it. The default class
 # has no rows: a molecule that no source claims is in it.
 #
+# Every exclusion then runs, in the order of the file. It takes the claims of the classes of
+# `from` away from a molecule with its evidence, unless the molecule holds a claim of a class
+# of `unless`. Both the evidence and the protection spread across the connectivity group. A
+# molecule left without a claim gets no row.
+#
 # A source is one of three signals:
 #   resource:        the chemicals of that release resource
 #   chebi_role_root: the chemicals that ChEBI gives that role, or a role below it
 #   predicates:      the chemicals that relations of `resources` state with a predicate
+#
+# An exclusion takes one kind of evidence:
+#   chembl_min_phase: the chemicals that ChEMBL records at this clinical phase or higher
 
 classes:
   - {name: hmdb,              precedence: 1}
@@ -28,3 +36,10 @@ sources:
   - {chebi_role_root: 'CHEBI:25212', priority: 2, class: chebi_role}
   # - {predicates: [has_input, has_output], priority: 3, class: metabolic_network,
   #    resources: [kegg, rhea, recon3d, metatlas]}
+
+# The non-metabolite filter. Step 1: the drugs that reached a clinical trial (phase 1 to 4;
+# ChEMBL's -1, unknown, and 0.5, early phase 1, do not count), unless ChEBI calls them a
+# metabolite. A reaction does not protect a drug: methotrexate and aspirin take part in the
+# reactions that break them down.
+exclude:
+  - {chembl_min_phase: 1, from: [hmdb, metabolic_network], unless: [chebi_role]}

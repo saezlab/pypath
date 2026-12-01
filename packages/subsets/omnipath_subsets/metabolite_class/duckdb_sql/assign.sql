@@ -1,4 +1,5 @@
--- The class of each molecule, after the connectivity groups.
+-- The class of each molecule, after the connectivity groups. `group.sql` gives the
+-- structure key of each chemical in `mc_grouped`.
 --
 -- A molecule's own class is its first claim. A connectivity group takes the best own
 -- class of its members, and every chemical of the group gets it: the members that a
@@ -15,16 +16,6 @@ SELECT c.entity_key, min(k.precedence) AS precedence
 FROM mc_claim c
 JOIN mc_class k ON k.name = c.metabolite_class
 GROUP BY c.entity_key;
-
--- The structure key of each chemical, as release_entity gives it (the first resource in
--- name order that has one), read from the chemicals' rows only: the merged view would
--- aggregate every entity of the release.
-CREATE TEMP TABLE mc_grouped AS
-SELECT entity_key, arg_min(group_connectivity, resource) AS group_key
-FROM resource_entity
-WHERE group_connectivity IS NOT NULL
-  AND list_contains($entity_types, entity_type)
-GROUP BY entity_key;
 
 -- The best class of each group that has a claimed member, and the lowest key of the
 -- members that give it.

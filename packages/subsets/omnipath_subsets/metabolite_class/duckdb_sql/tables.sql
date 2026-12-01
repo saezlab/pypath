@@ -27,7 +27,7 @@ CREATE TABLE metabolite_class (
 
 CREATE TABLE metabolite_class_report (
   kind             VARCHAR NOT NULL
-    CHECK (kind IN ('class_size', 'overlap', 'shared_key', 'no_key')),
+    CHECK (kind IN ('class_size', 'overlap', 'shared_key', 'no_key', 'excluded')),
   metabolite_class VARCHAR,
   n                INTEGER NOT NULL,
   -- The classes, keys or labels behind the count, as JSON text.
@@ -40,4 +40,14 @@ CREATE TEMP TABLE mc_class (name VARCHAR NOT NULL, precedence INTEGER NOT NULL);
 CREATE TEMP TABLE mc_claim (
   entity_key VARCHAR NOT NULL, metabolite_class VARCHAR NOT NULL, priority INTEGER NOT NULL,
   resource VARCHAR NOT NULL
+);
+
+-- Each exclusion and class it removes the claims of, the evidence of the exclusion that
+-- runs, and the claims each exclusion took away.
+CREATE TEMP TABLE mc_exclusion (
+  rule INTEGER NOT NULL, signal VARCHAR NOT NULL, threshold DOUBLE, name VARCHAR NOT NULL
+);
+CREATE TEMP TABLE mc_evidence (entity_key VARCHAR NOT NULL);
+CREATE TEMP TABLE mc_excluded (
+  entity_key VARCHAR NOT NULL, metabolite_class VARCHAR NOT NULL, rule INTEGER NOT NULL
 );

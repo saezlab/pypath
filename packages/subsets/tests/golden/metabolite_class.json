@@ -24,6 +24,42 @@
    "via_entity_key": "cortisol"
   },
   {
+   "entity_key": "early_phase",
+   "hmdb": null,
+   "inchikey": "CCCCCCCCCCCCCC-UHFFFAOYSA-N",
+   "label": "Early phase compound",
+   "match_kind": "entity",
+   "metabolite_class": "hmdb",
+   "supported_by": [
+    "hmdb"
+   ],
+   "via_entity_key": null
+  },
+  {
+   "entity_key": "estradiol",
+   "hmdb": null,
+   "inchikey": "VOXZDWNPVJITMN-ZBRFXRBCSA-N",
+   "label": "Estradiol",
+   "match_kind": "entity",
+   "metabolite_class": "hmdb",
+   "supported_by": [
+    "hmdb"
+   ],
+   "via_entity_key": null
+  },
+  {
+   "entity_key": "estradiol_ion",
+   "hmdb": null,
+   "inchikey": "VOXZDWNPVJITMN-ZBRFXRBCSA-M",
+   "label": "estradiol(1-)",
+   "match_kind": "structure_key",
+   "metabolite_class": "hmdb",
+   "supported_by": [
+    "chebi"
+   ],
+   "via_entity_key": "estradiol"
+  },
+  {
    "entity_key": "fallback",
    "hmdb": null,
    "inchikey": null,
@@ -94,6 +130,18 @@
     "rhea"
    ],
    "via_entity_key": null
+  },
+  {
+   "entity_key": "unknown_phase",
+   "hmdb": null,
+   "inchikey": "DDDDDDDDDDDDDD-UHFFFAOYSA-N",
+   "label": "Unknown phase compound",
+   "match_kind": "entity",
+   "metabolite_class": "hmdb",
+   "supported_by": [
+    "hmdb"
+   ],
+   "via_entity_key": null
   }
  ],
  "metabolite_class_report": [
@@ -107,13 +155,25 @@
    "detail": null,
    "kind": "class_size",
    "metabolite_class": "hmdb",
-   "n": 5
+   "n": 9
   },
   {
    "detail": null,
    "kind": "class_size",
    "metabolite_class": "metabolic_network",
    "n": 2
+  },
+  {
+   "detail": "{\"rule\":1,\"signal\":\"chembl_phase\",\"threshold\":1.0,\"molecules\":[{\"key\":\"sunitinib\",\"label\":\"Sunitinib\"},{\"key\":\"tamoxifen\",\"label\":\"Tamoxifen\"}],\"truncated\":false}",
+   "kind": "excluded",
+   "metabolite_class": "hmdb",
+   "n": 2
+  },
+  {
+   "detail": "{\"rule\":1,\"signal\":\"chembl_phase\",\"threshold\":1.0,\"molecules\":[{\"key\":\"methotrexate\",\"label\":\"METHOTREXATE\"}],\"truncated\":false}",
+   "kind": "excluded",
+   "metabolite_class": "metabolic_network",
+   "n": 1
   },
   {
    "detail": "{\"labels\":[],\"truncated\":false}",
@@ -143,13 +203,13 @@
    "detail": "{\"classes\":[\"chebi_role\"]}",
    "kind": "overlap",
    "metabolite_class": null,
-   "n": 1
+   "n": 2
   },
   {
    "detail": "{\"classes\":[\"hmdb\"]}",
    "kind": "overlap",
    "metabolite_class": null,
-   "n": 2
+   "n": 5
   },
   {
    "detail": "{\"classes\":[\"metabolic_network\"]}",
@@ -164,10 +224,10 @@
    "n": 0
   },
   {
-   "detail": "{\"keys\":[{\"key\":\"JVTAAEKCZFNVCJ\",\"via\":\"lactate\",\"labels\":[\"(S)-lactate\"]},{\"key\":\"JYGXADMDTFJGBT\",\"via\":\"cortisol\",\"labels\":[\"Cortisol (17S)\"]}],\"truncated\":false}",
+   "detail": "{\"keys\":[{\"key\":\"JVTAAEKCZFNVCJ\",\"via\":\"lactate\",\"labels\":[\"(S)-lactate\"]},{\"key\":\"JYGXADMDTFJGBT\",\"via\":\"cortisol\",\"labels\":[\"Cortisol (17S)\"]},{\"key\":\"VOXZDWNPVJITMN\",\"via\":\"estradiol\",\"labels\":[\"estradiol(1-)\"]}],\"truncated\":false}",
    "kind": "shared_key",
    "metabolite_class": "hmdb",
-   "n": 2
+   "n": 3
   },
   {
    "detail": "{\"keys\":[],\"truncated\":false}",

@@ -1,8 +1,9 @@
 """
 The metabolite class product over a small published release (``metabolite_class_fixture``).
 
-One test per rule of the plan. The rule file of most tests enables all three signals: the
-cascade code is the same in both stages, so signals 2 and 3 are tested before they ship.
+One test per rule of the plan. The rule file of most tests enables all three signals and
+the exclusion by ChEMBL clinical phase: the cascade code is the same in both stages, so
+signals 2 and 3 are tested before they ship.
 """
 
 import json
@@ -17,6 +18,7 @@ from omnipath_subsets.checks import check_metabolite_class, check_release
 from omnipath_subsets.metabolite_class import RuleError, read_rules, write_metabolite_class
 from omnipath_subsets.parquet_products import build_release_subsets
 from metabolite_class_fixture import (
+    ALL_SIGNALS,
     CORTISOL_17S_KEY,
     CORTISOL_KEY,
     write_release,
@@ -161,7 +163,72 @@ def test_a_fallback_and_a_lipid_keep_their_own_class_without_an_inchikey(table):
 
 def test_no_entity_is_merged_with_another(table):
 
-    assert len({row['entity_key'] for row in table.values()}) == len(table) == 8
+    assert len({row['entity_key'] for row in table.values()}) == len(table) == 12
+
+
+# The exclusion by ChEMBL clinical phase.
+
+
+def test_a_drug_that_only_hmdb_claims_has_no_row(table):
+
+    assert 'sunitinib' not in table
+
+
+def test_a_drug_that_chebi_calls_a_metabolite_keeps_its_class(table):
+
+    assert (table['cortisol']['metabolite_class'], table['cortisol']['match_kind']) == (
+        'hmdb',
+        'entity',
+    )
+
+
+def test_a_drug_through_its_group_has_no_row_and_neither_has_its_group(table):
+
+    # The citrate in ChEMBL carries the phase; the HMDB molecule loses its claim.
+    assert {'tamoxifen', 'tamoxifen_citrate'}.isdisjoint(table)
+
+
+def test_a_drug_whose_group_chebi_calls_a_metabolite_keeps_its_class(table):
+
+    estradiol, ion = table['estradiol'], table['estradiol_ion']
+
+    assert (estradiol['metabolite_class'], estradiol['match_kind']) == ('hmdb', 'entity')
+    assert (ion['metabolite_class'], ion['via_entity_key']) == ('hmdb', 'estradiol')
+    assert ion['supported_by'] == ['chebi']
+
+
+def test_a_reaction_does_not_protect_a_drug(table):
+
+    assert 'methotrexate' not in table
+
+
+def test_an_early_or_unknown_clinical_phase_is_not_evidence(table):
+
+    assert table['early_phase']['metabolite_class'] == 'hmdb'
+    assert table['unknown_phase']['metabolite_class'] == 'hmdb'
+
+
+def test_without_an_exclusion_the_drugs_keep_their_classes(tmp_path):
+
+    directory, _ = build(tmp_path, ALL_SIGNALS.split('exclude:')[0])
+    table = by_entity(directory)
+
+    assert table['sunitinib']['metabolite_class'] == 'hmdb'
+    assert table['tamoxifen']['metabolite_class'] == 'hmdb'
+    assert table['tamoxifen_citrate']['via_entity_key'] == 'tamoxifen'
+    assert table['methotrexate']['metabolite_class'] == 'metabolic_network'
+
+
+def test_an_exclusion_leaves_the_claims_of_a_class_it_does_not_name(tmp_path):
+
+    directory, _ = build(
+        tmp_path,
+        ALL_SIGNALS.replace('from: [hmdb, metabolic_network]', 'from: [hmdb]'),
+    )
+    table = by_entity(directory)
+
+    assert 'sunitinib' not in table
+    assert table['methotrexate']['metabolite_class'] == 'metabolic_network'
 
 
 # The readable columns.
@@ -208,7 +275,7 @@ def test_the_report_gives_the_size_of_every_class(built):
 
     sizes = {name: row['n'] for name, row in report(built[0], 'class_size').items()}
 
-    assert sizes == {'hmdb': 5, 'chebi_role': 1, 'metabolic_network': 2}
+    assert sizes == {'hmdb': 9, 'chebi_role': 1, 'metabolic_network': 2}
 
 
 def test_the_report_counts_each_combination_of_signals(built):
@@ -219,10 +286,11 @@ def test_the_report_counts_each_combination_of_signals(built):
         if row['kind'] == 'overlap'
     }
 
+    # The claims that the exclusion leaves: sunitinib, tamoxifen and methotrexate have none.
     assert overlap == {
         ('chebi_role', 'hmdb'): 1,
-        ('hmdb',): 2,
-        ('chebi_role',): 1,
+        ('hmdb',): 5,
+        ('chebi_role',): 2,
         ('metabolic_network',): 3,
     }
 
@@ -233,7 +301,7 @@ def test_the_report_lists_the_groups_that_pulled_in_variants(built):
     keys = {k['key']: k for k in json.loads(shared['hmdb']['detail'])['keys']}
 
     assert {name: row['n'] for name, row in shared.items()} == {
-        'hmdb': 2,
+        'hmdb': 3,
         'chebi_role': 0,
         'metabolic_network': 0,
     }
@@ -253,10 +321,33 @@ def test_the_report_counts_the_claimed_molecules_without_a_structure_key(built):
     assert json.loads(unkeyed['hmdb']['detail'])['labels'] == ['PC(34:1)']
 
 
+def test_the_report_names_the_molecules_each_exclusion_took_a_claim_from(built):
+
+    excluded = report(built[0], 'excluded')
+    detail = {name: json.loads(row['detail']) for name, row in excluded.items()}
+
+    assert {name: row['n'] for name, row in excluded.items()} == {
+        'hmdb': 2,
+        'metabolic_network': 1,
+    }
+    assert detail['hmdb']['molecules'] == [
+        {'key': 'sunitinib', 'label': 'Sunitinib'},
+        {'key': 'tamoxifen', 'label': 'Tamoxifen'},
+    ]
+    assert detail['metabolic_network']['molecules'] == [
+        {'key': 'methotrexate', 'label': 'METHOTREXATE'},
+    ]
+    assert (detail['hmdb']['rule'], detail['hmdb']['signal'], detail['hmdb']['threshold']) == (
+        1,
+        'chembl_phase',
+        1.0,
+    )
+
+
 # The rule file.
 
 
-def test_the_packaged_rule_file_claims_hmdb_and_the_chebi_role_and_a_commented_signal_adds_nothing(
+def test_the_packaged_rule_file_claims_hmdb_and_the_chebi_role_and_excludes_clinical_drugs(
     tmp_path,
 ):
 
@@ -272,6 +363,13 @@ def test_the_packaged_rule_file_claims_hmdb_and_the_chebi_role_and_a_commented_s
     # Without the reaction signal the charged lactate is an unclaimed variant.
     assert table['lactate_ion']['supported_by'] == []
     assert [s.signal for s in read_rules().sources] == ['resource', 'chebi_role']
+    # The drugs: sunitinib and tamoxifen go, cortisol and estradiol stay through ChEBI.
+    assert {'sunitinib', 'tamoxifen', 'tamoxifen_citrate'}.isdisjoint(table)
+    assert table['cortisol']['metabolite_class'] == 'hmdb'
+    assert table['estradiol']['metabolite_class'] == 'hmdb'
+    assert [(x.signal, x.from_classes, x.unless_classes) for x in read_rules().exclusions] == [
+        ('chembl_phase', ('hmdb', 'metabolic_network'), ('chebi_role',)),
+    ]
 
 
 BROKEN = {
@@ -289,6 +387,26 @@ BROKEN = {
     ),
     'network without resources': (
         'sources:\n  - {predicates: [has_input], priority: 1, class: metabolic_network}\n'
+    ),
+    'exclusion of an unknown class': (
+        'exclude:\n  - {chembl_min_phase: 1, from: [hmbd], unless: [chebi_role]}\n'
+    ),
+    'exclusion of the default class': (
+        'exclude:\n  - {chembl_min_phase: 1, from: [none], unless: [chebi_role]}\n'
+    ),
+    'exclusion that a class both removes and protects': (
+        'exclude:\n  - {chembl_min_phase: 1, from: [hmdb], unless: [hmdb]}\n'
+    ),
+    'exclusion without unless': 'exclude:\n  - {chembl_min_phase: 1, from: [hmdb]}\n',
+    'exclusion without evidence': 'exclude:\n  - {from: [hmdb], unless: [chebi_role]}\n',
+    'exclusion of no class': (
+        'exclude:\n  - {chembl_min_phase: 1, from: [], unless: [chebi_role]}\n'
+    ),
+    'exclusion with a phase that is not a number': (
+        "exclude:\n  - {chembl_min_phase: 'one', from: [hmdb], unless: [chebi_role]}\n"
+    ),
+    'exclusion with an unknown key': (
+        'exclude:\n  - {chembl_min_phase: 1, from: [hmdb], unless: [], taxon: 9606}\n'
     ),
 }
 CLASSES = (
@@ -330,10 +448,20 @@ def test_every_row_carries_the_release_digest(built):
 
     assert manifest['row_contract'] == layout.ROW_CONTRACTS['metabolite_class']
     assert manifest['stats']['classes'] == {
-        'hmdb': 5,
+        'hmdb': 9,
         'chebi_role': 1,
         'metabolic_network': 2,
     }
+    assert manifest['stats']['exclusions'] == [
+        {
+            'rule': 1,
+            'signal': 'chembl_phase',
+            'threshold': 1.0,
+            'from': ['hmdb', 'metabolic_network'],
+            'unless': ['chebi_role'],
+            'removed': {'hmdb': 2, 'metabolic_network': 1},
+        },
+    ]
 
 
 def test_the_release_build_writes_the_product(tmp_path):

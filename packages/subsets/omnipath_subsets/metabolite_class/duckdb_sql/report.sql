@@ -69,3 +69,35 @@ SELECT 'no_key', c.name, count(u.entity_key)::INTEGER,
 FROM unnest($classes) AS c(name)
 LEFT JOIN numbered u ON u.metabolite_class = c.name
 GROUP BY c.name;
+
+-- The molecules each exclusion took a claim away from, for each class it names in `from`,
+-- zero included. Only claims that a source made are counted.
+INSERT INTO metabolite_class_report
+WITH named AS (
+  SELECT e.rule, e.metabolite_class, e.entity_key,
+         coalesce(min(r.label) FILTER (WHERE r.resource = 'hmdb'),
+                  arg_min(r.label, r.resource) FILTER (WHERE r.label IS NOT NULL),
+                  e.entity_key) AS label
+  FROM mc_excluded e
+  LEFT JOIN resource_entity r ON r.entity_key = e.entity_key
+  GROUP BY e.rule, e.metabolite_class, e.entity_key
+),
+numbered AS (
+  SELECT n.*,
+         row_number() OVER (PARTITION BY rule, metabolite_class ORDER BY label, entity_key) AS k
+  FROM named n
+)
+SELECT 'excluded', t.name, count(u.entity_key)::INTEGER,
+       json_object(
+         'rule', t.rule,
+         'signal', t.signal,
+         'threshold', t.threshold,
+         'molecules', coalesce(to_json(list(json_object('key', u.entity_key, 'label', u.label)
+                                            ORDER BY u.k) FILTER (WHERE u.k <= 1000)),
+                               '[]'::JSON),
+         'truncated', count(u.entity_key) > 1000
+       )::VARCHAR,
+       $build_id
+FROM mc_exclusion t
+LEFT JOIN numbered u ON u.rule = t.rule AND u.metabolite_class = t.name
+GROUP BY t.rule, t.signal, t.threshold, t.name;

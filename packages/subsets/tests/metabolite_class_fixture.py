@@ -6,6 +6,11 @@ KEGG, lactate in HMDB and its charged form in a Rhea reaction, a ChEMBL compound
 source claims and one that only cross-references HMDB, a native fallback and a lipid
 without a structure, a molecule only a reaction knows, and one that only the ChEBI
 metabolite role claims. Entity keys are readable names.
+
+The drugs test the exclusion by ChEMBL clinical phase: sunitinib, which only HMDB claims;
+cortisol, which ChEBI also calls a metabolite; tamoxifen, whose citrate in ChEMBL carries
+the phase; estradiol, whose ion ChEBI calls a metabolite; methotrexate, which only a
+reaction claims; and two HMDB molecules whose phase (0.5 and -1) does not count.
 """
 
 from __future__ import annotations
@@ -22,6 +27,14 @@ PYRUVATE_KEY = 'LCTONWCANYUPML-UHFFFAOYSA-N'
 MENTHOL_KEY = 'NOOLISFMXDJSKH-UHFFFAOYSA-N'
 COMPOUND_KEY = 'AAAAAAAAAAAAAA-UHFFFAOYSA-N'
 XREF_KEY = 'BBBBBBBBBBBBBB-UHFFFAOYSA-N'
+SUNITINIB_KEY = 'WINHZLLDWRZWRT-ATVHPVEESA-N'
+TAMOXIFEN_KEY = 'NKANXQFJJICGDU-QPLCGJKRSA-N'
+TAMOXIFEN_CITRATE_KEY = 'NKANXQFJJICGDU-QPLCGJKRSA-M'
+ESTRADIOL_KEY = 'VOXZDWNPVJITMN-ZBRFXRBCSA-N'
+ESTRADIOL_ION_KEY = 'VOXZDWNPVJITMN-ZBRFXRBCSA-M'
+METHOTREXATE_KEY = 'FBOZXECLQNJBKD-ZDUSSCGKSA-N'
+EARLY_PHASE_KEY = 'CCCCCCCCCCCCCC-UHFFFAOYSA-N'
+UNKNOWN_PHASE_KEY = 'DDDDDDDDDDDDDD-UHFFFAOYSA-N'
 
 CHEMICAL = 'chemical_entity'
 
@@ -56,6 +69,16 @@ def _hmdb_record(entity, own):
         if item['ns'] == 'hmdb':
 
             item['source'] = 'hmdb' if item['id'] == own else 'resolver'
+
+    return entity
+
+
+def _phase(entity, phase):
+    """
+    The entity with the ChEMBL annotation of its highest clinical phase.
+    """
+
+    entity['annotations'] = [{'term': 'chembl:max_phase', 'value': phase}]
 
     return entity
 
@@ -124,6 +147,11 @@ def resources() -> dict:
                     [('hmdb', 'HMDB0000190')],
                 ),
                 _term('lipid', 'goslin', 'PC 34:1', 'PC(34:1)'),
+                _molecule('sunitinib', SUNITINIB_KEY, 'Sunitinib'),
+                _molecule('tamoxifen', TAMOXIFEN_KEY, 'Tamoxifen'),
+                _molecule('estradiol', ESTRADIOL_KEY, 'Estradiol'),
+                _molecule('early_phase', EARLY_PHASE_KEY, 'Early phase compound'),
+                _molecule('unknown_phase', UNKNOWN_PHASE_KEY, 'Unknown phase compound'),
                 # HMDB's own disease terms are not chemicals and are not claimed.
                 _term('hmdb_disease', 'hmdb_disease', 'D1', 'A disease', 'ontology_class'),
             ],
@@ -138,6 +166,7 @@ def resources() -> dict:
                     cortisol_ids,
                 ),
                 _molecule('menthol', MENTHOL_KEY, 'menthol'),
+                _molecule('estradiol_ion', ESTRADIOL_ION_KEY, 'estradiol(1-)'),
                 _term('role_metabolite', 'chebi', 'CHEBI:25212', 'metabolite'),
                 _term('role_human_metabolite', 'chebi', 'CHEBI:77746', 'human metabolite'),
             ],
@@ -166,6 +195,14 @@ def resources() -> dict:
                     'role_metabolite',
                     **ontology
                 ),
+                _relation(
+                    4,
+                    'chebi',
+                    'estradiol_ion',
+                    'has_chemical_role',
+                    'role_human_metabolite',
+                    **ontology
+                ),
             ],
         ),
         'kegg': (
@@ -176,6 +213,7 @@ def resources() -> dict:
             [
                 _molecule('lactate_ion', LACTATE_ION_KEY, '(S)-lactate'),
                 _molecule('pyruvate', PYRUVATE_KEY, 'pyruvate'),
+                _molecule('methotrexate', METHOTREXATE_KEY, 'methotrexate'),
                 _term(
                     'rhea_reaction',
                     'rhea',
@@ -187,6 +225,7 @@ def resources() -> dict:
             [
                 _relation(1, 'rhea', 'rhea_reaction', 'has_input', 'pyruvate', **reaction),
                 _relation(2, 'rhea', 'rhea_reaction', 'has_output', 'lactate_ion', **reaction),
+                _relation(3, 'rhea', 'rhea_reaction', 'has_input', 'methotrexate', **reaction),
             ],
         ),
         'metatlas': (
@@ -217,6 +256,18 @@ def resources() -> dict:
                 _molecule('screening_compound', COMPOUND_KEY, 'CHEMBL1'),
                 # Another resource's cross-reference to HMDB does not make an HMDB molecule.
                 _molecule('xref_compound', XREF_KEY, 'CHEMBL2', [('hmdb', 'HMDB0099999')]),
+                # Clinical phases: 4 is approved, 1 to 3 are trials in people, 0.5 is early
+                # phase 1 and -1 unknown.
+                _phase(_molecule('cortisol', CORTISOL_KEY, 'HYDROCORTISONE'), '4.0'),
+                _phase(_molecule('sunitinib', SUNITINIB_KEY, 'SUNITINIB'), '4.0'),
+                _phase(
+                    _molecule('tamoxifen_citrate', TAMOXIFEN_CITRATE_KEY, 'TAMOXIFEN CITRATE'),
+                    '2.0',
+                ),
+                _phase(_molecule('estradiol', ESTRADIOL_KEY, 'ESTRADIOL'), '4.0'),
+                _phase(_molecule('methotrexate', METHOTREXATE_KEY, 'METHOTREXATE'), '4.0'),
+                _phase(_molecule('early_phase', EARLY_PHASE_KEY, 'CHEMBL3'), '0.5'),
+                _phase(_molecule('unknown_phase', UNKNOWN_PHASE_KEY, 'CHEMBL4'), '-1.0'),
                 _term('receptor', 'uniprot', 'P04150', 'NR3C1', 'protein'),
             ],
             [
@@ -251,6 +302,8 @@ sources:
   - {chebi_role_root: 'CHEBI:25212', priority: 2, class: chebi_role}
   - {predicates: [has_input, has_output], priority: 3, class: metabolic_network,
      resources: [kegg, rhea, recon3d, metatlas]}
+exclude:
+  - {chembl_min_phase: 1, from: [hmdb, metabolic_network], unless: [chebi_role]}
 """
 
 

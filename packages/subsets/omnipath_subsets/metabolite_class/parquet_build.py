@@ -5,9 +5,10 @@ The product reads the pinned resources' Parquet through DuckDB. It resolves no i
 calls no service and downloads nothing, so the same release and the same rule file always
 give the same rows.
 
-The build runs in four steps: each source of the rule file claims molecules, the claims
-collapse to one class per molecule, the connectivity groups spread the best class to every
-member, and the readable columns and the report are added.
+The build runs in five steps: each source of the rule file claims molecules, each
+exclusion takes claims away from molecules that are not metabolites, the claims collapse to
+one class per molecule, the connectivity groups spread the best class to every member, and
+the readable columns and the report are added.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ import duckdb
 from omnipath_core.subset_layout import BuildContext
 from omnipath_subsets.duckdb_script import run_script
 from omnipath_subsets.exclusion_metabolites.version import list_version
-from omnipath_subsets.metabolite_class.rules import Rules, Source, read_rules
+from omnipath_subsets.metabolite_class.rules import Exclusion, Rules, Source, read_rules
 from omnipath_subsets.release_source import CHEMICAL_ENTITY_TYPES, open_release
 
 _SQL_DIR = Path(__file__).with_name('duckdb_sql')
@@ -34,6 +35,9 @@ _CLAIMS = {
     'resource': 'claim_resource',
     'chebi_role': 'claim_chebi_role',
     'network': 'claim_network',
+}
+_EVIDENCE = {
+    'chembl_phase': 'evidence_chembl_phase',
 }
 
 
@@ -98,6 +102,46 @@ def _claim(con: duckdb.DuckDBPyConnection, source: Source) -> int:
     return claimed
 
 
+def _exclude(con: duckdb.DuckDBPyConnection, exclusion: Exclusion) -> dict[str, int]:
+    """
+    Take away the claims that one exclusion removes.
+
+    Args:
+        con: The connection with the release views, the claims and the structure keys.
+        exclusion: The exclusion of the rule file.
+
+    Returns:
+        The number of molecules that lost a claim, for each class of ``from``.
+    """
+
+    run_script(
+        con,
+        _sql(_EVIDENCE[exclusion.signal]),
+        {
+            'entity_types': list(CHEMICAL_ENTITY_TYPES),
+            'min_phase': exclusion.chembl_min_phase,
+        },
+    )
+    run_script(
+        con,
+        _sql('exclude'),
+        {
+            'rule': exclusion.rule,
+            'from': list(exclusion.from_classes),
+            'unless': list(exclusion.unless_classes),
+        },
+    )
+    removed = dict(
+        con.execute(
+            'SELECT metabolite_class, count(DISTINCT entity_key) FROM mc_excluded '
+            'WHERE rule = ? GROUP BY 1',
+            [exclusion.rule],
+        ).fetchall()
+    )
+
+    return {name: removed.get(name, 0) for name in exclusion.from_classes}
+
+
 def build_tables(con: duckdb.DuckDBPyConnection, *, build_id: str, rules: Rules) -> dict:
     """
     Fill ``metabolite_class`` and its report in ``con``.
@@ -116,9 +160,22 @@ def build_tables(con: duckdb.DuckDBPyConnection, *, build_id: str, rules: Rules)
         'INSERT INTO mc_class VALUES (?, ?)',
         [(c.name, c.precedence) for c in rules.classes],
     )
+    targets = [
+        (x.rule, x.signal, x.chembl_min_phase, name)
+        for x in rules.exclusions
+        for name in x.from_classes
+    ]
+
+    if targets:
+
+        con.executemany('INSERT INTO mc_exclusion VALUES (?, ?, ?, ?)', targets)
+
     claims = {source.priority: _claim(con, source) for source in rules.sources}
 
-    run_script(con, _sql('assign'), {'entity_types': list(CHEMICAL_ENTITY_TYPES)})
+    run_script(con, _sql('group'), {'entity_types': list(CHEMICAL_ENTITY_TYPES)})
+    excluded = {x.rule: _exclude(con, x) for x in rules.exclusions}
+
+    run_script(con, _sql('assign'))
     run_script(con, _sql('publish'), {'build_id': build_id})
     run_script(
         con,
@@ -146,6 +203,17 @@ def build_tables(con: duckdb.DuckDBPyConnection, *, build_id: str, rules: Rules)
                 'claimed': claims[s.priority],
             }
             for s in rules.sources
+        ],
+        'exclusions': [
+            {
+                'rule': x.rule,
+                'signal': x.signal,
+                'threshold': x.chembl_min_phase,
+                'from': list(x.from_classes),
+                'unless': list(x.unless_classes),
+                'removed': excluded[x.rule],
+            }
+            for x in rules.exclusions
         ],
     }
 
