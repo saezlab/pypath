@@ -464,6 +464,11 @@ def apply_settings(con: duckdb.DuckDBPyConnection) -> None:
     for name, value in CONTRACT["settings"].items():
         con.execute(f"SET {name} = {literal(value)}")
 
+    # The SQL writes lambdas as `x -> ...`, which DuckDB 2 refuses unless told otherwise
+    # (DuckDB 1.5 accepts the setting too). Not in the contract: it would change the
+    # query layer every database records.
+    con.execute("SET lambda_syntax = 'ENABLE_SINGLE_ARROW'")
+
 
 def run(
     con: duckdb.DuckDBPyConnection,

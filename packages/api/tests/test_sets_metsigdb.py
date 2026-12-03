@@ -316,7 +316,7 @@ def test_under_grouping_the_counts_are_in_sets(client):
 
 
 def test_a_set_is_never_cut_by_the_row_ceiling(client, monkeypatch):
-    from omnipath_api.routers import metsigdb
+    from omnipath_client import metsigdb
 
     monkeypatch.setattr(metsigdb, "ROW_CEILING", 4)
     body = get(client, group="true", limit=100).json()
@@ -327,7 +327,7 @@ def test_a_set_is_never_cut_by_the_row_ceiling(client, monkeypatch):
 
 
 def test_a_set_larger_than_the_ceiling_is_returned_whole_and_alone(client, monkeypatch):
-    from omnipath_api.routers import metsigdb
+    from omnipath_client import metsigdb
 
     monkeypatch.setattr(metsigdb, "ROW_CEILING", 1)
     body = get(client, group="true", limit=100).json()

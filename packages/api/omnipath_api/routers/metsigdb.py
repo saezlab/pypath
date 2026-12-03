@@ -11,16 +11,10 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 
-from omnipath_api import metsigdb as contract
+from omnipath_client import metsigdb as contract
 from omnipath_api.routers.common import _call
 
 router = APIRouter(prefix="/sets/metsigdb", tags=["sets"])
-
-# What a grouped response may carry in total. `limit` counts sets, and set sizes span four
-# orders of magnitude, so a page of N sets has no bounded row count without this. Sets are
-# added whole until the next would cross it; a set larger than the ceiling is returned
-# complete and alone, so a published set always stays reachable.
-ROW_CEILING = 50_000
 
 # Everything the route accepts. A query parameter the contract does not publish would be
 # ignored and answer the wrong question with a 200: `?hmdb=HMDB00077` reads as "the
@@ -167,30 +161,6 @@ def _refuse(error: ValueError) -> HTTPException:
     return HTTPException(status_code=400, detail=str(error))
 
 
-def _set_filters(
-    resource: list[str] | None,
-    set_type: list[str] | None,
-    set_sub_type: list[str] | None,
-    organism: int | None,
-    set_: list[str] | None,
-) -> dict[str, Any]:
-    try:
-        return {
-            "resource": contract.canonical_values(_listed(resource), contract.RESOURCES, "resource")
-            or None,
-            "set_type": contract.canonical_values(_listed(set_type), contract.SET_TYPES, "set_type")
-            or None,
-            "set_sub_type": contract.canonical_values(
-                _listed(set_sub_type), contract.SET_SUB_TYPES, "set_sub_type"
-            )
-            or None,
-            "organism": organism,
-            "sets": _listed(set_) or None,
-        }
-    except ValueError as exc:
-        raise _refuse(exc) from exc
-
-
 def _answer(request: Request, name: str, params: dict[str, Any], *, also: tuple[str, ...] = ()):
     text = _call(
         request,
@@ -223,33 +193,25 @@ def memberships(
     total: bool = Query(default=False),
 ) -> Response:
     _reject_unknown(request, MEMBERSHIP_PARAMS)
-    params: dict[str, Any] = _set_filters(resource, set_type, set_sub_type, organism, set)
     try:
-        shown = contract.resolve_fields(_listed(fields))
-        excluded = contract.exclusion_classes(_listed(exclude_metabolites))
-        identifiers = contract.entity_parameters(_listed(entity))
+        name, params, also = contract.memberships_query(
+            resource = _listed(resource),
+            set_type = _listed(set_type),
+            set_sub_type = _listed(set_sub_type),
+            organism = organism,
+            sets = _listed(set),
+            entity = _listed(entity),
+            metabolite_structure_key = _listed(metabolite_structure_key),
+            exclude_metabolites = _listed(exclude_metabolites),
+            fields = _listed(fields),
+            group = group,
+            limit = limit,
+            offset = offset,
+            total = total,
+        )
     except ValueError as exc:
         raise _refuse(exc) from exc
-    params |= {
-        "entity_given": bool(_listed(entity)),
-        **{name: values or None for name, values in identifiers.items()},
-        "structure_keys": _listed(metabolite_structure_key) or None,
-        "exclude_classes": excluded or None,
-        "limit": limit,
-        "offset": offset,
-        "total": total,
-    }
-    also = ("exclusion_metabolites",) if excluded else ()
-    if group:
-        params |= {
-            # The resource is the group's own key, so a set does not repeat it.
-            "set_fields": [f for f in shown if f in contract.SET_FIELDS and f != "resource"],
-            "member_fields": [f for f in shown if f in contract.MEMBER_FIELDS],
-            "row_ceiling": ROW_CEILING,
-        }
-        return _answer(request, "metsigdb_groups", params, also=also)
-    params["fields"] = list(shown)
-    return _answer(request, "metsigdb_rows", params, also=also)
+    return _answer(request, name, params, also=also)
 
 
 @router.get("/sets", description=SETS_DESCRIPTION, summary="MetSigDB sets")
@@ -265,6 +227,17 @@ def sets(
     total: bool = Query(default=False),
 ) -> Response:
     _reject_unknown(request, SET_PARAMS)
-    params = _set_filters(resource, set_type, set_sub_type, organism, set)
-    params |= {"limit": limit, "offset": offset, "total": total}
-    return _answer(request, "metsigdb_sets", params)
+    try:
+        name, params = contract.sets_query(
+            resource = _listed(resource),
+            set_type = _listed(set_type),
+            set_sub_type = _listed(set_sub_type),
+            organism = organism,
+            sets = _listed(set),
+            limit = limit,
+            offset = offset,
+            total = total,
+        )
+    except ValueError as exc:
+        raise _refuse(exc) from exc
+    return _answer(request, name, params)

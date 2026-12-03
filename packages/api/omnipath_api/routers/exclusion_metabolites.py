@@ -12,7 +12,7 @@ from typing import Any
 
 from fastapi import APIRouter, Query, Request, Response
 
-from omnipath_api import metsigdb as contract
+from omnipath_client import metsigdb as contract
 from omnipath_api.routers.common import _call
 from omnipath_api.routers.metsigdb import _listed, _refuse, _reject_unknown
 

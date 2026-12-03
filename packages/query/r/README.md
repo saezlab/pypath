@@ -25,7 +25,7 @@ op_search(con, "TP53")                                 # the website's search
 op_relations(con, "TP53", sources = "signor")          # the website's relation export
 op_entity(con, op_search(con, "TP53")$entity_key[1])   # one entity's details
 op_query(con, "ontology_tree", term_id = "GO:0006915", output = "json")  # any query by name
-op_metsigdb(api, resource = "Reactome", entity = "HMDB0000538")  # metabolites in sets (API mode)
+op_metsigdb(api, resource = "Reactome", entity = "HMDB0000538")  # metabolites in sets (API, or a release database)
 op_disconnect(con)
 ```
 
@@ -70,6 +70,42 @@ with an older DuckDB than R's can read it.
 `op_connect()` is in API mode unless it gets a data directory (or
 `OMNIPATH_DATA_DIR` is set, or `mode = "local"`); in API mode `release` and `api_url`
 choose the release and the API, and `op_sql()` needs local mode.
+
+## A release database
+
+A release database, as the API serves it (`<data root>/serving/<release>.duckdb`),
+opens in place: read-only, with no download and no `op_init()`. Give the data root and
+the release, or the file itself; the release is checked against the database, and a
+database in another format or query layer than this package's is refused.
+
+```r
+con <- op_connect(
+  database = Sys.getenv("OMNIPATH_DATA_ROOT"),
+  release = "2026.11.27",
+  temp_directory = "~/tmp/duckdb-spill"
+)
+op_sql(con, "SELECT release FROM database_info")
+op_relations(con, "NFE2L2", sources = "collectri2", predicates = "biolink:affects")
+op_metsigdb_sets(con, resource = "Reactome", set = "R-HSA-9755511")
+op_metsigdb(con, set = "R-HSA-9755511", exclude_metabolites = "all", group = TRUE)
+op_database_info(con)  # release, built_at (UTC), sha256, ...; verify = TRUE hashes the file
+op_disconnect(con)
+```
+
+Besides `op_sql()`, `op_search()` and `op_relations()`, it answers `op_metsigdb()` and
+`op_metsigdb_sets()` from the release's MetSigDB subset, with the API's filters, rules
+and answers. DuckDB spills to `temp_directory` (by default a folder in `tempdir()`),
+never next to the database. `op_database_info()` gives what identifies the file, for a
+pipeline to record and to stop when it changes; `verify = TRUE` needs `openssl`.
+
+To install into a private library:
+
+```sh
+R CMD INSTALL --library=.Rlib packages/query/r
+```
+
+and in R, `.libPaths(c(normalizePath(".Rlib"), .libPaths()))` before
+`library(omnipath.client)`.
 
 ## SQL
 

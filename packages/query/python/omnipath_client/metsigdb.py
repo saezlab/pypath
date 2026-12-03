@@ -1,8 +1,9 @@
-"""The contract of ``/sets/metsigdb``: what a request may ask and how it is read.
+"""The contract of MetSigDB: what a request may ask and how it is read.
 
-The route validates a request with these rules and gives the step files
-(``metsigdb_rows``, ``metsigdb_groups``, ``metsigdb_sets``) their parameters. The rules
-belong here, with the field registry; the status codes belong to the route.
+The API's ``/sets/metsigdb`` route and a client on a release database validate a request
+with these rules and give the step files (``metsigdb_rows``, ``metsigdb_groups``,
+``metsigdb_sets``) their parameters. The rules belong here, with the field registry; the
+status codes belong to the route.
 """
 
 from __future__ import annotations
@@ -214,3 +215,135 @@ def entity_parameters(values: Iterable[str]) -> dict[str, list[str]]:
                 "published but not searchable."
             )
     return {name: list(dict.fromkeys(items)) for name, items in found.items()}
+
+
+# What a grouped response may carry in total. `limit` counts sets, and set sizes span four
+# orders of magnitude, so a page of N sets has no bounded row count without this. Sets are
+# added whole until the next would cross it; a set larger than the ceiling is returned
+# complete and alone, so a published set always stays reachable.
+ROW_CEILING = 50_000
+
+
+def _page(limit: int, offset: int) -> None:
+
+    if not 1 <= limit <= MAX_LIMIT:
+
+        raise ValueError(f'limit must be between 1 and {MAX_LIMIT}.')
+
+    if offset < 0:
+
+        raise ValueError('offset must not be negative.')
+
+
+def set_params(
+        resource: Iterable[str] = (),
+        set_type: Iterable[str] = (),
+        set_sub_type: Iterable[str] = (),
+        organism: int | None = None,
+        sets: Iterable[str] = (),
+) -> dict:
+    """
+    The set filters as step-file parameters, in published spelling.
+
+    Raises:
+        ValueError: A value the contract does not publish.
+    """
+
+    return {
+        'resource': canonical_values(resource, RESOURCES, 'resource') or None,
+        'set_type': canonical_values(set_type, SET_TYPES, 'set_type') or None,
+        'set_sub_type': (
+            canonical_values(set_sub_type, SET_SUB_TYPES, 'set_sub_type') or None
+        ),
+        'organism': organism,
+        'sets': list(sets) or None,
+    }
+
+
+def sets_query(
+        resource: Iterable[str] = (),
+        set_type: Iterable[str] = (),
+        set_sub_type: Iterable[str] = (),
+        organism: int | None = None,
+        sets: Iterable[str] = (),
+        limit: int = DEFAULT_LIMIT,
+        offset: int = 0,
+        total: bool = False,
+) -> tuple[str, dict]:
+    """
+    The step file and parameters that list the sets.
+
+    Returns:
+        The step file's name and its parameters.
+
+    Raises:
+        ValueError: A value the contract does not publish, or a page out of bounds.
+    """
+
+    _page(limit, offset)
+    params = set_params(resource, set_type, set_sub_type, organism, sets)
+    params |= {'limit': limit, 'offset': offset, 'total': total}
+
+    return 'metsigdb_sets', params
+
+
+def memberships_query(
+        resource: Iterable[str] = (),
+        set_type: Iterable[str] = (),
+        set_sub_type: Iterable[str] = (),
+        organism: int | None = None,
+        sets: Iterable[str] = (),
+        entity: Iterable[str] = (),
+        metabolite_structure_key: Iterable[str] = (),
+        exclude_metabolites: Iterable[str] = (),
+        fields: Iterable[str] = (),
+        group: bool = False,
+        limit: int = DEFAULT_LIMIT,
+        offset: int = 0,
+        total: bool = False,
+) -> tuple[str, dict, tuple[str, ...]]:
+    """
+    The step file and parameters that read memberships, as rows or grouped by set.
+
+    Returns:
+        The step file's name, its parameters and the other subset products it reads
+        (the exclusion metabolites, when classes are excluded).
+
+    Raises:
+        ValueError: A value the contract does not publish, or a page out of bounds.
+    """
+
+    _page(limit, offset)
+    entity = list(entity)
+    params = set_params(resource, set_type, set_sub_type, organism, sets)
+    shown = resolve_fields(fields)
+    excluded = exclusion_classes(exclude_metabolites)
+    identifiers = entity_parameters(entity)
+    params |= {
+        'entity_given': bool(entity),
+        **{name: values or None for name, values in identifiers.items()},
+        'structure_keys': list(metabolite_structure_key) or None,
+        'exclude_classes': excluded or None,
+        'limit': limit,
+        'offset': offset,
+        'total': total,
+    }
+    also = ('exclusion_metabolites',) if excluded else ()
+
+    if group:
+
+        params |= {
+            # The resource is the group's own key, so a set does not repeat it.
+            'set_fields': [
+                f for f in shown
+                if f in SET_FIELDS and f != 'resource'
+            ],
+            'member_fields': [f for f in shown if f in MEMBER_FIELDS],
+            'row_ceiling': ROW_CEILING,
+        }
+
+        return 'metsigdb_groups', params, also
+
+    params['fields'] = list(shown)
+
+    return 'metsigdb_rows', params, also

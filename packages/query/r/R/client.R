@@ -19,11 +19,28 @@
 #' @param memory_limit DuckDB's memory limit.
 #' @param threads DuckDB's threads, or `NULL` for its default.
 #' @param timeout Seconds to wait for the API to connect (API mode).
+#' @param database A release database to open in place, read-only, with no download
+#'   (local mode): a `serving/<release>.duckdb` file, or the data root holding it with
+#'   `release` naming it, e.g. `op_connect(database = Sys.getenv("OMNIPATH_DATA_ROOT"),
+#'   release = "2026.11.27")`. `release` is checked against the database. Besides
+#'   [op_sql()], [op_search()] and [op_relations()], it answers [op_metsigdb()] and
+#'   [op_metsigdb_sets()] from the release's MetSigDB subset; [op_database_info()]
+#'   identifies the file.
+#' @param temp_directory Where DuckDB spills; by default a folder in [tempdir()] for a
+#'   release database, never next to it.
 #' @return A DBI connection (local mode) or an API handle; close either with
 #'   [op_disconnect()].
 #' @export
 op_connect <- function(data_dir = NULL, mode = NULL, api_url = NULL, release = "latest",
-                       memory_limit = "2GB", threads = NULL, timeout = 120) {
+                       memory_limit = "2GB", threads = NULL, timeout = 120,
+                       database = NULL, temp_directory = NULL) {
+  if (!is.null(database)) {
+    if (!is.null(mode) && !identical(mode, "local")) {
+      stop("A release database is read in local mode", call. = FALSE)
+    }
+    if (!is.null(data_dir)) stop("Give data_dir or database, not both", call. = FALSE)
+    return(.release_database_connection(database, release, memory_limit, threads, temp_directory))
+  }
   if (is.null(mode)) {
     mode <- if (!is.null(data_dir) || nzchar(Sys.getenv("OMNIPATH_DATA_DIR", ""))) "local" else "api"
   }
@@ -48,13 +65,112 @@ op_connect <- function(data_dir = NULL, mode = NULL, api_url = NULL, release = "
       error = function(e) .fail("The database in ", root, " is out of date; run op_init() again (", conditionMessage(e), ")")
     )
   }
-  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = file.path(root, .database_file), read_only = TRUE)
+  .open_database(file.path(root, .database_file), memory_limit, threads, temp_directory)
+}
+
+# A database read-only, with the contract's settings; DuckDB spills to temp_directory.
+.open_database <- function(path, memory_limit, threads, temp_directory = NULL) {
+  config <- if (is.null(temp_directory)) list() else list(temp_directory = temp_directory)
+  drv <- duckdb::duckdb(dbdir = path, read_only = TRUE, config = config)
+  con <- DBI::dbConnect(drv)
   DBI::dbExecute(con, sprintf("SET memory_limit = %s", .quote(memory_limit)))
   if (!is.null(threads)) DBI::dbExecute(con, sprintf("SET threads = %d", as.integer(threads)))
   for (name in names(.contract()$settings)) {
     DBI::dbExecute(con, sprintf("SET %s = %s", name, .scalar_literal(.contract()$settings[[name]])))
   }
+  # The SQL writes lambdas as `x -> ...`, which DuckDB 2 refuses unless told otherwise
+  # (DuckDB 1.5 accepts the setting too). Not in the contract: it would change the query
+  # layer every database records.
+  DBI::dbExecute(con, "SET lambda_syntax = 'ENABLE_SINGLE_ARROW'")
   con
+}
+
+# The path of a release database: a .duckdb file, or a data root's serving/<release>.duckdb.
+.release_database_path <- function(database, release) {
+  path <- path.expand(database)
+  if (dir.exists(path)) {
+    if (is.null(release) || !nzchar(release) || identical(release, "latest")) {
+      .fail(path, " is a data root: name the release, e.g. release = \"2026.11.27\"")
+    }
+    path <- file.path(path, "serving", paste0(release, ".duckdb"))
+  }
+  if (!file.exists(path) || dir.exists(path)) .fail("No release database at ", path)
+  normalizePath(path)
+}
+
+.release_database_connection <- function(database, release, memory_limit, threads, temp_directory) {
+  path <- .release_database_path(database, release)
+  temp_directory <- temp_directory %||% file.path(tempdir(), "omnipath-duckdb")
+  dir.create(temp_directory, recursive = TRUE, showWarnings = FALSE)
+  con <- .open_database(path, memory_limit, threads, temp_directory)
+  info <- tryCatch(
+    DBI::dbGetQuery(con, "SELECT release, database_format, query_layer FROM database_info"),
+    error = function(e) {
+      DBI::dbDisconnect(con, shutdown = TRUE)
+      .fail(path, " is not an OmniPath release database")
+    }
+  )
+  problem <- NULL
+  if (!identical(as.integer(info$database_format), as.integer(.contract()$database_format)) ||
+      !identical(info$query_layer, .query_layer())) {
+    problem <- sprintf(paste0("%s (release %s) has database format %s and query layer %s; this ",
+      "client reads format %s, query layer %s. Use the client of the commit that built it, ",
+      "or a database built by this one."), path, info$release, info$database_format,
+      info$query_layer, .contract()$database_format, .query_layer())
+  } else if (!is.null(release) && !identical(release, "latest") && !identical(release, info$release)) {
+    problem <- sprintf("%s holds release %s, not %s", path, info$release, release)
+  }
+  if (!is.null(problem)) {
+    DBI::dbDisconnect(con, shutdown = TRUE)
+    .fail(problem)
+  }
+  con
+}
+
+#' What identifies the database
+#'
+#' For a pipeline to record, and to stop when it changes.
+#'
+#' @param con A local connection from [op_connect()].
+#' @param verify Hash the file (a minute or more for a release database) and compare it
+#'   with the sha256 its build recorded; needs the package openssl.
+#' @return A list: `path`, `release`, `built_at`, `built_by`, `database_format`,
+#'   `query_layer`, the file's `size_bytes` and `modified_at` (seconds since 1970), and for a release
+#'   database the `sha256` and `code_version` its build recorded
+#'   (`serving/<release>.json`); with `verify`, `sha256_verified`.
+#' @export
+op_database_info <- function(con, verify = FALSE) {
+  if (.is_api(con)) stop("op_database_info() reads a local database", call. = FALSE)
+  path <- normalizePath(con@driver@dbdir)
+  # built_at as ISO 8601 text in UTC, as Python gives it, whatever the session's time zone
+  # (and without ICU, which R's DuckDB lacks).
+  row <- DBI::dbGetQuery(con, paste("SELECT release, strftime(make_timestamp(epoch_us(built_at)),",
+    "'%Y-%m-%dT%H:%M:%S.%fZ') AS built_at, built_by, database_format, query_layer FROM database_info"))
+  info <- c(list(path = path), as.list(row), list(
+    size_bytes = file.size(path),
+    modified_at = as.numeric(file.mtime(path)),
+    sha256 = NULL,
+    code_version = NULL
+  ))
+  record <- sub("\\.duckdb$", ".json", path)
+  if (!identical(basename(path), .database_file) && file.exists(record)) {
+    recorded <- jsonlite::read_json(record)
+    info$sha256 <- recorded$sha256
+    info$code_version <- recorded$code_version
+  }
+  if (isTRUE(verify)) {
+    if (!requireNamespace("openssl", quietly = TRUE)) {
+      stop("verify = TRUE needs the package openssl", call. = FALSE)
+    }
+    stream <- file(path, "rb")
+    actual <- tryCatch(as.vector(as.character(openssl::sha256(stream))), finally = close(stream))
+    if (!is.null(info$sha256) && actual != info$sha256) {
+      .fail(path, " has sha256 ", actual, "; its build recorded ", info$sha256)
+    }
+    info$sha256 <- actual
+    info$sha256_verified <- TRUE
+  }
+  info
 }
 
 .check_file <- function(root, record, name) {

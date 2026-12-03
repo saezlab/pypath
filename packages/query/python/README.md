@@ -18,7 +18,7 @@ import omnipath_client as op
 api = op.connect()                                     # API mode
 api.search("TP53")                                     # the website's search
 api.relations("TP53", sources="signor")                # the website's relation export
-api.metsigdb(entity="HMDB0000538", resource="Reactome")  # metabolites in sets (API mode only)
+api.metsigdb(entity="HMDB0000538", resource="Reactome")  # metabolites in sets (API, or a release database)
 
 op.init(topic="signaling")                             # local mode: download, write the database
 db = op.connect(op.data_directory())
@@ -139,6 +139,41 @@ Create your own tables as temporary tables, or attach the database to another on
 ATTACH '/path/to/omnipath.duckdb' AS omnipath (READ_ONLY);
 ```
 
+
+## A release database
+
+A release database, as the API serves it (`<data root>/serving/<release>.duckdb`),
+opens in place: read-only, with no download and no `init()`. Give the data root and
+the release, or the file itself; the release is checked against the database, and
+a database in another format or query layer than this client's is refused.
+
+```python
+import os
+import omnipath_client
+
+client = omnipath_client.connect(
+    database = os.environ['OMNIPATH_DATA_ROOT'],
+    release = '2026.11.27',
+    temp_directory = os.path.expanduser('~/tmp/duckdb-spill'),
+)
+client.sql('SELECT release FROM database_info').fetchall()
+client.relations('NFE2L2', sources = 'collectri2', predicates = 'biolink:affects')
+client.metsigdb_sets(resource = 'Reactome', set = 'R-HSA-9755511')
+client.metsigdb(set = 'R-HSA-9755511', exclude_metabolites = 'all', group = True)
+```
+
+Besides `sql()`, `search`, `relations` and `entity`, it answers `metsigdb` and
+`metsigdb_sets` from the release's MetSigDB subset, with the API's filters, rules
+and answers. DuckDB spills to `temp_directory` (by default a folder of the user's
+in the system's temporary directory), never next to the database.
+
+`client.database_info()` identifies the file: `release`, `built_at` (UTC),
+`database_format`, `query_layer`, `size_bytes`, `modified_at`, and the `sha256` and
+`code_version` its build recorded in `serving/<release>.json`. With `verify = True`
+it hashes the file and refuses one that differs from that record. A pipeline can
+record these and stop when they change.
+
+Table output needs `pyarrow`, and `fetchdf()` needs `pandas`.
 
 ## SQL
 

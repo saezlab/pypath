@@ -4,18 +4,22 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from copy import deepcopy
+import getpass
+import hashlib
 import json
 import os
+import tempfile
 from pathlib import Path
 from typing import Any
 
 import duckdb
 
 from .contracts import CONTRACT, SERVING, ResourceRecord
-from .database import DATABASE, in_sync, synchronize
+from .database import DATABASE, DATABASE_FORMAT, QUERY_LAYER, in_sync, synchronize
 from .errors import ClientError
 from .installation import data_directory, read_installation
-from .remote import ApiClient
+from . import metsigdb as metsigdb_contract
+from .remote import _METSIGDB_FILTERS, _METSIGDB_SET_FILTERS, ApiClient
 from . import steps
 from .steps import apply_settings
 
@@ -62,10 +66,134 @@ def _value(name: str, value: Any) -> Any:
     return list(value)
 
 
-class Client:
-    """The installed resources of one data directory; use as a context manager.
+def release_database(database: str | Path, release: str | None = None) -> Path:
+    """
+    The path of a release database: a ``.duckdb`` file, or a data root's.
 
-    Everything is read from local files: run ``init()`` first. ``sql`` queries the
+    Args:
+        database:
+            A release database file (``serving/<release>.duckdb``), or the data root
+            whose ``serving/`` folder holds it.
+        release:
+            The release; required with a data root, checked with a file.
+
+    Raises:
+        ClientError: A data root without a release, or no such database.
+    """
+
+    path = Path(database).expanduser()
+
+    if path.is_dir():
+
+        if not release or release == 'latest':
+
+            raise ClientError(
+                f'{path} is a data root: name the release, '
+                'e.g. release = \'2026.11.27\'',
+            )
+
+        path = path / 'serving' / f'{release}.duckdb'
+
+    if not path.is_file():
+
+        raise ClientError(f'No release database at {path}')
+
+    return path
+
+
+def _release_info(
+        connection: duckdb.DuckDBPyConnection,
+        path: Path,
+        release: str | None,
+) -> str:
+    """
+    The release of a release database, after checking that this client reads it.
+
+    Raises:
+        ClientError: Another database format or query layer, or another release.
+    """
+
+    try:
+
+        (found, database_format, layer), = connection.execute(
+            'SELECT release, database_format, query_layer FROM database_info',
+        ).fetchall()
+
+    except (duckdb.Error, ValueError) as exc:
+
+        raise ClientError(f'{path} is not an OmniPath release database') from exc
+
+    if database_format != DATABASE_FORMAT or layer != QUERY_LAYER:
+
+        raise ClientError(
+            f'{path} (release {found}) has database format {database_format} and '
+            f'query layer {layer}; this client reads format {DATABASE_FORMAT}, '
+            f'query layer {QUERY_LAYER}. Use the client of the commit that built '
+            'it, or a database built by this one.',
+        )
+
+    if release and release != 'latest' and release != found:
+
+        raise ClientError(f'{path} holds release {found}, not {release}')
+
+    return found
+
+
+def _temp_directory(temp_directory: str | Path | None) -> Path:
+    """
+    Where DuckDB spills: the caller's choice, else a folder of this user's in the
+    system's temporary directory; never next to a release database, which may belong
+    to someone else.
+    """
+
+    path = Path(
+        temp_directory or
+        Path(tempfile.gettempdir()) / f'omnipath-duckdb-{getpass.getuser()}'
+    ).expanduser()
+    path.mkdir(parents = True, exist_ok = True)
+
+    return path
+
+
+def _sha256(path: Path) -> str:
+
+    digest = hashlib.sha256()
+
+    with path.open('rb') as stream:
+
+        while chunk := stream.read(1 << 24):
+
+            digest.update(chunk)
+
+    return digest.hexdigest()
+
+
+def _listed(value: Any) -> list[str]:
+    """
+    A filter value as a list of strings: one value, comma-separated values or a list.
+    """
+
+    if value is None:
+
+        return []
+
+    values = [value] if isinstance(value, str) else list(value)
+
+    return [
+        part.strip()
+        for item in values
+        for part in str(item).split(',')
+        if part.strip()
+    ]
+
+
+class Client:
+    """The installed resources of one data directory, or a release database; use as a
+    context manager.
+
+    Everything is read from local files: run ``init()`` first, or give ``database``, a
+    release database (``serving/<release>.duckdb``, as the API serves it) to open in
+    place, read-only, with no download. ``sql`` queries the
     directory's DuckDB database; ``search``, ``relations`` and ``entity`` answer like
     the explorer, through the database's macros ``op_search``, ``op_relations`` and
     ``op_entity``, which any DuckDB client can call too. Returned relations remain
@@ -79,7 +207,47 @@ class Client:
         *,
         memory_limit: str | None = None,
         threads: int | None = None,
+        database: str | Path | None = None,
+        release: str | None = None,
+        temp_directory: str | Path | None = None,
     ) -> None:
+        self._closed = False
+        self._temp_directory = temp_directory
+        self._parameters: dict[str, list[str]] = {}
+
+        if database is not None:
+
+            if data_dir is not None:
+
+                raise ValueError('Give data_dir or database, not both')
+
+            self.data_dir = None
+            self.path = release_database(database, release)
+            self._temp_directory = _temp_directory(temp_directory)
+            self._connection = self._open(memory_limit, threads)
+
+            try:
+
+                self._release = _release_info(self._connection, self.path, release)
+                self._catalog = {
+                    resource_id: {
+                        'resource_id': resource_id,
+                        'version': version,
+                        'has_evidence': has_evidence,
+                    }
+                    for resource_id, version, has_evidence in self._connection.execute(
+                        'SELECT resource_id, version, has_evidence '
+                        'FROM resources ORDER BY resource_id',
+                    ).fetchall()
+                }
+
+            except BaseException:
+
+                self._connection.close()
+                raise
+
+            return
+
         self.data_dir = data_directory(data_dir)
         installation = read_installation(self.data_dir)
         if installation is None or not installation["resources"]:
@@ -103,23 +271,111 @@ class Client:
                     f"The database in {self.data_dir} is out of date; run init() again"
                 ) from exc
         self.path = self.data_dir / DATABASE
-        self._closed = False
-        self._parameters: dict[str, list[str]] = {}
-        connection = duckdb.connect(str(self.path), read_only=True)
+        self._connection = self._open(memory_limit, threads)
+
+    def _open(
+            self,
+            memory_limit: str | None,
+            threads: int | None,
+    ) -> duckdb.DuckDBPyConnection:
+        """
+        The database at ``self.path``, read-only, with this client's settings.
+        """
+
+        config = {}
+
+        if self._temp_directory is not None:
+
+            config['temp_directory'] = str(self._temp_directory)
+
+        connection = duckdb.connect(str(self.path), read_only = True, config = config)
+
         try:
-            connection.execute("SET memory_limit = ?", [memory_limit or "2GB"])
+
+            connection.execute('SET memory_limit = ?', [memory_limit or '2GB'])
+
             if threads is not None:
-                connection.execute("SET threads = ?", [threads])
+
+                connection.execute('SET threads = ?', [threads])
+
             apply_settings(connection)
+
         except duckdb.Error:
+
             connection.close()
             raise
-        self._connection = connection
+
+        return connection
 
     @property
     def release(self) -> str:
-        """The release of the last ``init()``."""
+        """The release of the last ``init()``, or of the release database."""
         return self._release
+
+    def database_info(self, verify: bool = False) -> dict[str, Any]:
+        """
+        What identifies the database: for a pipeline to record, and to stop when it
+        changes.
+
+        Args:
+            verify:
+                Hash the file (a minute or more for a release database) and compare
+                it with the sha256 its build recorded.
+
+        Returns:
+            ``path``, ``release``, ``built_at``, ``built_by``, ``database_format``,
+            ``query_layer``, the file's ``size_bytes`` and ``modified_at``, and for a
+            release database the ``sha256`` and ``code_version`` its build recorded
+            (``serving/<release>.json``); with ``verify``, ``sha256_verified``.
+
+        Raises:
+            ClientError: With ``verify``, a file whose hash differs from its record.
+        """
+
+        self._ensure_open()
+        names = [
+            'release', 'built_at', 'built_by', 'database_format', 'query_layer',
+        ]
+        # built_at as ISO 8601 text in UTC, as R gives it: a TIMESTAMPTZ value needs
+        # pytz in Python and would be shown in the session's time zone, and R's DuckDB
+        # has no ICU for AT TIME ZONE.
+        row, = self.connection.execute(
+            'SELECT release, strftime(make_timestamp(epoch_us(built_at)), '
+            '\'%Y-%m-%dT%H:%M:%S.%fZ\') AS built_at, '
+            'built_by, database_format, query_layer FROM database_info',
+        ).fetchall()
+        stat = self.path.stat()
+        info = {
+            'path': str(self.path.resolve()),
+            **dict(zip(names, row)),
+            'size_bytes': stat.st_size,
+            'modified_at': stat.st_mtime,
+            'sha256': None,
+            'code_version': None,
+        }
+        record = self.path.with_suffix('.json')
+
+        if self.data_dir is None and record.is_file():
+
+            recorded = json.loads(record.read_text())
+            info['sha256'] = recorded.get('sha256')
+            info['code_version'] = recorded.get('code_version')
+
+        if verify:
+
+            actual = _sha256(self.path)
+
+            if info['sha256'] and actual != info['sha256']:
+
+                raise ClientError(
+                    f'{self.path} has sha256 {actual}; '
+                    f'its build recorded {info["sha256"]}',
+                )
+
+            info['sha256'] = actual
+            info['sha256_verified'] = True
+
+        return info
 
     @property
     def mode(self) -> str:
@@ -244,15 +500,142 @@ class Client:
         text = self.query("entity_details", entity_key=str(entity_key), output="json")
         return json.loads(text) if text else None
 
-    def metsigdb(self, **filters: Any):
-        """Not available in local mode: the MetSigDB subset is built from a whole release and
-        served by the API (``connect(mode="api")``)."""
-        raise ClientError(
-            "MetSigDB memberships are answered by the API: use connect(mode='api') "
-            "(the local installation holds resources, not the release's subsets)"
+    def metsigdb(self, **filters: Any) -> dict[str, Any]:
+        """
+        Metabolite memberships of resource-native sets (MetSigDB), one page, as the
+        API's ``/sets/metsigdb`` answers: ``count``, ``has_more``, ``rows`` and
+        ``total``; with ``group = True``, ``groups`` of sets with their members.
+
+        Needs a release database (``connect(database = ...)``): an ``init()``
+        installation holds resources, not the release's subsets. The filters are the
+        API's, see ``ApiClient.metsigdb``.
+
+        Raises:
+            TypeError: An unknown filter.
+            ValueError: A value the contract does not publish.
+            ClientError: No MetSigDB subset here.
+        """
+
+        values = self._subset_filters(_METSIGDB_FILTERS, filters)
+        name, params, also = metsigdb_contract.memberships_query(
+            entity = _listed(values.pop('entity', None)),
+            metabolite_structure_key = _listed(
+                values.pop('metabolite_structure_key', None),
+            ),
+            exclude_metabolites = _listed(values.pop('exclude_metabolites', None)),
+            fields = _listed(values.pop('fields', None)),
+            group = bool(values.pop('group', False)),
+            **values,
         )
 
-    metsigdb_sets = metsigdb
+        return self._subset_query('metsigdb', name, params, also)
+
+    def metsigdb_sets(self, **filters: Any) -> dict[str, Any]:
+        """
+        The sets of MetSigDB without their members, as ``/sets/metsigdb/sets``
+        answers: ``count``, ``has_more``, ``sets`` and ``total``. Needs a release
+        database, as ``metsigdb``.
+        """
+
+        values = self._subset_filters(_METSIGDB_SET_FILTERS, filters)
+        name, params = metsigdb_contract.sets_query(**values)
+
+        return self._subset_query('metsigdb', name, params)
+
+    def _subset_filters(
+            self,
+            available: tuple[str, ...],
+            filters: dict[str, Any],
+    ) -> dict[str, Any]:
+        """
+        The set filters as the contract's arguments: lists, an integer organism and
+        the page.
+        """
+
+        unknown = set(filters) - set(available)
+
+        if unknown:
+
+            raise TypeError(
+                f'Unknown filters: {sorted(unknown)}; available: {list(available)}',
+            )
+
+        values = {k: v for k, v in filters.items() if v is not None}
+
+        for name in ('resource', 'set_type', 'set_sub_type'):
+
+            values[name] = _listed(values.get(name))
+
+        values['sets'] = _listed(values.pop('set', None))
+
+        if 'organism' in values:
+
+            values['organism'] = int(values['organism'])
+
+        for name in ('limit', 'offset'):
+
+            if name in values:
+
+                values[name] = int(values[name])
+
+        if 'total' in values:
+
+            values['total'] = bool(values['total'])
+
+        return values
+
+    def _subset_query(
+            self,
+            product: str,
+            name: str,
+            params: dict[str, Any],
+            also: tuple[str, ...] = (),
+    ) -> dict[str, Any]:
+        """
+        The JSON answer of a step file over a subset product of the release database.
+
+        Raises:
+            ClientError: The database has no such subset, or one in a row contract
+                this client does not read.
+        """
+
+        self._ensure_open()
+        tables = {
+            row[0]
+            for row in self.connection.execute(
+                'SELECT table_name FROM information_schema.tables',
+            ).fetchall()
+        }
+        status = {}
+
+        if 'subset_info' in tables:
+
+            status = dict(
+                self.connection.execute(
+                    'SELECT product, row_contract FROM subset_info',
+                ).fetchall()
+            )
+
+        for needed in (product, *also):
+
+            if needed not in status:
+
+                raise ClientError(
+                    f'No {needed} subset here: it is part of a release database '
+                    '(connect(database = ...)), not of an init() installation, '
+                    'or answered by the API (connect(mode = \'api\'))',
+                )
+
+        if status[product] != metsigdb_contract.ROW_CONTRACT:
+
+            raise ClientError(
+                f'The {product} subset here has row contract {status[product]}; '
+                f'this client reads {metsigdb_contract.ROW_CONTRACT}',
+            )
+
+        text = self.query(name, output = 'json', **params)
+
+        return json.loads(text) if text else None
 
     def exclusion_metabolites(self, **filters: Any):
         """Not available in local mode: the exclusion metabolite subset is built from a whole
@@ -297,6 +680,8 @@ def connect(
     threads: int | None = None,
     timeout: float = 120,
     http_client: Any = None,
+    database: str | Path | None = None,
+    temp_directory: str | Path | None = None,
 ) -> Client | ApiClient:
     """A client in one of two modes, with the same ``search``, ``relations`` and
     ``entity``.
@@ -306,7 +691,34 @@ def connect(
     - ``"local"`` (the default with ``data_dir`` or OMNIPATH_DATA_DIR): the database of
       a local installation (``init()``): the directory given, else OMNIPATH_DATA_DIR,
       else the per-user default. It also runs ``sql()``.
+
+    With ``database`` (local mode): a release database opened in place, read-only, with
+    no download: a ``serving/<release>.duckdb`` file, or the data root holding it with
+    ``release`` naming it, e.g. ``connect(database = '/scratch/.../data-2026.11.19',
+    release = '2026.11.27')``. ``release`` is checked against the database. Besides
+    ``sql()``, ``search`` and ``relations``, it answers ``metsigdb`` and
+    ``metsigdb_sets`` from the release's MetSigDB subset. ``temp_directory`` is where
+    DuckDB spills (by default a folder of the user's in the system's temporary
+    directory), and ``database_info()`` identifies the file.
     """
+    if database is not None:
+
+        if mode not in (None, 'local'):
+
+            raise ValueError('A release database is read in local mode')
+
+        if data_dir is not None:
+
+            raise ValueError('Give data_dir or database, not both')
+
+        return Client(
+            database = database,
+            release = release,
+            memory_limit = memory_limit,
+            threads = threads,
+            temp_directory = temp_directory,
+        )
+
     if mode is None:
         local = data_dir is not None or os.environ.get("OMNIPATH_DATA_DIR")
         mode = "local" if local else "api"
@@ -319,4 +731,9 @@ def connect(
         )
     if mode != "local":
         raise ValueError("mode must be 'api' or 'local'")
-    return Client(data_dir, memory_limit=memory_limit, threads=threads)
+    return Client(
+        data_dir,
+        memory_limit = memory_limit,
+        threads = threads,
+        temp_directory = temp_directory,
+    )
