@@ -43,6 +43,11 @@ adopted, with its figures.
 the HMDB part of the subset, 2.6% of it. The section "Step 1 in practice"
 gives the details.
 
+**Step 2 of the filter is now built too.** It removes 2,469 more molecules,
+which ChEBI gives a use such as a drug, a pesticide or a dye. Together, the
+two steps remove 9,686 molecules, 3.6% of the HMDB part. The section "Step 2
+in practice" gives the details.
+
 **This version of the report.** The first version counted a reaction in KEGG,
 Rhea, Recon3D or metatlas as evidence that a drug is also a metabolite. The
 plan decided against this: a reaction that breaks down a drug does not make
@@ -450,6 +455,67 @@ from a plant, and exendin-4, from the venom of a lizard. Two are forms of
 plant alkaloids whose structure is not clear. The plan asked for at least 45
 of 50, so the filter passes.
 
+## Step 2 in practice
+
+Step 2 of the filter, the ChEBI role "application" (`CHEBI:33232`), is now in
+the code and switched on (`pypath` commit `7696bec78`). It needs a ChEBI build
+that keeps the "application" branch of the ChEBI roles. Release 2026.11.27 has
+no such build. So we built ChEBI again from the same ChEBI file. Then we
+published release 2026.12.01. That release differs from 2026.11.27 only in ChEBI. The
+new ChEBI build adds 20 role terms, completes 260 others and adds 352 links
+between roles. It loses no molecule. The walk from `CHEBI:33232` reaches 502
+roles and 14,109 ChEBI molecules.
+
+**Step 2 removes 2,469 molecules more than step 1.** We built the subset over
+release 2026.12.01 twice: with step 1 only, and with both steps. Step 1 gives
+the same result as on release 2026.11.27.
+
+| | Molecules in the HMDB part |
+|---|---|
+| Before the filter | 272,373 |
+| After step 1 | 265,156 |
+| After steps 1 and 2 | 262,687 |
+| **Removed by step 1** | **7,217** |
+| **Removed by step 2** | **2,469** |
+| **Removed by both steps** | **9,686** |
+
+Step 2 removes about a third as many molecules as step 1. Most drugs that
+ChEBI knows also have a clinical phase in ChEMBL, so step 1 removes them first.
+No molecule changes its class, and no molecule joins the subset.
+
+The 2,469 molecules are of two kinds:
+
+- 1,353 have their own HMDB record.
+- 1,116 are other forms of these molecules, such as a salt or a charged form.
+
+They fall into 1,310 connectivity groups (molecules with the same
+connectivity of atoms). The ChEBI roles of these groups:
+
+| ChEBI roles of the group | Groups |
+|---|---|
+| Drug roles only | 632 |
+| Other uses only, such as pesticides, dyes, solvents and flavourings | 576 |
+| Both | 102 |
+| **All** | **1,310** |
+
+The most frequent roles are "antineoplastic agent" (193 groups),
+"agrochemical" (125), "herbicide" (81), "antifungal agrochemical" (65),
+"cardiovascular drug" (53) and "fluorochrome" (48).
+
+**Most have the HMDB status `detected`.** 1,766 are `detected`, 623
+`expected` and 80 `quantified`.
+
+**About 94,300 relations go with them.** These relations use the three
+predicates of the HMDB filter. Step 2 removes their metabolite end, and their
+other end is not in the subset either.
+
+**A sample shows what step 2 removes.** We drew 50 removed molecules at random.
+43 are not metabolites: man-made medicines, pesticides, dyes, plasticisers and
+solvents. Five are natural products with a drug role in ChEBI: scutellarin,
+triptonide and ginkgolide B from plants, and oligomycin A and destomysin from
+bacteria. One is a volatile in food, 3-nonen-2-one. One the body makes,
+S-nitrosocysteine, but ChEBI gives it no metabolite role.
+
 ## Inputs
 
 | Item | Value |
@@ -463,6 +529,7 @@ of 50, so the filter passes.
 | HMDB fields | The raw `hmdb_metabolites.xml` in the pypath cache: DrugBank identifier, chemical formula, chemical kingdom, and the source and role tags of ChemFOnt |
 | ChEBI, all roles | Every role of each molecule in the raw `chebi.obo.gz`, with the roles above it. Used for the groups of follow-up 2 and for the "application" branch (`CHEBI:33232`) of step 2 |
 | ChEBI, metabolite roles | The walk from `CHEBI:25212` in the release, as signal 2 of the subset does |
+| Step 2 | Release `2026.12.01`: release `2026.11.27` with `chebi` at `2026.12.01`, built from the `chebi.obo.gz` of 2026-11-27 with the parser that keeps the "application" branch |
 | Code | `pypath` at `4aa1c8fbe`. The analysis used DuckDB on the release Parquet files and did not change the build |
 
 We did not keep the analysis scripts. To repeat the measurement, follow the
