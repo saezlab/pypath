@@ -452,7 +452,7 @@ def test_the_report_names_the_molecules_each_exclusion_took_a_claim_from(built):
 # The rule file.
 
 
-def test_the_packaged_rule_file_claims_hmdb_and_the_chebi_role_and_excludes_clinical_drugs(
+def test_the_packaged_rule_file_claims_hmdb_and_the_chebi_role_and_excludes_drugs_and_applications(
     tmp_path,
 ):
 
@@ -472,8 +472,15 @@ def test_the_packaged_rule_file_claims_hmdb_and_the_chebi_role_and_excludes_clin
     assert {'sunitinib', 'tamoxifen', 'tamoxifen_citrate'}.isdisjoint(table)
     assert table['cortisol']['metabolite_class'] == 'hmdb'
     assert table['estradiol']['metabolite_class'] == 'hmdb'
-    assert [(x.signal, x.from_classes, x.unless_classes) for x in read_rules().exclusions] == [
-        ('chembl_phase', ('hmdb', 'metabolic_network'), ('chebi_role',)),
+    # The applications: atrazine goes, caffeine stays through its metabolite role.
+    assert 'atrazine' not in table
+    assert table['caffeine']['metabolite_class'] == 'hmdb'
+    assert [
+        (x.signal, x.chebi_role_root, x.from_classes, x.unless_classes)
+        for x in read_rules().exclusions
+    ] == [
+        ('chembl_phase', None, ('hmdb', 'metabolic_network'), ('chebi_role',)),
+        ('chebi_role', 'CHEBI:33232', ('hmdb', 'metabolic_network'), ('chebi_role',)),
     ]
 
 
