@@ -452,7 +452,7 @@ def test_the_report_names_the_molecules_each_exclusion_took_a_claim_from(built):
 # The rule file.
 
 
-def test_the_packaged_rule_file_claims_hmdb_and_the_chebi_role_and_excludes_drugs_and_applications(
+def test_the_packaged_rule_file_claims_every_signal_and_excludes_drugs_and_applications(
     tmp_path,
 ):
 
@@ -461,13 +461,23 @@ def test_the_packaged_rule_file_claims_hmdb_and_the_chebi_role_and_excludes_drug
     layout.build_product(root, version, 'metabolite_class', write_metabolite_class)
     table = by_entity(layout.subset_directory(root, version, 'metabolite_class'))
 
-    assert {row['metabolite_class'] for row in table.values()} == {'hmdb', 'chebi_role'}
+    assert {row['metabolite_class'] for row in table.values()} == {
+        'hmdb',
+        'chebi_role',
+        'metabolic_network',
+    }
     assert table['menthol']['metabolite_class'] == 'chebi_role'
-    # The reaction signal is still commented: its molecules have no row.
-    assert {'pyruvate', 'fallback'}.isdisjoint(table)
-    # Without the reaction signal the charged lactate is an unclaimed variant.
-    assert table['lactate_ion']['supported_by'] == []
-    assert [s.signal for s in read_rules().sources] == ['resource', 'chebi_role']
+    # The reaction signal claims pyruvate, and the fallback without a structure key.
+    assert table['pyruvate']['metabolite_class'] == 'metabolic_network'
+    assert (table['fallback']['metabolite_class'], table['fallback']['inchikey']) == (
+        'metabolic_network',
+        None,
+    )
+    # The charged lactate is in a reaction of Rhea.
+    assert table['lactate_ion']['supported_by'] == ['rhea']
+    assert [s.signal for s in read_rules().sources] == ['resource', 'chebi_role', 'network']
+    # A reaction does not protect a drug: methotrexate goes.
+    assert 'methotrexate' not in table
     # The drugs: sunitinib and tamoxifen go, cortisol and estradiol stay through ChEBI.
     assert {'sunitinib', 'tamoxifen', 'tamoxifen_citrate'}.isdisjoint(table)
     assert table['cortisol']['metabolite_class'] == 'hmdb'

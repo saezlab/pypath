@@ -36,8 +36,11 @@ sources:
   # The ChEBI metabolite role and every role below it, of any organism: on release
   # 2026.11.27 the walk reaches 60 roles (see docs/reports/metabolite-class-chebi-role-20261127.md).
   - {chebi_role_root: 'CHEBI:25212', priority: 2, class: chebi_role}
-  # - {predicates: [has_input, has_output], priority: 3, class: metabolic_network,
-  #    resources: [kegg, rhea, recon3d, metatlas]}
+  # The input or output of a reaction. It also claims molecules without a structure key:
+  # generic participants and native fallbacks. A reader that needs specific molecules
+  # filters `inchikey IS NOT NULL`.
+  - {predicates: [has_input, has_output], priority: 3, class: metabolic_network,
+     resources: [kegg, rhea, recon3d, metatlas]}
 
 # The non-metabolite filter. Step 1: the drugs that reached a clinical trial (phase 1 to 4;
 # ChEMBL's -1, unknown, and 0.5, early phase 1, do not count), unless ChEBI calls them a
