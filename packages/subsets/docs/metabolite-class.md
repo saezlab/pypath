@@ -54,6 +54,13 @@ would call a metabolite. These are mostly natural products from plants and
 bacteria, which ChEBI marks with a drug role, such as ginkgolide B. There is no
 keep list to bring them back.
 
+**What it lets through.** Some molecules stay that are not human metabolites:
+
+- Drugs that ChEBI calls a plant or bacterial metabolite, such as nicotine and
+  colchicine. A metabolite role of any organism protects a molecule.
+- Pollutants that HMDB lists, such as DDT and PCBs. They have no clinical
+  trial and no ChEBI role, so neither step catches them.
+
 ## The figures
 
 A build over release 2026.12.01 with every rule on:
@@ -73,8 +80,11 @@ molecules that no chemical database matched. Others are general participants of
 a reaction, such as "an acyl-CoA", a protein or a residue of a protein. Filter
 on `inchikey IS NOT NULL` to keep only defined molecules.
 
-The published subset of release 2026.12.01 holds HMDB, the ChEBI role and both
-steps of the filter. The reaction signal reaches the data in the next release.
+The published subset of release 2026.12.01 holds these figures.
+
+**An example.** For the glucocorticoid receptor NR3C1, the class `hmdb` keeps
+the body's own steroids, such as cortisol, aldosterone and progesterone. It
+leaves out synthetic steroid drugs, such as dexamethasone and budesonide.
 
 ## What the tables hold
 
