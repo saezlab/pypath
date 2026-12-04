@@ -5,11 +5,9 @@ metabolite? Network datasets use the answer to keep the relations of
 metabolites and leave out those of other chemicals, such as drug candidates and
 screening compounds.
 
-The code is in `packages/subsets/omnipath_subsets/metabolite_class/`. The rules
-are in one file there, `metabolite_class.yaml`. The plan behind it is
-`saezverse/projects/omnipath/plans/2026-11-metabolite-classification-logic.md`.
+## How the filter works
 
-## How a molecule gets its class
+### How a molecule gets its class
 
 The release holds 3.6 million chemicals. Most come from drug and screening
 catalogues. No single database lists every metabolite, so the subset asks three
@@ -30,7 +28,7 @@ Each member of a group takes the best class of the group. For example, KEGG
 records a stereoisomer of cortisol that HMDB does not list. It shares the
 skeleton of HMDB's cortisol, so it is in `hmdb` too.
 
-## Drugs and other chemicals that are not metabolites
+### Drugs and other chemicals that are not metabolites
 
 HMDB lists many drugs, and reactions take part in breaking drugs down. A filter
 removes these molecules after the three sources have spoken. It has two steps:
@@ -61,32 +59,13 @@ keep list to bring them back.
 - Pollutants that HMDB lists, such as DDT and PCBs. They have no clinical
   trial and no ChEBI role, so neither step catches them.
 
-## The figures
+## For developers
 
-A build over release 2026.12.01 with every rule on:
+The code is in `packages/subsets/omnipath_subsets/metabolite_class/`. The rules
+are in one file there, `metabolite_class.yaml`. The plan behind it is
+`saezverse/projects/omnipath/plans/2026-11-metabolite-classification-logic.md`.
 
-| Class | Molecules | Of these, forms added through a group | Of these, without an InChIKey |
-|---|---|---|---|
-| `hmdb` | 262,687 | 49,452 | 21 |
-| `chebi_role` | 11,912 | 2,730 | 947 |
-| `metabolic_network` | 15,873 | 3,038 | 5,876 |
-| **All** | **290,472** | | |
-
-The filter removes 7,217 molecules from `hmdb` in step 1 and 2,469 in step 2.
-It also takes 400 molecules out of `metabolic_network`.
-
-A third of `metabolic_network` has no InChIKey. Some of these are real
-molecules that no chemical database matched. Others are general participants of
-a reaction, such as "an acyl-CoA", a protein or a residue of a protein. Filter
-on `inchikey IS NOT NULL` to keep only defined molecules.
-
-The published subset of release 2026.12.01 holds these figures.
-
-**An example.** For the glucocorticoid receptor NR3C1, the class `hmdb` keeps
-the body's own steroids, such as cortisol, aldosterone and progesterone. It
-leaves out synthetic steroid drugs, such as dexamethasone and budesonide.
-
-## What the tables hold
+### What the tables hold
 
 **`metabolite_class`**: one row per molecule with a class.
 
@@ -112,7 +91,7 @@ Each row has a `kind`, a class, a count `n` and details as JSON.
 - `excluded`: the molecules each filter step removed, with their names (up to
   1,000).
 
-## Using it
+### Using it
 
 The table sits next to the other subsets of a release:
 
@@ -157,11 +136,14 @@ interaction:
 - The class names only the first source that says yes. So a molecule in a
   reaction that HMDB lists is in `hmdb`. `supported_by` gives every source.
 - Add `m.match_kind = 'entity'` to leave out the forms added through a group.
+- Add `m.inchikey IS NOT NULL` to keep only defined molecules. A third of
+  `metabolic_network` has no InChIKey: general reaction participants, such as
+  "an acyl-CoA" or a protein residue, and molecules no chemical database matched.
 - `hmdb` includes HMDB's predicted and expected entries, not only measured ones.
 - The chemicals carry no species. A class does not say whether a molecule
   occurs in humans.
 
-## Changing the rules
+### Changing the rules
 
 Each source and each filter step is one row of `metabolite_class.yaml`.
 Comment a row out to switch it off. The file explains each kind of row.
