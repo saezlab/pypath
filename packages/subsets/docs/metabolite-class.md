@@ -120,17 +120,6 @@ client.relations('NR3C1', metabolite_classes = ['hmdb'])
 A misspelt class name gives an empty result rather than the whole network, so
 a typo shows at once. A release without this subset refuses the filter.
 
-The table counts relations of the MetaLinksDB kind on release 2026.12.01. Each
-has a chemical in the named classes, a protein or gene on the other end, and an
-interaction:
-
-| Classes | Relations |
-|---|---|
-| `hmdb` | 899,114 |
-| `hmdb`, `chebi_role` | 931,006 |
-| `hmdb`, `chebi_role`, `metabolic_network` | 966,435 |
-| `metabolic_network` | 35,456 |
-
 **Things to keep in mind:**
 
 - The class names only the first source that says yes. So a molecule in a
