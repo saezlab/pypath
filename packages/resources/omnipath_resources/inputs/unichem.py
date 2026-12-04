@@ -66,7 +66,8 @@ def unichem_info():
             label = s['nameLabel'],
             name = s['name'],
             description = s['description'],
-            acquisition = s['lastUpdated'],
+            # UniChem renamed `lastUpdated` to `srcLastUpdated` in 2026
+            acquisition = s.get('srcLastUpdated', s.get('lastUpdated')),
         )
         for s in response['sources']
     ]
