@@ -44,21 +44,21 @@ SELECT DISTINCT token FROM __key_classes WHERE kind = 'other' ORDER BY token
 SELECT entity_n, entity_key FROM entity WHERE entity_key IN ({{key_others*}})
 
 -- step: key_hits AS table
--- (entity, the namespace the entity must have or NULL for any, from a group, the token
--- that found it)
-SELECT entity_n, NULL::VARCHAR AS namespace, false AS member, entity_key AS token FROM __key_rows
+-- (entity, the CURIE (namespace, id) the entity's canonical (namespace, identifier) must match
+-- or NULL for any, from a group, the token that found it)
+SELECT entity_n, NULL::VARCHAR AS namespace, NULL::VARCHAR AS curie_id, false AS member, entity_key AS token FROM __key_rows
 UNION ALL
-SELECT t.entity_n, NULL, false, c.token FROM __key_term_rows t
+SELECT t.entity_n, NULL, NULL, false, c.token FROM __key_term_rows t
 JOIN __key_classes c ON c.kind = 'other' AND t.term = lower(c.token)
 UNION ALL
-SELECT t.entity_n, c.curie_ns, false, c.token FROM __key_term_rows t
+SELECT t.entity_n, c.curie_ns, lower(c.curie_id), false, c.token FROM __key_term_rows t
 JOIN __key_classes c ON c.kind = 'other' AND c.curie_ns IS NOT NULL AND t.term = lower(c.curie_id)
 UNION ALL
-SELECT g.entity_n, NULL, false, c.token FROM __key_group_rows g
+SELECT g.entity_n, NULL, NULL, false, c.token FROM __key_group_rows g
 JOIN __key_classes c ON c.kind = 'other' AND c.curie_ns IS NOT NULL
     AND g.kind = 'reference' AND g.group_key = c.curie_ns || ':' || c.curie_id
 UNION ALL
-SELECT g.entity_n, NULL, true, c.token FROM __key_group_rows g
+SELECT g.entity_n, NULL, NULL, true, c.token FROM __key_group_rows g
 JOIN __key_classes c ON c.kind = 'group' AND NOT starts_with(c.token, 'entity:')
     AND g.kind = CASE WHEN starts_with(c.token, 'gene:') THEN 'reference' ELSE 'connectivity' END
     AND g.group_key = substr(c.token, strpos(c.token, ':') + 1)
@@ -68,7 +68,7 @@ SELECT DISTINCT entity_n FROM __key_hits ORDER BY entity_n
 
 -- step: key_hit_entities AS table
 -- the entities hit that a resource read has
-SELECT entity_n, entity_key, namespace FROM entity
+SELECT entity_n, entity_key, namespace, identifier FROM entity
 WHERE entity_n IN ({{key_hit_ids*}}) AND (op_unset({{key_scope}}) OR list_has_any(resources, {{key_scope}}))
 
 -- step: entity_keys AS list
@@ -80,6 +80,8 @@ WITH ordered AS (
     SELECT DISTINCT e.entity_key, 3, 0 FROM __key_hits h JOIN __key_hit_entities e USING (entity_n) WHERE h.member
     UNION ALL
     SELECT DISTINCT e.entity_key, 4, 0 FROM __key_hits h JOIN __key_hit_entities e USING (entity_n)
-    WHERE NOT h.member AND (h.namespace IS NULL OR h.namespace = lower(coalesce(e.namespace, '')))
+    WHERE NOT h.member
+        AND (h.namespace IS NULL
+            OR (h.namespace = lower(coalesce(e.namespace, '')) AND h.curie_id = lower(coalesce(e.identifier, ''))))
 )
 SELECT k FROM ordered GROUP BY k ORDER BY min(struct_pack(p := part, n := n, k := k))

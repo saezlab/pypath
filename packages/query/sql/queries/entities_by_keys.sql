@@ -50,7 +50,8 @@ SELECT position, summary FROM {{include:entity_summary listed}}
 WITH found AS (
     SELECT DISTINCT h.token, e.entity_key
     FROM __key_hits h JOIN __key_hit_entities e USING (entity_n)
-    WHERE h.member OR h.namespace IS NULL OR h.namespace = lower(coalesce(e.namespace, ''))
+    WHERE h.member OR h.namespace IS NULL
+        OR (h.namespace = lower(coalesce(e.namespace, '')) AND h.curie_id = lower(coalesce(e.identifier, '')))
     UNION
     SELECT c.token, m.entity_key FROM __key_classes c
     JOIN __merged m ON m.entity_key = CASE WHEN c.kind = 'key' THEN c.token ELSE substr(c.token, 8) END

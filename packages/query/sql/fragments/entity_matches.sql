@@ -6,9 +6,8 @@
 -- (all hits, not a page) without copying them.
 
 -- step: match_hits AS table when list_contains({{phases}}, 'prefix')
--- each entity a term names, with the namespaces it must have (a CURIE's), or any
-SELECT entity_n, bool_or(namespace IS NULL) AS any_namespace,
-    list(DISTINCT namespace) FILTER (WHERE namespace IS NOT NULL) AS namespaces
+-- each entity a term names, with whether it matched without needing a CURIE check
+SELECT entity_n, bool_or(namespace IS NULL) AS any_namespace
 FROM (
     SELECT entity_n, NULL::VARCHAR AS namespace FROM entity_term WHERE term >= {{ql}} AND term < {{q_upper}}
     UNION ALL
@@ -23,7 +22,8 @@ GROUP BY entity_n
 -- a query needs of them (a facet count three of them, not all)
 SELECT e.entity_n
 FROM entity e JOIN __match_hits h USING (entity_n)
-WHERE (h.any_namespace OR list_contains(h.namespaces, lower(coalesce(e.namespace, ''))))
+WHERE (h.any_namespace
+        OR ({{curie_ns}} = lower(coalesce(e.namespace, '')) AND lower({{curie_id}}) = lower(coalesce(e.identifier, ''))))
     AND op_entity_ok(e, {{match_scope}}, {{type_names}}, {{taxonomy_ids}}, {{reference_entity_keys}}, {{match_keys}})
 
 -- step: match_phase AS value

@@ -116,7 +116,7 @@ SELECT entity_n FROM __hits ORDER BY entity_n
 
 -- step: hit_rows AS table
 -- only what ranking and the filters read
-SELECT entity_n, entity_key, namespace, resources, entity_type, taxon, reference_entity_key, relation_count
+SELECT entity_n, entity_key, namespace, identifier, resources, entity_type, taxon, reference_entity_key, relation_count
 FROM entity WHERE entity_n IN ({{hit_ids*}})
 
 -- step: ranked AS table
@@ -124,7 +124,8 @@ FROM entity WHERE entity_n IN ({{hit_ids*}})
 SELECT e.entity_key, e.relation_count, struct_pack(r := h.match_rank, l := h.term_length, t := h.term) AS best
 FROM __hits h JOIN __hit_rows e USING (entity_n)
 WHERE op_entity_ok(e, {{scope}}, {{type_names}}, {{taxonomy_ids}}, {{reference_entity_keys}}, {{keys_filter}})
-    AND (h.any_namespace OR list_contains(h.namespaces, lower(coalesce(e.namespace, ''))))
+    AND (h.any_namespace
+        OR ({{curie_ns}} = lower(coalesce(e.namespace, '')) AND lower({{curie_id}}) = lower(coalesce(e.identifier, ''))))
 
 -- step: search_done AS value
 -- every hit read, or the hits read cover every tie of the last entity needed
