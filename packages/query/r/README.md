@@ -88,13 +88,15 @@ op_sql(con, "SELECT release FROM database_info")
 op_relations(con, "NFE2L2", sources = "collectri2", predicates = "biolink:affects")
 op_metsigdb_sets(con, resource = "Reactome", set = "R-HSA-9755511")
 op_metsigdb(con, set = "R-HSA-9755511", exclude_metabolites = "all", group = TRUE)
+op_exclusion_metabolites(con, exclusion_class = "ions", limit = 5, total = TRUE)
 op_database_info(con)  # release, built_at (UTC), sha256, ...; verify = TRUE hashes the file
 op_disconnect(con)
 ```
 
 Besides `op_sql()`, `op_search()` and `op_relations()`, it answers `op_metsigdb()` and
-`op_metsigdb_sets()` from the release's MetSigDB subset, with the API's filters, rules
-and answers. DuckDB spills to `temp_directory` (by default a folder in `tempdir()`),
+`op_metsigdb_sets()` from the release's MetSigDB subset, and `op_exclusion_metabolites()`
+and `op_exclusion_metabolite_report()` from its exclusion metabolite subset, with the
+API's filters, rules and answers. DuckDB spills to `temp_directory` (by default a folder in `tempdir()`),
 never next to the database. `op_database_info()` gives what identifies the file, for a
 pipeline to record and to stop when it changes; `verify = TRUE` needs `openssl`.
 

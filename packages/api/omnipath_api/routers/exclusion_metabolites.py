@@ -3,7 +3,9 @@ measure, as the exclusion subset of the served release holds it.
 
 The same table drives ``exclude_metabolites`` on ``/sets/metsigdb``; this route returns it
 itself. Read-only; the queries are the step files ``exclusion_metabolites`` and
-``exclusion_metabolites_report``. A release built without the subset answers 503.
+``exclusion_metabolites_report``, with the parameters of ``omnipath_client.metsigdb``, so a
+client on a release database answers as this route does. A release built without the subset
+answers 503.
 """
 
 from __future__ import annotations
@@ -17,67 +19,6 @@ from omnipath_api.routers.common import _call
 from omnipath_api.routers.metsigdb import _listed, _refuse, _reject_unknown
 
 router = APIRouter(prefix="/sets/exclusion-metabolites", tags=["sets"])
-
-# The row contract of the subset this route reads (``subset_layout.ROW_CONTRACTS``).
-ROW_CONTRACT = 1
-
-# The vocabularies of the table's columns (the CHECK constraints of its definition).
-ASSIGNMENT_SOURCES = (
-    "metaproviz_seed",
-    "project_seed",
-    "override_add",
-    "chebi_hierarchy",
-    "chebi_role",
-)
-ORIGINS = ("curated", "derived")
-MATCH_KINDS = ("entity", "structure_key")
-REPORT_KINDS = (
-    "seed_coverage",
-    "class_size",
-    "seed_not_derived",
-    "derived_not_seeded",
-    "shared_key",
-    "no_key",
-    "veto_applied",
-    "uncommitted_inputs",
-    "cofactor_reactions",
-    "cofactor_cross_check",
-)
-
-# Everything a row may carry, in the order of the macro `op_exclusion_fields`.
-ALL_FIELDS = (
-    "entity",
-    "metabolite_label",
-    "metabolite_entity_type",
-    "inchikey",
-    "hmdb",
-    "pubchem",
-    "chebi",
-    "kegg",
-    "exclusion_class",
-    "assignment_source",
-    "origin",
-    "match_kind",
-    "seed_namespace",
-    "seed_identifier",
-    "evidence",
-    "via_entity",
-    "list_version",
-    "build_id",
-)
-DEFAULT_FIELDS = (
-    "entity",
-    "metabolite_label",
-    "inchikey",
-    "hmdb",
-    "pubchem",
-    "chebi",
-    "kegg",
-    "exclusion_class",
-    "assignment_source",
-    "origin",
-    "match_kind",
-)
 
 # A parameter the route does not publish would be ignored and answer another question with
 # a 200, so naming one fails loudly (as on ``/sets/metsigdb``).
@@ -124,25 +65,9 @@ def _answer(request: Request, name: str, params: dict[str, Any]) -> Response:
         "exclusion_metabolites",
         name,
         params,
-        row_contract=ROW_CONTRACT,
+        row_contract=contract.EXCLUSION_ROW_CONTRACT,
     )
     return Response(content=text if text is not None else "null", media_type="application/json")
-
-
-def _fields(requested: list[str] | None) -> tuple[str, ...]:
-    names = _listed(requested)
-    if not names:
-        return DEFAULT_FIELDS
-    if contract.ALL_KEYWORD in names:
-        return ALL_FIELDS
-    unknown = sorted({name for name in names if name not in ALL_FIELDS})
-    if unknown:
-        raise ValueError(
-            f"Unsupported field: {', '.join(unknown)}. "
-            f'Supported: {", ".join(ALL_FIELDS)}, or "{contract.ALL_KEYWORD}".'
-        )
-    wanted = set(DEFAULT_FIELDS) | set(names)
-    return tuple(field for field in ALL_FIELDS if field in wanted)
 
 
 @router.get("", description=ROWS_DESCRIPTION, summary="Exclusion metabolite table")
@@ -161,33 +86,20 @@ def rows(
 ) -> Response:
     _reject_unknown(request, ROW_PARAMS)
     try:
-        params: dict[str, Any] = {
-            "classes": contract.canonical_values(
-                _listed(exclusion_class), contract.EXCLUSION_CLASSES, "exclusion_class"
-            )
-            or None,
-            "sources": contract.canonical_values(
-                _listed(assignment_source), ASSIGNMENT_SOURCES, "assignment_source"
-            )
-            or None,
-            "origins": contract.canonical_values(_listed(origin), ORIGINS, "origin") or None,
-            "match_kinds": contract.canonical_values(
-                _listed(match_kind), MATCH_KINDS, "match_kind"
-            )
-            or None,
-            "fields": list(_fields(fields)),
-        }
-        identifiers = contract.entity_parameters(_listed(entity))
+        name, params = contract.exclusion_query(
+            exclusion_class = _listed(exclusion_class),
+            assignment_source = _listed(assignment_source),
+            origin = _listed(origin),
+            match_kind = _listed(match_kind),
+            entity = _listed(entity),
+            fields = _listed(fields),
+            limit = limit,
+            offset = offset,
+            total = total,
+        )
     except ValueError as exc:
         raise _refuse(exc) from exc
-    params |= {
-        "entity_given": bool(_listed(entity)),
-        **{name: values or None for name, values in identifiers.items()},
-        "limit": limit,
-        "offset": offset,
-        "total": total,
-    }
-    return _answer(request, "exclusion_metabolites", params)
+    return _answer(request, name, params)
 
 
 @router.get("/report", description=REPORT_DESCRIPTION, summary="Exclusion build report")
@@ -201,14 +113,13 @@ def report(
 ) -> Response:
     _reject_unknown(request, REPORT_PARAMS)
     try:
-        params = {
-            "kinds": contract.canonical_values(_listed(kind), REPORT_KINDS, "kind") or None,
-            "classes": contract.canonical_values(
-                _listed(exclusion_class), contract.EXCLUSION_CLASSES, "exclusion_class"
-            )
-            or None,
-        }
+        name, params = contract.exclusion_report_query(
+            kind = _listed(kind),
+            exclusion_class = _listed(exclusion_class),
+            limit = limit,
+            offset = offset,
+            total = total,
+        )
     except ValueError as exc:
         raise _refuse(exc) from exc
-    params |= {"limit": limit, "offset": offset, "total": total}
-    return _answer(request, "exclusion_metabolites_report", params)
+    return _answer(request, name, params)

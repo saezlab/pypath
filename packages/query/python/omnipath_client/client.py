@@ -19,7 +19,13 @@ from .database import DATABASE, DATABASE_FORMAT, QUERY_LAYER, in_sync, synchroni
 from .errors import ClientError
 from .installation import data_directory, read_installation
 from . import metsigdb as metsigdb_contract
-from .remote import _METSIGDB_FILTERS, _METSIGDB_SET_FILTERS, ApiClient
+from .remote import (
+    _EXCLUSION_FILTERS,
+    _EXCLUSION_REPORT_FILTERS,
+    _METSIGDB_FILTERS,
+    _METSIGDB_SET_FILTERS,
+    ApiClient,
+)
 from . import steps
 from .steps import apply_settings
 
@@ -546,10 +552,11 @@ class Client:
             self,
             available: tuple[str, ...],
             filters: dict[str, Any],
+            listed: tuple[str, ...] = ('resource', 'set_type', 'set_sub_type'),
     ) -> dict[str, Any]:
         """
-        The set filters as the contract's arguments: lists, an integer organism and
-        the page.
+        The filters as the contract's arguments: lists (the ``listed`` filters and
+        ``set``, as ``sets``), an integer organism and the page.
         """
 
         unknown = set(filters) - set(available)
@@ -562,11 +569,13 @@ class Client:
 
         values = {k: v for k, v in filters.items() if v is not None}
 
-        for name in ('resource', 'set_type', 'set_sub_type'):
+        for name in listed:
 
             values[name] = _listed(values.get(name))
 
-        values['sets'] = _listed(values.pop('set', None))
+        if 'set' in available:
+
+            values['sets'] = _listed(values.pop('set', None))
 
         if 'organism' in values:
 
@@ -590,6 +599,7 @@ class Client:
             name: str,
             params: dict[str, Any],
             also: tuple[str, ...] = (),
+            row_contract: int = metsigdb_contract.ROW_CONTRACT,
     ) -> dict[str, Any]:
         """
         The JSON answer of a step file over a subset product of the release database.
@@ -626,26 +636,77 @@ class Client:
                     'or answered by the API (connect(mode = \'api\'))',
                 )
 
-        if status[product] != metsigdb_contract.ROW_CONTRACT:
+        if status[product] != row_contract:
 
             raise ClientError(
                 f'The {product} subset here has row contract {status[product]}; '
-                f'this client reads {metsigdb_contract.ROW_CONTRACT}',
+                f'this client reads {row_contract}',
             )
 
         text = self.query(name, output = 'json', **params)
 
         return json.loads(text) if text else None
 
-    def exclusion_metabolites(self, **filters: Any):
-        """Not available in local mode: the exclusion metabolite subset is built from a whole
-        release and served by the API (``connect(mode="api")``)."""
-        raise ClientError(
-            "The exclusion metabolite table is answered by the API: use connect(mode='api') "
-            "(the local installation holds resources, not the release's subsets)"
+    def exclusion_metabolites(self, **filters: Any) -> dict[str, Any]:
+        """
+        The exclusion metabolite table, one page, as the API's
+        ``/sets/exclusion-metabolites`` answers: ``count``, ``has_more``, ``rows`` and
+        ``total``. ``total`` counts rows: a metabolite in one class through two sources
+        has two.
+
+        Needs a release database (``connect(database = ...)``): an ``init()``
+        installation holds resources, not the release's subsets. The filters are the
+        API's, see ``ApiClient.exclusion_metabolites``.
+
+        Raises:
+            TypeError: An unknown filter.
+            ValueError: A value the contract does not publish.
+            ClientError: No exclusion metabolite subset here.
+        """
+
+        values = self._subset_filters(
+            _EXCLUSION_FILTERS,
+            filters,
+            listed = (
+                'exclusion_class',
+                'assignment_source',
+                'origin',
+                'match_kind',
+                'entity',
+                'fields',
+            ),
+        )
+        name, params = metsigdb_contract.exclusion_query(**values)
+
+        return self._subset_query(
+            'exclusion_metabolites',
+            name,
+            params,
+            row_contract = metsigdb_contract.EXCLUSION_ROW_CONTRACT,
         )
 
-    exclusion_metabolite_report = exclusion_metabolites
+    def exclusion_metabolite_report(self, **filters: Any) -> dict[str, Any]:
+        """
+        What the exclusion build measured, one finding per row, as the API's
+        ``/sets/exclusion-metabolites/report`` answers: ``count``, ``has_more``,
+        ``rows`` and ``total``. Needs a release database, as
+        ``exclusion_metabolites``. Filters: ``kind``, ``exclusion_class``, ``limit``,
+        ``offset`` and ``total``.
+        """
+
+        values = self._subset_filters(
+            _EXCLUSION_REPORT_FILTERS,
+            filters,
+            listed = ('kind', 'exclusion_class'),
+        )
+        name, params = metsigdb_contract.exclusion_report_query(**values)
+
+        return self._subset_query(
+            'exclusion_metabolites',
+            name,
+            params,
+            row_contract = metsigdb_contract.EXCLUSION_ROW_CONTRACT,
+        )
 
     def query(self, name: str, *, output: str = "table", **params: Any):
         """A query by name (``omnipath_client.steps.names()``): the same queries, with the
@@ -697,7 +758,9 @@ def connect(
     ``release`` naming it, e.g. ``connect(database = '/scratch/.../data-2026.11.19',
     release = '2026.11.27')``. ``release`` is checked against the database. Besides
     ``sql()``, ``search`` and ``relations``, it answers ``metsigdb`` and
-    ``metsigdb_sets`` from the release's MetSigDB subset. ``temp_directory`` is where
+    ``metsigdb_sets`` from the release's MetSigDB subset, and
+    ``exclusion_metabolites`` and ``exclusion_metabolite_report`` from its exclusion
+    metabolite subset. ``temp_directory`` is where
     DuckDB spills (by default a folder of the user's in the system's temporary
     directory), and ``database_info()`` identifies the file.
     """

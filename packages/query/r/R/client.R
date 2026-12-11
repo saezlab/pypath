@@ -24,8 +24,9 @@
 #'   `release` naming it, e.g. `op_connect(database = Sys.getenv("OMNIPATH_DATA_ROOT"),
 #'   release = "2026.11.27")`. `release` is checked against the database. Besides
 #'   [op_sql()], [op_search()] and [op_relations()], it answers [op_metsigdb()] and
-#'   [op_metsigdb_sets()] from the release's MetSigDB subset; [op_database_info()]
-#'   identifies the file.
+#'   [op_metsigdb_sets()] from the release's MetSigDB subset, and
+#'   [op_exclusion_metabolites()] and [op_exclusion_metabolite_report()] from its
+#'   exclusion metabolite subset; [op_database_info()] identifies the file.
 #' @param temp_directory Where DuckDB spills; by default a folder in [tempdir()] for a
 #'   release database, never next to it.
 #' @return A DBI connection (local mode) or an API handle; close either with

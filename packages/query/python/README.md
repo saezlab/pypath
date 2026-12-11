@@ -160,11 +160,13 @@ client.sql('SELECT release FROM database_info').fetchall()
 client.relations('NFE2L2', sources = 'collectri2', predicates = 'biolink:affects')
 client.metsigdb_sets(resource = 'Reactome', set = 'R-HSA-9755511')
 client.metsigdb(set = 'R-HSA-9755511', exclude_metabolites = 'all', group = True)
+client.exclusion_metabolites(exclusion_class = 'ions', limit = 5, total = True)
 ```
 
 Besides `sql()`, `search`, `relations` and `entity`, it answers `metsigdb` and
-`metsigdb_sets` from the release's MetSigDB subset, with the API's filters, rules
-and answers. DuckDB spills to `temp_directory` (by default a folder of the user's
+`metsigdb_sets` from the release's MetSigDB subset, and `exclusion_metabolites` and
+`exclusion_metabolite_report` from its exclusion metabolite subset, with the API's
+filters, rules and answers. DuckDB spills to `temp_directory` (by default a folder of the user's
 in the system's temporary directory), never next to the database.
 
 `client.database_info()` identifies the file: `release`, `built_at` (UTC),

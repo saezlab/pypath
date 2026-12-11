@@ -1,5 +1,7 @@
-# MetSigDB is answered by the API; these tests need no network. The Python client's tests
-# (packages/query/python/tests/test_metsigdb_client.py) run the same questions against the API.
+# MetSigDB and the exclusion table are answered by the API or a release database; these tests
+# need neither. The Python client's tests (packages/query/python/tests/test_metsigdb_client.py)
+# run the same questions against the API, and packages/api/tests/test_release_database_client.py
+# runs this client on a release database.
 
 test_that("filters become the API's query parameters", {
   query <- .metsigdb_query(
@@ -45,4 +47,22 @@ test_that("a local installation says where the exclusion table is", {
   con <- local_connection(service)
   expect_error(op_exclusion_metabolites(con), "answered by the API")
   expect_error(op_exclusion_metabolite_report(con), "answered by the API")
+})
+
+test_that("the exclusion table's filters become the step file's parameters", {
+  query <- .ms_query("/sets/exclusion-metabolites",
+    list(exclusion_class = "Ions,atoms", entity = "C00002", limit = 5))
+  expect_equal(query$name, "exclusion_metabolites")
+  expect_equal(query$params$classes, list("ions", "atoms"))
+  expect_equal(query$params$kegg, list("C00002"))
+  expect_true(query$params$entity_given)
+  expect_equal(unlist(query$params$fields), .ms$exclusion_default_fields)
+  expect_equal(query$params$limit, 5L)
+  expect_error(.ms_query("/sets/exclusion-metabolites", list(origin = "guessed")),
+    "Unsupported origin")
+  report <- .ms_query("/sets/exclusion-metabolites/report", list(kind = "CLASS_SIZE", total = TRUE))
+  expect_equal(report$name, "exclusion_metabolites_report")
+  expect_equal(report$params$kinds, list("class_size"))
+  expect_null(report$params$classes)
+  expect_true(report$params$total)
 })

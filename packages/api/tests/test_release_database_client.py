@@ -1,6 +1,7 @@
 """
 The Python client on a release database (``connect(database = ...)``): opened in place,
-read-only, and answering MetSigDB as the API does from the same database.
+read-only, and answering MetSigDB and the exclusion metabolite table as the API does from
+the same database.
 """
 
 import json
@@ -17,7 +18,7 @@ from omnipath_client import client as client_module
 from omnipath_api.queries import ReleaseQueries
 from omnipath_api.server import create_app
 
-from metsigdb_served import SETS, serve
+from metsigdb_served import SETS, key, serve
 
 
 @pytest.fixture(scope = 'module')
@@ -149,6 +150,70 @@ def test_sets_are_the_apis(api, local):
     )
 
 
+def _query(params):
+
+    return {
+        k: str(v).lower() if isinstance(v, bool) else v
+        for k, v in params.items()
+    }
+
+
+@pytest.mark.parametrize(
+    'params',
+    [
+        {},
+        {'exclusion_class': 'Cofactors', 'total': True},
+        {'limit': 1, 'offset': 1, 'total': True},
+        {'origin': 'curated', 'match_kind': 'entity', 'fields': 'all'},
+        {'entity': 'HMDB0000538'},
+        {'assignment_source': 'chebi_role', 'total': True},
+    ],
+)
+def test_the_exclusion_table_is_the_apis(api, local, params):
+
+    assert (
+        local.exclusion_metabolites(**params) ==
+        _api(api, '/sets/exclusion-metabolites', **_query(params))
+    )
+
+
+def test_the_exclusion_table_counts_rows(local):
+
+    page = local.exclusion_metabolites(exclusion_class = 'cofactors', total = True)
+
+    assert page['total'] == page['count'] == 1
+    assert [row['entity'] for row in page['rows']] == [key('atp')]
+
+
+@pytest.mark.parametrize(
+    'params',
+    [{}, {'kind': 'class_size', 'total': True}, {'exclusion_class': 'ions', 'limit': 1}],
+)
+def test_the_exclusion_report_is_the_apis(api, local, params):
+
+    assert (
+        local.exclusion_metabolite_report(**params) ==
+        _api(api, '/sets/exclusion-metabolites/report', **_query(params))
+    )
+
+
+def test_an_unpublished_exclusion_value_is_refused_as_the_api_refuses_it(api, local):
+
+    for params in ({'exclusion_class': 'xenon'}, {'origin': 'guessed'}, {'fields': 'smiles'}):
+
+        response = api.get('/sets/exclusion-metabolites', params = params)
+
+        with pytest.raises(ValueError) as error:
+
+            local.exclusion_metabolites(**params)
+
+        assert str(error.value) == response.json()['detail']
+
+    with pytest.raises(TypeError, match = 'Unknown filters'):
+
+        local.exclusion_metabolite_report(entity = key('atp'))
+
+
 def test_an_unpublished_value_is_refused_as_the_api_refuses_it(api, local):
 
     response = api.get('/sets/metsigdb', params = {'resource': 'nonsense'})
@@ -212,6 +277,14 @@ def test_a_database_without_the_subset_is_refused(tmp_path):
 
             client.metsigdb_sets()
 
+        with pytest.raises(ClientError, match = 'No exclusion_metabolites subset'):
+
+            client.exclusion_metabolites()
+
+        with pytest.raises(ClientError, match = 'No exclusion_metabolites subset'):
+
+            client.exclusion_metabolite_report()
+
 
 # ---------------------------------------------------------------------- the R client
 
@@ -230,14 +303,31 @@ R_QUESTIONS = [
     },
     {'path': '/sets/metsigdb/sets', 'filters': {}},
     {'path': '/sets/metsigdb/sets', 'filters': {'set': SETS[0][1], 'total': True}},
+    {'path': '/sets/exclusion-metabolites', 'filters': {}},
+    {
+        'path': '/sets/exclusion-metabolites',
+        'filters': {'exclusion_class': ['Cofactors'], 'fields': 'all', 'total': True},
+    },
+    {
+        'path': '/sets/exclusion-metabolites',
+        'filters': {'entity': 'HMDB0000538', 'limit': 1, 'offset': 0},
+    },
+    {'path': '/sets/exclusion-metabolites/report', 'filters': {'total': True}},
 ]
+# The client function of each path, by its name in either client.
+R_FUNCTIONS = {
+    '/sets/metsigdb': 'metsigdb',
+    '/sets/metsigdb/sets': 'metsigdb_sets',
+    '/sets/exclusion-metabolites': 'exclusion_metabolites',
+    '/sets/exclusion-metabolites/report': 'exclusion_metabolite_report',
+}
 R_SCRIPT = '''
 args <- commandArgs(trailingOnly = TRUE)
 pkgload::load_all(args[[1]], quiet = TRUE, export_all = FALSE)
 questions <- jsonlite::fromJSON(args[[4]], simplifyVector = FALSE)
 con <- op_connect(database = args[[2]], release = "1", temp_directory = args[[3]])
 answers <- lapply(questions, function(q) {
-  f <- if (identical(q$path, "/sets/metsigdb")) op_metsigdb else op_metsigdb_sets
+  f <- get(paste0("op_", q$f))
   do.call(f, c(list(con), q$filters, list(simplify = FALSE)))
 })
 info <- op_database_info(con)
@@ -284,10 +374,12 @@ def _unboxed(value):
 
 
 @pytest.mark.skipif(not _r_available(), reason = 'R or its packages are not installed')
-def test_r_answers_metsigdb_as_python_does(root, local, spill, tmp_path):
+def test_r_answers_the_subsets_as_python_does(root, local, spill, tmp_path):
 
     questions = tmp_path / 'questions.json'
-    questions.write_text(json.dumps(R_QUESTIONS))
+    questions.write_text(
+        json.dumps([{**q, 'f': R_FUNCTIONS[q['path']]} for q in R_QUESTIONS]),
+    )
     script = tmp_path / 'metsigdb.R'
     script.write_text(R_SCRIPT)
     # A process of its own: R's DuckDB may open the file with other settings.
@@ -301,9 +393,7 @@ def test_r_answers_metsigdb_as_python_does(root, local, spill, tmp_path):
 
     result = json.loads(run.stdout)
     python = [
-        (local.metsigdb if q['path'] == '/sets/metsigdb' else local.metsigdb_sets)(
-            **q['filters'],
-        )
+        getattr(local, R_FUNCTIONS[q['path']])(**q['filters'])
         for q in R_QUESTIONS
     ]
 

@@ -245,8 +245,9 @@ The API serves both tables. `/sets/exclusion-metabolites` returns the rows with 
 metabolite's label and identifiers (HMDB, ChEBI, KEGG, PubChem, InChIKey), filtered by class,
 source, origin, match kind or metabolite. `/sets/exclusion-metabolites/report` returns the
 report. The clients call them `exclusion_metabolites()` and `exclusion_metabolite_report()`
-in Python and `op_exclusion_metabolites()` and `op_exclusion_metabolite_report()` in R. The
-`exclude_metabolites` filter of `/sets/metsigdb` stays as it is and reads the same table.
+in Python and `op_exclusion_metabolites()` and `op_exclusion_metabolite_report()` in R, in
+API mode and on a release database opened in place. The `exclude_metabolites` filter of
+`/sets/metsigdb` stays as it is and reads the same table.
 
 ## Validation scope
 

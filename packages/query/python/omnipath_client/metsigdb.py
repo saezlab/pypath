@@ -3,7 +3,9 @@
 The API's ``/sets/metsigdb`` route and a client on a release database validate a request
 with these rules and give the step files (``metsigdb_rows``, ``metsigdb_groups``,
 ``metsigdb_sets``) their parameters. The rules belong here, with the field registry; the
-status codes belong to the route.
+status codes belong to the route. The same holds for the exclusion metabolite table
+(``/sets/exclusion-metabolites``, the step files ``exclusion_metabolites`` and
+``exclusion_metabolites_report``).
 """
 
 from __future__ import annotations
@@ -153,19 +155,28 @@ def resolve_fields(requested: Iterable[str] | None) -> tuple[str, ...]:
     field does not lose the twelve it did not mention. ``all`` is every field. An unknown
     name raises: ignoring it would answer a different question with a 200.
     """
+    return _fields(requested, ALL_FIELDS, DEFAULT_FIELDS)
+
+
+def _fields(
+        requested: Iterable[str] | None,
+        all_fields: tuple[str, ...],
+        default_fields: tuple[str, ...],
+) -> tuple[str, ...]:
+
     requested = tuple(requested or ())
     if not requested:
-        return DEFAULT_FIELDS
+        return default_fields
     if ALL_KEYWORD in requested:
-        return ALL_FIELDS
-    unknown = sorted({name for name in requested if name not in ALL_FIELDS})
+        return all_fields
+    unknown = sorted({name for name in requested if name not in all_fields})
     if unknown:
         raise ValueError(
             f"Unsupported field: {', '.join(unknown)}. "
-            f'Supported: {", ".join(ALL_FIELDS)}, or "{ALL_KEYWORD}".'
+            f'Supported: {", ".join(all_fields)}, or "{ALL_KEYWORD}".'
         )
-    wanted = set(DEFAULT_FIELDS) | set(requested)
-    return tuple(field for field in ALL_FIELDS if field in wanted)
+    wanted = set(default_fields) | set(requested)
+    return tuple(field for field in all_fields if field in wanted)
 
 
 # The shape that names each identifier a metabolite may be given by. A caller pastes the
@@ -347,3 +358,145 @@ def memberships_query(
     params['fields'] = list(shown)
 
     return 'metsigdb_rows', params, also
+
+
+# The exclusion metabolite table (``/sets/exclusion-metabolites`` and its report).
+
+# The row contract of the exclusion subset (``subset_layout.ROW_CONTRACTS``).
+EXCLUSION_ROW_CONTRACT = 1
+
+# The vocabularies of the table's columns (the CHECK constraints of its definition).
+ASSIGNMENT_SOURCES = (
+    'metaproviz_seed',
+    'project_seed',
+    'override_add',
+    'chebi_hierarchy',
+    'chebi_role',
+)
+ORIGINS = ('curated', 'derived')
+MATCH_KINDS = ('entity', 'structure_key')
+REPORT_KINDS = (
+    'seed_coverage',
+    'class_size',
+    'seed_not_derived',
+    'derived_not_seeded',
+    'shared_key',
+    'no_key',
+    'veto_applied',
+    'uncommitted_inputs',
+    'cofactor_reactions',
+    'cofactor_cross_check',
+)
+
+# Everything a row may carry, in the order of the macro `op_exclusion_fields`.
+EXCLUSION_ALL_FIELDS = (
+    'entity',
+    'metabolite_label',
+    'metabolite_entity_type',
+    'inchikey',
+    'hmdb',
+    'pubchem',
+    'chebi',
+    'kegg',
+    'exclusion_class',
+    'assignment_source',
+    'origin',
+    'match_kind',
+    'seed_namespace',
+    'seed_identifier',
+    'evidence',
+    'via_entity',
+    'list_version',
+    'build_id',
+)
+EXCLUSION_DEFAULT_FIELDS = (
+    'entity',
+    'metabolite_label',
+    'inchikey',
+    'hmdb',
+    'pubchem',
+    'chebi',
+    'kegg',
+    'exclusion_class',
+    'assignment_source',
+    'origin',
+    'match_kind',
+)
+
+
+def exclusion_query(
+        exclusion_class: Iterable[str] = (),
+        assignment_source: Iterable[str] = (),
+        origin: Iterable[str] = (),
+        match_kind: Iterable[str] = (),
+        entity: Iterable[str] = (),
+        fields: Iterable[str] = (),
+        limit: int = DEFAULT_LIMIT,
+        offset: int = 0,
+        total: bool = False,
+) -> tuple[str, dict]:
+    """
+    The step file and parameters that read a page of the exclusion metabolite table.
+
+    Returns:
+        The step file's name and its parameters.
+
+    Raises:
+        ValueError: A value the contract does not publish, or a page out of bounds.
+    """
+
+    _page(limit, offset)
+    entity = list(entity)
+    params = {
+        'classes': (
+            canonical_values(exclusion_class, EXCLUSION_CLASSES, 'exclusion_class') or None
+        ),
+        'sources': (
+            canonical_values(assignment_source, ASSIGNMENT_SOURCES, 'assignment_source') or
+            None
+        ),
+        'origins': canonical_values(origin, ORIGINS, 'origin') or None,
+        'match_kinds': canonical_values(match_kind, MATCH_KINDS, 'match_kind') or None,
+        'fields': list(_fields(fields, EXCLUSION_ALL_FIELDS, EXCLUSION_DEFAULT_FIELDS)),
+    }
+    identifiers = entity_parameters(entity)
+    params |= {
+        'entity_given': bool(entity),
+        **{name: values or None for name, values in identifiers.items()},
+        'limit': limit,
+        'offset': offset,
+        'total': total,
+    }
+
+    return 'exclusion_metabolites', params
+
+
+def exclusion_report_query(
+        kind: Iterable[str] = (),
+        exclusion_class: Iterable[str] = (),
+        limit: int = DEFAULT_LIMIT,
+        offset: int = 0,
+        total: bool = False,
+) -> tuple[str, dict]:
+    """
+    The step file and parameters that read a page of the exclusion build's report.
+
+    Returns:
+        The step file's name and its parameters.
+
+    Raises:
+        ValueError: A value the contract does not publish, or a page out of bounds.
+    """
+
+    _page(limit, offset)
+    params = {
+        'kinds': canonical_values(kind, REPORT_KINDS, 'kind') or None,
+        'classes': (
+            canonical_values(exclusion_class, EXCLUSION_CLASSES, 'exclusion_class') or None
+        ),
+        'limit': limit,
+        'offset': offset,
+        'total': total,
+    }
+
+    return 'exclusion_metabolites_report', params

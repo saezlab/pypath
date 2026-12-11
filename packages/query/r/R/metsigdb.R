@@ -1,7 +1,8 @@
 # MetSigDB: the metabolite memberships of resource-native sets (KEGG, Reactome, WikiPathways,
-# MACdb, ClassyFire). The subset is built from a whole release: the API answers it, and so
-# does a release database opened with op_connect(database = ...), through the same step
-# files and the same rules (the Python client's omnipath_client.metsigdb).
+# MACdb, ClassyFire), and the exclusion metabolite table. Both subsets are built from a whole
+# release: the API answers them, and so does a release database opened with
+# op_connect(database = ...), through the same step files and the same rules (the Python
+# client's omnipath_client.metsigdb).
 
 .metsigdb_set_filters <- c(
   "resource", "set_type", "set_sub_type", "organism", "set", "limit", "offset", "total"
@@ -40,11 +41,7 @@
 
 .metsigdb_get <- function(con, path, available, filters, simplify) {
   if (!.is_api(con)) {
-    if (path %in% c("/sets/metsigdb", "/sets/metsigdb/sets")) {
-      return(.metsigdb_local(con, path, available, filters, simplify))
-    }
-    stop("The exclusion metabolite table is answered by the API: use op_connect(mode = \"api\")",
-      call. = FALSE)
+    return(.metsigdb_local(con, path, available, filters, simplify))
   }
   response <- .api_request(con, "GET", path, query = .metsigdb_query(filters, available))
   jsonlite::fromJSON(httr2::resp_body_string(response), simplifyVector = simplify)
@@ -89,9 +86,10 @@ op_metsigdb_sets <- function(con, ..., simplify = TRUE) {
 #'
 #' The metabolites that mass spectrometry does not measure, each in a class (`ions`,
 #' `atoms`, `small_molecules`, `xenobiotics`, `cofactors`, `cofactors_extended`) with the
-#' assignment that put it there, from the hosted API (`/sets/exclusion-metabolites`). It is
-#' the table behind `exclude_metabolites` of [op_metsigdb()]. A metabolite in one class
-#' through two sources has two rows.
+#' assignment that put it there, from the hosted API (`/sets/exclusion-metabolites`) or a
+#' release database (`op_connect(database = ...)`). It is the table behind
+#' `exclude_metabolites` of [op_metsigdb()]. A metabolite in one class through two sources
+#' has two rows, and `total` counts rows.
 #'
 #' @inheritParams op_metsigdb
 #' @param ... Filters: `exclusion_class`, `assignment_source`, `origin` (`"curated"` or
@@ -107,7 +105,8 @@ op_exclusion_metabolites <- function(con, ..., simplify = TRUE) {
 #' What the exclusion build measured
 #'
 #' One finding per row: the size of each class and where its members came from, how many
-#' seeds resolved, and where the curated and derived lists disagree. `detail` is JSON.
+#' seeds resolved, and where the curated and derived lists disagree. `detail` is JSON. From
+#' the hosted API (`/sets/exclusion-metabolites/report`) or a release database.
 #'
 #' @inheritParams op_metsigdb
 #' @param ... Filters: `kind`, `exclusion_class`, `limit`, `offset` and `total`.
@@ -121,8 +120,8 @@ op_exclusion_metabolite_report <- function(con, ..., simplify = TRUE) {
 
 # MetSigDB on a release database ---------------------------------------------------
 
-# The contract of /sets/metsigdb (omnipath_client.metsigdb in Python): the published
-# vocabularies, fields and page bounds.
+# The contract of /sets/metsigdb and /sets/exclusion-metabolites (omnipath_client.metsigdb in
+# Python): the published vocabularies, fields and page bounds.
 .ms <- list(
   resources = c("KEGG", "Reactome", "WikiPathways", "MACdb", "ClassyFire"),
   set_types = c("disease", "pathway", "chemical_class"),
@@ -142,7 +141,21 @@ op_exclusion_metabolite_report <- function(con, ..., simplify = TRUE) {
   default_fields = c("entity", "metabolite_label", "inchikey", "hmdb", "pubchem", "chebi",
     "kegg", "resource", "set", "set_label", "set_type", "set_sub_type", "set_size"),
   set_fields = c("resource", "set", "set_entity", "set_label", "set_type", "set_sub_type",
-    "organism", "set_size")
+    "organism", "set_size"),
+  exclusion_row_contract = 1L,
+  assignment_sources = c("metaproviz_seed", "project_seed", "override_add",
+    "chebi_hierarchy", "chebi_role"),
+  origins = c("curated", "derived"),
+  match_kinds = c("entity", "structure_key"),
+  report_kinds = c("seed_coverage", "class_size", "seed_not_derived", "derived_not_seeded",
+    "shared_key", "no_key", "veto_applied", "uncommitted_inputs", "cofactor_reactions",
+    "cofactor_cross_check"),
+  exclusion_all_fields = c("entity", "metabolite_label", "metabolite_entity_type",
+    "inchikey", "hmdb", "pubchem", "chebi", "kegg", "exclusion_class", "assignment_source",
+    "origin", "match_kind", "seed_namespace", "seed_identifier", "evidence", "via_entity",
+    "list_version", "build_id"),
+  exclusion_default_fields = c("entity", "metabolite_label", "inchikey", "hmdb", "pubchem",
+    "chebi", "kegg", "exclusion_class", "assignment_source", "origin", "match_kind")
 )
 
 # A filter value as strings: one value, comma-separated values or a vector.
@@ -179,15 +192,16 @@ op_exclusion_metabolite_report <- function(con, ..., simplify = TRUE) {
   named
 }
 
-.ms_fields <- function(requested) {
-  if (!length(requested)) return(.ms$default_fields)
-  if ("all" %in% requested) return(.ms$all_fields)
-  unknown <- sort(unique(setdiff(requested, .ms$all_fields)))
+.ms_fields <- function(requested, all_fields = .ms$all_fields,
+                       default_fields = .ms$default_fields) {
+  if (!length(requested)) return(default_fields)
+  if ("all" %in% requested) return(all_fields)
+  unknown <- sort(unique(setdiff(requested, all_fields)))
   if (length(unknown)) {
     stop(sprintf("Unsupported field: %s. Supported: %s, or \"all\".",
-      paste(unknown, collapse = ", "), paste(.ms$all_fields, collapse = ", ")), call. = FALSE)
+      paste(unknown, collapse = ", "), paste(all_fields, collapse = ", ")), call. = FALSE)
   }
-  .ms$all_fields[.ms$all_fields %in% union(.ms$default_fields, requested)]
+  all_fields[all_fields %in% union(default_fields, requested)]
 }
 
 # The step-file parameters that select the metabolites named by an entity filter: an entity
@@ -248,6 +262,9 @@ op_exclusion_metabolite_report <- function(con, ..., simplify = TRUE) {
 # Filters are read with [[ ]]: `$` matches a prefix, and would read set_type as set.
 .ms_query <- function(path, filters) {
   page <- .ms_page(filters)
+  if (startsWith(path, "/sets/exclusion-metabolites")) {
+    return(.ms_exclusion_query(path, filters, page))
+  }
   params <- .ms_set_params(filters)
   if (identical(path, "/sets/metsigdb/sets")) {
     return(list(name = "metsigdb_sets", params = c(params, page), also = character()))
@@ -272,6 +289,37 @@ op_exclusion_metabolite_report <- function(con, ..., simplify = TRUE) {
   list(name = "metsigdb_rows", params = params, also = also)
 }
 
+# The exclusion table and its report, as /sets/exclusion-metabolites gives them.
+# Values are checked in the order of the Python contract, so both name the same error.
+.ms_exclusion_query <- function(path, filters, page) {
+  classes <- function() {
+    .ms_or_null(.ms_canonical(.ms_listed(filters[["exclusion_class"]]),
+      .ms$exclusion_classes, "exclusion_class"))
+  }
+  if (identical(path, "/sets/exclusion-metabolites/report")) {
+    params <- list(
+      kinds = .ms_or_null(.ms_canonical(.ms_listed(filters[["kind"]]), .ms$report_kinds, "kind")),
+      classes = classes()
+    )
+    return(list(name = "exclusion_metabolites_report", params = c(params, page),
+      also = character()))
+  }
+  params <- list(
+    classes = classes(),
+    sources = .ms_or_null(.ms_canonical(.ms_listed(filters[["assignment_source"]]),
+      .ms$assignment_sources, "assignment_source")),
+    origins = .ms_or_null(.ms_canonical(.ms_listed(filters[["origin"]]), .ms$origins, "origin")),
+    match_kinds = .ms_or_null(.ms_canonical(.ms_listed(filters[["match_kind"]]),
+      .ms$match_kinds, "match_kind")),
+    fields = as.list(.ms_fields(.ms_listed(filters[["fields"]]), .ms$exclusion_all_fields,
+      .ms$exclusion_default_fields))
+  )
+  entity <- .ms_listed(filters[["entity"]])
+  params <- c(params, list(entity_given = length(entity) > 0),
+    lapply(.ms_entity_parameters(entity), .ms_or_null), page)
+  list(name = "exclusion_metabolites", params = params, also = character())
+}
+
 .metsigdb_local <- function(con, path, available, filters, simplify) {
   unknown <- setdiff(names(filters), available)
   if (length(unknown) || (length(filters) && is.null(names(filters)))) {
@@ -279,22 +327,25 @@ op_exclusion_metabolite_report <- function(con, ..., simplify = TRUE) {
       .format_names(sort(unknown)), .format_names(sort(available))), call. = FALSE)
   }
   query <- .ms_query(path, filters)
+  exclusion <- startsWith(path, "/sets/exclusion-metabolites")
+  product <- if (exclusion) "exclusion_metabolites" else "metsigdb"
+  row_contract <- if (exclusion) .ms$exclusion_row_contract else .ms$row_contract
   status <- if (DBI::dbExistsTable(con, "subset_info")) {
     DBI::dbGetQuery(con, "SELECT product, row_contract FROM subset_info")
   } else {
     data.frame(product = character(), row_contract = integer())
   }
-  for (needed in c("metsigdb", query$also)) {
+  for (needed in c(product, query$also)) {
     if (!(needed %in% status$product)) {
       .fail("No ", needed, " subset here: it is part of a release database ",
         "(op_connect(database = ...)), not of an op_init() installation, or answered by the ",
         "API (op_connect(mode = \"api\"))")
     }
   }
-  found <- status$row_contract[status$product == "metsigdb"]
-  if (!identical(as.integer(found), .ms$row_contract)) {
-    .fail("The metsigdb subset here has row contract ", found, "; this client reads ",
-      .ms$row_contract)
+  found <- status$row_contract[status$product == product]
+  if (!identical(as.integer(found), row_contract)) {
+    .fail("The ", product, " subset here has row contract ", found, "; this client reads ",
+      row_contract)
   }
   params <- Filter(Negate(is.null), query$params)
   text <- .run_query(con, query$name, params, output = "json")
