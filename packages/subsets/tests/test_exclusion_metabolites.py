@@ -141,7 +141,7 @@ def test_the_vendored_metaproviz_seed_reads_and_keeps_its_provenance():
             key = (seed.exclusion_class, seed.namespace)
             counts[key] = counts.get(key, 0) + 1
     assert counts == {
-        ("ions", "kegg"): 14,
+        ("ions", "kegg"): 13,
         ("small_molecules", "kegg"): 16,
         ("ions", "chebi"): 187,
         ("atoms", "chebi"): 280,
@@ -510,7 +510,7 @@ def test_the_report_counts_resolved_fallback_and_unresolved_seeds_per_class_and_
         ("atoms", "chebi", 1, 0, 279),
         ("cofactors", "chebi", 0, 0, core_list_size()),
         ("ions", "chebi", 2, 0, 185),
-        ("ions", "kegg", 2, 0, 12),
+        ("ions", "kegg", 2, 0, 11),
         ("small_molecules", "kegg", 4, 1, 12),
     ]
 
@@ -560,7 +560,7 @@ def test_the_build_returns_counts_for_the_build_record(release):
     assert stats["classes"]["ions"] == 4
     assert stats["classes"]["atoms"] == 1
     assert stats["classes"]["xenobiotics"] == 0
-    assert stats["unresolved_seeds"] == 279 + 185 + 12 + 12 + core_list_size()
+    assert stats["unresolved_seeds"] == 279 + 185 + 11 + 12 + core_list_size()
 
 
 # ---------------------------------------------------------------------------

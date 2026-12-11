@@ -5,6 +5,8 @@
 # Taken: 2026-10-22
 # The cross-namespace translation that MetaProViz runs at call time is not
 # vendored: the release already holds each entity's other identifiers.
+# Changed since: KEGG C00162 (fatty acid, not an ion) removed from the ions
+# seeds on 2026-12-11, as in MetaProViz commit f3873e86.
 source:
   repository: saezlab/MetaProViz
   path: R/GetPriorKnowledge.R
@@ -20,7 +22,6 @@ seeds:
       - C01330
       - C00080
       - C00698
-      - C00162
       - C00704
       - C00001
       - C00011
