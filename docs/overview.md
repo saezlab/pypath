@@ -34,7 +34,7 @@ flowchart TB
 > tables of each resource version are the only interface between builder, serving
 > and PostgreSQL. There is no shared database or cache.
 > *Why:* the systems can run on different servers and update on their own
-> schedules. See the [Parquet contract](glossary.md#parquet-contract).
+> schedules. See the [common schema](glossary.md#common-schema).
 
 > **Decision: resolve once, at build time.** Entity resolution happens before
 > publication; nothing downstream resolves again. See [Entity resolution](../packages/resolver/docs/resolution.md).

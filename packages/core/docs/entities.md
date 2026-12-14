@@ -12,8 +12,8 @@ The current contract is `serving_schema_version = 5`; build manifests stay at
 | `entity_identifier` | one identifier of an entity | `entity_id` |
 | `entity_annotation` | one entity-level attribute | `entity_id` |
 | `entity_evidence` | one standalone source occurrence of an entity | `entity_id` |
-| `relation` | one [statement](../../../docs/glossary.md#statement): subject, predicate, object, sign, qualifiers | |
-| `relation_annotation` | one statement-level attribute | `relation_id` |
+| `relation` | one [relation](../../../docs/glossary.md#relation): subject, predicate, object, sign, qualifiers | |
+| `relation_annotation` | one relation-level attribute | `relation_id` |
 | `relation_evidence` | one source occurrence of a statement, with its molecular forms | `relation_id` |
 | `evidence_payloads` | one source row: the original payload as JSON | `relation_key` / `entity_key`, `row_id` |
 
