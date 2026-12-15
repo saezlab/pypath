@@ -22,7 +22,7 @@ api.metsigdb(entity="HMDB0000538", resource="Reactome")  # metabolites in sets (
 
 op.init(topic="signaling")                             # local mode: download, write the database
 db = op.connect(op.data_directory())
-db.sql("SELECT * FROM signor.relation LIMIT 5").df()   # your SQL
+db.sql("SELECT * FROM relation WHERE list_contains(resources, 'signor') LIMIT 5").df()   # your SQL
 db.relations("TP53", sources="signor")                 # the same answer as above
 ```
 
@@ -79,7 +79,7 @@ omnipath-client init signor intact
   show what a release offers.
 - **Location.** Data goes to the per-user data directory (`data_directory()` returns
   it), to `OMNIPATH_DATA_DIR` when that variable is set, or to `data_dir=...`.
-  `connect()` reads the same place. The directory can be moved or copied as a whole.
+  Pass the same directory to `connect(data_dir=...)`. The directory can be moved or copied as a whole.
 - **Updates.** `init` only downloads versions that are missing. Running it again
   moves every installed resource to the requested release's versions and removes the
   versions they replace, so a directory always holds one release.
@@ -180,7 +180,7 @@ Table output needs `pyarrow`, and `fetchdf()` needs `pandas`.
 ## SQL
 
 ```python
-with op.connect() as db:
+with op.connect(mode="local") as db:
     result = db.sql('''
         SELECT e.label, r.predicate, o.label AS object, r.resources
         FROM entity AS e

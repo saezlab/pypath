@@ -1,27 +1,29 @@
 ---
 name: omnipath-parquet
-description: Installs versioned OmniPath resources locally with the omnipath_client Python package and queries them as a DuckDB database, with SQL, entity search and relation exports. Use when finding OmniPath resources, getting OmniPath data, or answering questions about entities, relations, sources and evidence in OmniPath.
+description: Query OmniPath through the hosted API or install versioned resources locally with omnipath_client and DuckDB. Use for entity search, relation exports, identifier mapping, node attributes and evidence.
 ---
 
 # Use OmniPath
 
-Use the `omnipath_client` Python package. It downloads the resources you choose
-once, writes a DuckDB database of them, and answers every later question from
-your machine, with SQL or with the same search and relation export the
-OmniPath website runs. The API is contacted only while installing.
+Use the Python client in an isolated environment. Choose API mode for targeted
+queries and local mode for SQL, reproducible bulk exports or custom joins.
 
 ```python
 import omnipath_client as op
 
-op.init(["signor"], progress=print)        # once: download and write the database
+with op.connect(mode="api") as api:
+    print(api.search("TP53", limit=3).fetchall())
 
-with op.connect() as db:
-    db.sql("SELECT predicate, count(*) n FROM relation WHERE list_contains(resources, 'signor') GROUP BY 1").fetchall()
-    db.search("TP53")                      # ranked entities, as the website searches
-    db.relations("TP53", sources="signor") # relations, as the explorer exports them
+path = "./omnipath-example"
+op.init(["signor"], data_dir=path, progress=print)
+with op.connect(data_dir=path) as db:
+    print(db.sql("SELECT predicate, count(*) FROM relation GROUP BY 1").fetchall())
 ```
 
-Use the HTTP API directly (last section) only when Python is not available.
+By default `connect()` uses the hosted API unless a data directory is supplied
+or `OMNIPATH_DATA_DIR` is set. Calling `init()` alone does not switch the default.
+Use `connect(mode="local")` for the default local directory. Only local mode
+supports arbitrary SQL. Both modes support search, relations and entity details.
 
 ## Install
 
@@ -29,8 +31,8 @@ Python 3.11 or newer. Install the client from GitHub; it needs only DuckDB, http
 platformdirs:
 
 ```bash
-R=git+https://github.com/saezlab/omnipath-build@parquet-migration
-pip install "omnipath-client @ $R#subdirectory=packages/query/python"
+R=git+https://github.com/saezlab/pypath@monorepo
+python -m pip install "omnipath-client @ $R#subdirectory=packages/query/python"
 # add pandas for .df()
 ```
 
@@ -73,7 +75,7 @@ Resources are tagged in four dimensions, which `init` takes as arguments:
 - `molecule`: currently unused
 
 Tags can change between releases, so check `available()` when a tag is not
-accepted. Install only what the task needs: every resource is about 5.6 GB;
+accepted. Install only what the task needs: a full release can take several GB;
 most single resources are a few MB to a few hundred MB.
 
 ## Install data
@@ -95,7 +97,7 @@ omnipath-client init --topic signaling --knowledge-origin literature_curated
 - **Adding.** Resources already installed stay installed. Running `init` again
   with more names adds them and downloads only what is missing.
 - **Releases.** The default `release="latest"` takes the newest version of each
-  resource. `init(release="2026.9.6.2")` installs the versions that OmniPath
+  resource. `init(release="2026.10.25.1")` installs the versions that OmniPath
   release pins; a release and the resource versions it pins have different
   numbers. A data directory always holds one release: `init` with another
   release moves every installed resource to it.
@@ -115,7 +117,7 @@ omnipath-client init --topic signaling --knowledge-origin literature_curated
 ## Query
 
 ```python
-db = op.connect()                    # or op.connect(data_dir=...)
+db = op.connect(data_dir=path)       # same directory as init
 db.resources()                       # installed resources, versions, tags, licences
 ```
 
@@ -171,6 +173,41 @@ db.query("ontology_tree", term_id="GO:0006915", output="json")   # JSON text, as
   statistics (`omnipath_client.steps.names()` lists them; each file in
   `omnipath_client/sql/queries/` lists its parameters). A relation by default;
   `output="json"` for the API's JSON (some queries answer only as JSON).
+
+### Bulk networks and identifier mapping
+
+For the **union** of compound–target and gene-regulation resources, select
+names first. Passing both tag dimensions to `init` takes their intersection.
+
+```python
+release = "2026.10.25.1"
+tags = {"compound_target_interactions", "gene_regulation"}
+names = sorted(r["resource_id"] for r in op.available(release=release)
+               if any(t["id"] in tags for t in r["tags"]))
+```
+
+Check the selection and disk space before installing into a fresh directory
+with `op.init(names, release=release, data_dir=path)`. Tags describe resources.
+Review datasets, predicates, endpoint types and taxa for inclusion. Compound
+interactions can include non-drugs. TF binding alone does not establish a
+regulatory effect. Check both orientations of undirected statements.
+
+The [worked Python example](https://github.com/saezlab/pypath/blob/monorepo/packages/query/python/examples/omnipath_scope_audit.py)
+exports candidate networks, member attributes, evidence and unmapped rows.
+Start with `--sample` for eleven resources. Its conservative projection:
+
+- Join the integrated tables by `entity_n` and `relation_n` within one installation.
+  Keep `entity_key`, `relation_key`, provenance, direction, sign and qualifiers.
+  Resource-local IDs and row numbers cannot identify nodes across installations.
+- For a full InChIKey use `identifier` where `namespace = 'inchikey'`.
+  The connectivity block groups variants. An unresolved drug concept may
+  still have a known structure. Report missing keys by resource and namespace.
+- For one Entrez GeneID per node use a non-null `gene_group` with a single
+  matching gene reference. Flag inconsistent taxa and ambiguous references.
+  Keep complex members and genomic regions separate unless explicitly mapped.
+- Preserve the original entity records and child tables. Joining several
+  one-to-many tables together can multiply statements. Count statements,
+  projected pairs and rejected mappings separately.
 
 ### Tables
 
@@ -238,6 +275,7 @@ or relation across resources. `ordinal` keeps the original order of child rows.
 | `taxon` | string | NCBI taxonomy id when known |
 | `label` | string | Display name |
 | `reference_entity_key` | string | Shared reference, normally `entrez:<GeneID>` |
+| `gene_group` | string | Entrez reference agreed on by all copies, otherwise null |
 | `gene_reference_keys` | list<string> | Catalogue gene links of a product |
 | `group_connectivity` | string | First InChIKey block (chemical structure group) |
 | `has_hierarchy`, `parent_count`, `child_count` | bool, int64 | Ontology-style hierarchy |
@@ -316,7 +354,7 @@ curl -fsSL -o signor.zip "$API/resources/signor/download"  # every table but evi
 
 Pass `?release=<release>` to every request to pin a release. The files are the
 tables above, one Parquet file each, per resource and
-without the lookup tables or the merged rows of the database.
+without the integrated rows of the database. Resource-local IDs are scoped to one resource version.
 
 ## Rules
 
