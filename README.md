@@ -1,5 +1,9 @@
 # OmniPath
 
+**OmniPath is an approved [de.NBI](https://www.denbi.de/) service.** Your feedback
+matters! Please help us improve by taking our
+[short user survey](https://www.surveymonkey.de/r/denbi-service?sc=hd-hub&tool=omnipath).
+
 OmniPath builds resolved, independently versioned Parquet resources from its resource
 input modules, serves them through an API and explorer, queries them locally through
 Python and R clients, and loads pinned releases into PostgreSQL. Entity resolution
@@ -16,7 +20,8 @@ independent schedules ([versioning](docs/versioning.md)).
 | [build](packages/build/README.md) | Builds the identity library and each resource version; publishes releases |
 | [api](packages/api/README.md) | REST API over the published Parquets; the serving deployment |
 | [web](packages/web/README.md) | The explorer and its API proxy |
-| [query](packages/query/README.md) | SQL macros and the Python and R clients that install resources and query them locally |
+| [client](packages/client/README.md) | The Python client (`omnipath_client`): the OmniPath web services, and with the `[local]` extra, resources installed and queried locally with DuckDB |
+| [query](packages/query/README.md) | The SQL macros and step files of local mode, and the R client |
 | [postgres](packages/postgres/README.md) | Loads a pinned release into PostgreSQL: relational layout, indexes, shared derivations |
 | [subsets](packages/subsets/README.md) | Four products of a release. The exclusion metabolites and MetSigDB are Parquet subsets that the build makes after the release. The network views and COSMOS are PostgreSQL products |
 | [utils](packages/utils/README.md) | ID translation, taxonomy, orthology and reference lists (`omnipath_utils`) |
@@ -34,6 +39,36 @@ workspace: `pyproject.toml` and `uv.lock`, the `Makefile`, [`docs/`](docs/README
 for what spans packages (overview, glossary, architecture, versioning), and
 `scripts/` for the two workspace-wide tools: the isolated wheel check and the build
 constraints it shares with the container images.
+
+## Installation
+
+Each package is on PyPI under its own name:
+
+```sh
+pip install omnipath-client            # the Python client
+pip install 'omnipath-client[local]'   # ... with local mode (DuckDB)
+pip install omnipath-resources         # the resource input modules (formerly pypath)
+pip install omnipath-utils             # ID translation, taxonomy, orthology
+```
+
+Use `uv add` in place of `pip install` in a uv project. To install a package from
+the repository, name its folder:
+
+```sh
+pip install 'omnipath-client @ git+https://github.com/saezlab/omnipath.git#subdirectory=packages/client'
+uv add 'omnipath-client @ git+https://github.com/saezlab/omnipath.git#subdirectory=packages/client'
+```
+
+The R client is [OmnipathR](https://r.omnipathdb.org).
+
+## Licenses
+
+The packages that build and serve the database (resources, core, resolver, build,
+postgres, subsets, api, utils and web) are under the GNU General Public License
+version 3 or later (GPL-3.0-or-later). The client side is under permissive
+licenses: the Python client (`packages/client`) and the SQL of `packages/query` are
+under the BSD 3-Clause license, and the R client in `packages/query/r` under the MIT
+license. Each package folder holds its license file.
 
 ## Setup
 

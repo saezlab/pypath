@@ -1,6 +1,14 @@
-============================================================================
-*pypath:* A Python module for molecular signaling prior knowledge processing
-============================================================================
+=====================================================================================
+*omnipath-resources* (formerly *pypath*): the resource input modules of OmniPath
+=====================================================================================
+
+**OmniPath is an approved** `de.NBI <https://www.denbi.de/>`_ **service.**
+Your feedback matters! Please help us improve by taking our
+`short user survey <https://www.surveymonkey.de/r/denbi-service?sc=hd-hub&tool=omnipath>`_.
+
+This package was called *pypath* (``pypath-omnipath`` on PyPI) until 2026.
+The Python module is now ``omnipath_resources``: replace ``import pypath``
+with ``import omnipath_resources``.
 
 |Demo|
 
@@ -14,11 +22,11 @@ need to build the database yourself, try our `Python client`_. Read more
 about the `web service here`_.
 
 .. _OmnipathR: https://r.omnipathdb.org
-.. _`Python client`: https://github.com/saezlab/omnipath
+.. _`Python client`: https://github.com/saezlab/omnipath/tree/main/packages/client
 .. _`web service here`: https://pypath.omnipathdb.org/webservice.html
 
-Do you need pypath?
-===================
+Do you need omnipath-resources?
+===============================
 
 Pypath is the database builder of OmniPath. For most people the data
 distributed in OmniPath is satisfying (see above), they don't really need
@@ -30,8 +38,8 @@ pypath. Typically you need pypath to:
 * Access the raw or preprocessed data directly from the original resources
   (see the `inputs module`_)
 
-.. _`utils module`: https://github.com/saezlab/pypath/tree/master/pypath/utils
-.. _`inputs module`: https://github.com/saezlab/pypath/tree/master/pypath/inputs
+.. _`utils module`: https://github.com/saezlab/omnipath/tree/main/packages/resources/omnipath_resources/utils
+.. _`inputs module`: https://github.com/saezlab/omnipath/tree/main/packages/resources/omnipath_resources/inputs
 
 Installation
 ============
@@ -46,7 +54,7 @@ Installation
 
 .. code:: bash
 
-    pip install git+https://github.com/saezlab/pypath.git
+    pip install 'omnipath-resources @ git+https://github.com/saezlab/omnipath.git#subdirectory=packages/resources'
 
 Docs
 ====
@@ -146,7 +154,7 @@ the log to find the path of the problematic cache file, check the contents
 of this file to find out the reason and possibly delete the file to ensure
 another download attempt when you call the database build again. Sometimes
 the original resources change their content or go offline. If you encounter
-such case please open an issue at https://github.com/saezlab/pypath/issues
+such case please open an issue at https://github.com/saezlab/omnipath/issues
 so we can fix it in ``pypath``. Once all the necessary contents are
 downloaded and stored in the cache, the database builds are much faster,
 but still can take minutes.
@@ -226,7 +234,7 @@ Contact
 We prefer to keep all communication within the `Github issues`_. About private
 or sensitive matters feel free to contact us by omnipathdb@gmail.com.
 
-.. _`Github issues`: https://github.com/saezlab/pypath/issues
+.. _`Github issues`: https://github.com/saezlab/omnipath/issues
 
 Impressum
 =========
