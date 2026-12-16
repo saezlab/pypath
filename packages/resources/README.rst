@@ -137,7 +137,8 @@ this is the **omnipath_resources.omnipath** module. This module is able to build
 databases, automatically saves them to ``pickle`` files and loads them from
 there in subsequent sessions. **pypath** comes with a number of database
 definitions and users can add more. The ``pickle`` files are located by
-default in the ``~/.pypath/pickles/`` directory. With the ``omnipath``
+default in the ``pickles`` folder of the cache directory (on Linux
+``~/.cache/omnipath_resources/pickles/``). With the ``omnipath``
 module it's easy to get an instance of a database. For example to get the
 `omnipath` PPI network dataset:
 

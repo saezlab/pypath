@@ -51,7 +51,7 @@ def _resolve_data_dir() -> Path:
     _load_env_file()
 
     configured = (
-        os.environ.get('PYPATH_DOWNLOAD_DATADIR') or
+        os.environ.get(settings.ENV['data_dir']) or
         settings.get('cachedir')
     )
     data_dir = Path(configured)
@@ -87,8 +87,8 @@ class _PypathDownloadManager(DownloadManager):
         # Requests interprets timeout as socket inactivity, not total transfer
         # duration: a large download can continue while it is making progress.
         for key, env, default in (
-            ('connecttimeout', 'PYPATH_CONNECT_TIMEOUT', 30),
-            ('timeout', 'PYPATH_READ_TIMEOUT', 120),
+            ('connecttimeout', settings.ENV['connect_timeout'], 30),
+            ('timeout', settings.ENV['read_timeout'], 120),
         ):
             value = float(os.environ.get(env, default))
             if not 0 < value < float('inf'):
@@ -100,7 +100,7 @@ class _PypathDownloadManager(DownloadManager):
 
 def get_download_manager() -> DownloadManager:
     """
-    Get the shared DownloadManager instance configured with pypath's data folder.
+    Get the shared DownloadManager instance configured with the data folder of omnipath-resources.
 
     Returns:
         DownloadManager: Configured download manager instance.

@@ -101,7 +101,7 @@ def info(loglevel = -9):
                 platform.platform(),
             )
         ),
-        label = 'pypath',
+        label = 'omnipath_resources',
         level = loglevel,
         wrap = False,
     )

@@ -11,7 +11,7 @@ From the repository root, `make hubs` and `make reference` run the whole sequenc
 (see the [README](../../README.md#build-and-publish-resources) for their variables):
 
 ```sh
-export PYPATH_DOWNLOAD_DATADIR="$PWD/data/pypath-data"
+export OMNIPATH_RESOURCES_DATA_DIR="$PWD/data/pypath-data"
 make hubs HUB_ARGS="--max-records 0"
 make reference
 ```

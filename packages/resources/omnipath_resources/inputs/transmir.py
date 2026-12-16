@@ -32,7 +32,7 @@ def transmir_interactions():
     url = urls.urls['transmir']['url']
 
     # Initialize download manager with cache
-    dm = DownloadManager(pkg='pypath')
+    dm = DownloadManager(pkg='omnipath_resources')
 
     # Use _download to get the cache item
     desc, item, downloader, path = dm._download(

@@ -49,7 +49,7 @@ class BronzeStorage:
     def __init__(
         self,
         base_path: Optional[Union[str, Path]] = None,
-        pkg: str = 'pypath',
+        pkg: str = 'omnipath_resources',
         use_pypath_data: bool = True,
     ):
         """

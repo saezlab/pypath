@@ -27,7 +27,7 @@ WORKDIR /app
 
 FROM runtime AS worker
 ENV OMNIPATH_READ_ONLY=false
-ENV PYPATH_DOWNLOAD_DATADIR=/data/pypath-data
+ENV OMNIPATH_RESOURCES_DATA_DIR=/data/pypath-data
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*

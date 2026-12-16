@@ -17,7 +17,7 @@ def test_default_timeouts_and_explicit_override(monkeypatch):
     assert calls[-1]['retries'] == 1
     manager.download('https://example.invalid/data', timeout=600)
     assert calls[-1]['timeout'] == 600
-    monkeypatch.setenv('PYPATH_READ_TIMEOUT', '0.1')
+    monkeypatch.setenv('OMNIPATH_RESOURCES_READ_TIMEOUT', '0.1')
     manager.download('https://example.invalid/data')
     assert calls[-1]['timeout'] == 0.1
 
@@ -31,7 +31,7 @@ def test_unresponsive_http_source_times_out(tmp_path, monkeypatch):
     server = ThreadingHTTPServer(('127.0.0.1', 0), StalledHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    monkeypatch.setenv('PYPATH_READ_TIMEOUT', '0.1')
+    monkeypatch.setenv('OMNIPATH_RESOURCES_READ_TIMEOUT', '0.1')
     manager = downloads._PypathDownloadManager(path=str(tmp_path / 'cache'), config={'backend': 'requests'})
     start = time.monotonic()
     try:

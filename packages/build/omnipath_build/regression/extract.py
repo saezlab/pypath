@@ -181,7 +181,7 @@ def extract_resource(
         max_records=max_records,
         workers=workers,
         batch_records=batch_records,
-        pypath_cache=str(cache_dir or os.environ.get("PYPATH_DOWNLOAD_DATADIR", "")),
+        pypath_cache=str(cache_dir or os.environ.get("OMNIPATH_RESOURCES_DATA_DIR", "")),
         started=time.strftime("%FT%TZ", time.gmtime()),
         datasets={},
         error=None,

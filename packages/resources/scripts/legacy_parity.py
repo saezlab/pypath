@@ -19,13 +19,13 @@ Keys by kind:
 Legacy identifier translation (omnipath_resources.utils.mapping) is replaced by identity,
 so legacy keeps the source's identifiers too.
 
-Nothing is downloaded: both sides read the files in PYPATH_DOWNLOAD_DATADIR
+Nothing is downloaded: both sides read the files in OMNIPATH_RESOURCES_DATA_DIR
 (the build's download directory), and a legacy input that asks for a file the
 inputs_v2 module does not have fails with NotCached. Each resource runs in its
 own process. The legacy inputs need pycurl, which the project environment does
 not install. On nicesrv, from the build checkout:
 
-    PYPATH_DOWNLOAD_DATADIR=/root/data/pypath-cache \
+    OMNIPATH_RESOURCES_DATA_DIR=/root/data/pypath-cache \
         uv run --frozen --with pycurl python packages/resources/scripts/legacy_parity.py \
         trrust corum --out /root/data/scratch/parity/out
 """

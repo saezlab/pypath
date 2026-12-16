@@ -51,7 +51,7 @@ def test_download_and_internal_cache_share_one_directory(tmp_path, monkeypatch):
     from omnipath_resources.share import settings
 
     previous = settings.get("cachedir")
-    monkeypatch.setenv("PYPATH_DOWNLOAD_DATADIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("OMNIPATH_RESOURCES_DATA_DIR", str(tmp_path / "cache"))
     try:
         assert setup_pypath_cache() == get_cachedir() == tmp_path / "cache"
     finally:

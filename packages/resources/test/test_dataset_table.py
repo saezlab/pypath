@@ -28,14 +28,14 @@ def _dataset():
 
 
 def test_table_rows_equal_row_parser_rows(tmp_path, monkeypatch):
-    monkeypatch.setenv('PYPATH_TABLE_TMPDIR', str(tmp_path))
+    monkeypatch.setenv('OMNIPATH_RESOURCES_TABLE_TMPDIR', str(tmp_path))
     dataset = _dataset()
     assert dataset.has_table
     assert list(dataset.raw()) == list(dataset.raw(row_parser=True)) == list(_rows())
 
 
 def test_max_records_parses_a_prefix(tmp_path, monkeypatch):
-    monkeypatch.setenv('PYPATH_TABLE_TMPDIR', str(tmp_path))
+    monkeypatch.setenv('OMNIPATH_RESOURCES_TABLE_TMPDIR', str(tmp_path))
     rows = list(_dataset().raw(max_records=10))
     assert rows == list(_rows())[:10]
     assert list(_dataset().raw(max_records=1000)) == list(_rows())

@@ -66,16 +66,23 @@ def resolve_source_name(module_name: str) -> str:
 
 
 def setup_pypath_cache(cache_dir: str | Path | None = None) -> Path:
-    """Ensure pypath uses project-local or specified cache directory."""
+    """Set the download folder of omnipath-resources.
+
+    The folder is ``cache_dir``, else OMNIPATH_RESOURCES_DATA_DIR, else
+    ``data/pypath-data`` in the working directory. The variable is set
+    again, so that worker processes use the same folder.
+    """
+    from omnipath_resources.share import settings
+
+    variable = settings.ENV["data_dir"]
     if cache_dir:
         path = Path(cache_dir).resolve()
-    elif "PYPATH_DOWNLOAD_DATADIR" in os.environ:
-        path = Path(os.environ["PYPATH_DOWNLOAD_DATADIR"]).resolve()
+    elif variable in os.environ:
+        path = Path(os.environ[variable]).resolve()
     else:
         path = Path.cwd() / "data" / "pypath-data"
-    os.environ["PYPATH_DOWNLOAD_DATADIR"] = str(path)
+    os.environ[variable] = str(path)
     path.mkdir(parents=True, exist_ok=True)
-    from omnipath_resources.share import settings
 
     settings.setup(progressbars=False, cachedir=str(path))
     return path

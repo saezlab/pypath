@@ -296,7 +296,7 @@ result = glom.glom(record, spec, default=_const.GLOM_ERROR)
 
 ## Cache and Downloads
 
-**Cache location:** `~/.pypath/cache/` (hash-named files)
+**Cache location:** the download folder: `OMNIPATH_RESOURCES_DATA_DIR`, else the `cachedir` setting, else the user cache directory (`~/.cache/omnipath_resources/` on Linux). The old pypath locations (`~/.pypath`, `PYPATH_*` variables) are not read.
 
 **Cache control context managers:**
 ```python

@@ -315,16 +315,18 @@ class Dataset:
 
         max_records = kwargs.pop('max_records', None)
         # Large inputs spill: work on disk next to the downloads, not in /tmp (often RAM).
+        from omnipath_resources.share.settings import ENV
+
         parent = (
-            os.environ.get('PYPATH_TABLE_TMPDIR')
-            or os.environ.get('PYPATH_DOWNLOAD_DATADIR')
+            os.environ.get(ENV['table_tmpdir'])
+            or os.environ.get(ENV['data_dir'])
             or None
         )
-        with tempfile.TemporaryDirectory(prefix='pypath-table-', dir=parent) as directory:
+        with tempfile.TemporaryDirectory(prefix='omnipath-table-', dir=parent) as directory:
             db = duckdb.connect(os.path.join(directory, 'table.duckdb'))
             try:
-                db.execute(f"SET threads={int(os.environ.get('PYPATH_TABLE_THREADS', 4))}")
-                db.execute(f"SET memory_limit='{os.environ.get('PYPATH_TABLE_MEMORY', '2GB')}'")
+                db.execute(f"SET threads={int(os.environ.get(ENV['table_threads'], 4))}")
+                db.execute(f"SET memory_limit='{os.environ.get(ENV['table_memory'], '2GB')}'")
                 db.execute(f"SET temp_directory='{directory}/spill'")
                 self.table(db, 'raw', force_refresh=force_refresh, max_records=max_records, **kwargs)
                 cursor = db.execute('SELECT * EXCLUDE (rid) FROM raw ORDER BY rid')
