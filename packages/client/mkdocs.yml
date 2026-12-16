@@ -1,0 +1,90 @@
+site_name: omnipath-client
+site_url: https://omnipath.sysbioverse.org/
+theme:
+    name: material
+    custom_dir: overrides
+    favicon: assets/favicon.ico
+    font:
+        text: Raleway
+    features:
+    -   content.code.copy
+    -   navigation.tabs
+    -   navigation.instant
+    -   navigation.footer
+    palette:
+    -   media: "(prefers-color-scheme: light)"
+        scheme: default
+        primary: custom
+        accent: custom
+        toggle:
+            icon: material/brightness-7
+            name: Switch to dark mode
+    -   media: "(prefers-color-scheme: dark)"
+        scheme: slate
+        primary: custom
+        accent: custom
+        toggle:
+            icon: material/brightness-4
+            name: Switch to light mode
+
+extra_css:
+-   assets/palette-sysbioverse.css
+-   assets/docs-theme.css
+
+extra_javascript:
+-   assets/docs-theme.js
+
+nav:
+-   Home: index.md
+-   Installation: installation.md
+-   Quickstart: quickstart.md
+-   Tutorials:
+    -   Overview: tutorials/index.md
+    -   OmniPath Utils: tutorials/utils.md
+    -   OmniPath Database: tutorials/database.md
+    -   Network datasets: tutorials/datasets.md
+    -   COSMOS PKN: tutorials/cosmos.md
+-   API Reference: reference/index.md
+-   About: about.md
+
+markdown_extensions:
+-   admonition
+-   attr_list
+-   md_in_html
+-   pymdownx.details
+-   pymdownx.emoji:
+        emoji_index: !!python/name:material.extensions.emoji.twemoji
+        emoji_generator: !!python/name:material.extensions.emoji.to_svg
+-   pymdownx.highlight:
+        anchor_linenums: true
+        line_spans: __span
+        pygments_lang_class: true
+-   pymdownx.inlinehilite
+-   pymdownx.snippets
+-   pymdownx.superfences:
+        custom_fences:
+        -   name: mermaid
+            class: mermaid
+            format: !!python/name:pymdownx.superfences.fence_code_format
+-   pymdownx.tabbed:
+        alternate_style: true
+
+plugins:
+-   search
+-   mkdocstrings:
+        default_handler: python
+        handlers:
+            python:
+                options:
+                    annotations_path: brief
+                    docstring_style: google
+                    heading_level: 3
+                    modernize_annotations: true
+                    show_category_heading: true
+                    show_object_full_path: false
+                    show_root_toc_entry: true
+                    show_signature: true
+                    show_signature_annotations: false
+                    signature_crossrefs: true
+
+copyright: "&copy; 2025&ndash;2026 Saez lab, Korcsmaros lab &amp; sysbioverse contributors"

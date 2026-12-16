@@ -1,0 +1,72 @@
+{
+  "template": "https://github.com/saezlab/python-project.git",
+  "commit": "6f78bcede4dd997d081f25239a5e033fb014de1f",
+  "checkout": null,
+  "context": {
+    "cookiecutter": {
+      "project_name": "omnipath-client",
+      "project_slug": "omnipath-client",
+      "package_name": "omnipath_client",
+      "short_description": "The new implementation for the OmniPath Python client",
+      "readme": "The new implementation for the OmniPath Python client",
+      "author_full_name": "OmniPath Team",
+      "author_email": "omnipathdb@gmail.com",
+      "github_organization": "saezlab",
+      "project_repo": "https://github.com/saezlab/omnipath-client",
+      "license": "BSD 3-Clause License",
+      "_license": {
+        "MIT License": {
+          "license_short": "MIT",
+          "license_classifiers": "MIT License",
+          "license_spdx": "MIT"
+        },
+        "BSD 2-Clause License": {
+          "license_short": "BSD-2-Clause",
+          "license_classifiers": "BSD License",
+          "license_spdx": "BSD-2-Clause"
+        },
+        "BSD 3-Clause License": {
+          "license_short": "BSD-3-Clause",
+          "license_classifiers": "BSD License",
+          "license_spdx": "BSD-3-Clause"
+        },
+        "Apache License Version 2.0": {
+          "license_short": "Apache-2.0",
+          "license_classifiers": "Apache Software License",
+          "license_spdx": "Apache-2.0"
+        },
+        "GNU General Public License Version 3": {
+          "license_short": "GPL-3.0-or-later",
+          "license_classifiers": "GNU General Public License v3 (GPLv3)",
+          "license_spdx": "GPL-3.0-or-later"
+        },
+        "GNU Lesser General Public License Version 3": {
+          "license_short": "LGPL-3.0-or-later",
+          "license_classifiers": "GNU Lesser General Public License v3 (LGPLv3)",
+          "license_spdx": "LGPL-3.0-or-later"
+        },
+        "ISC License": {
+          "license_short": "ISC",
+          "license_classifiers": "ISC License (ISCL)",
+          "license_spdx": "ISC"
+        },
+        "Unlicense": {
+          "license_short": "Unlicense",
+          "license_classifiers": "The Unlicense (Unlicense)",
+          "license_spdx": "Unlicense"
+        }
+      },
+      "python_version": "3.10",
+      "copyright_holder": "Heidelberg University Hospital",
+      "include_security_workflow": "no",
+      "include_multiversion_testing": "yes",
+      "__year": "2026",
+      "_extensions": [
+        "cookiecutter.extensions.TimeExtension"
+      ],
+      "_template": "https://github.com/saezlab/python-project.git",
+      "_commit": "6f78bcede4dd997d081f25239a5e033fb014de1f"
+    }
+  },
+  "directory": null
+}
