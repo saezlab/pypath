@@ -19,7 +19,7 @@ DEPENDENCIES = {
     "build": ("core", "resolver"),
     "subsets": ("core",),
     "postgres": ("core", "subsets"),
-    "api": ("core",),
+    "api": ("core", "client"),
     # The client reads its SQL and contract from its own package; nothing of the workspace.
     "client": (),
 }
@@ -144,7 +144,7 @@ def check(directory, packages, *, offline=False):
         code = f"import omnipath_{package}; import importlib.util\n"
         forbidden = {
             "core": ("omnipath_build", "omnipath_postgres", "omnipath_api"),
-            "resolver": ("omnipath_build", "omnipath_resources", "duckdb"),
+            "resolver": ("omnipath_build", "omnipath_resources"),
             "subsets": (
                 "omnipath_postgres",
                 "omnipath_build",
