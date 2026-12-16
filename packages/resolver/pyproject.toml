@@ -5,6 +5,8 @@ build-backend = "maturin"
 [project]
 name = "omnipath-resolver"
 version = "0.1.0"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 description = "Arrow batch entity resolution against immutable OmniPath references"
 dependencies = [

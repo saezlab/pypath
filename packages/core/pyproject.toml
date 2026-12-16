@@ -1,10 +1,12 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "omnipath-core"
 version = "0.1.0"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 description = "Core shared vocabulary, schemas, keys, and versioning for OmniPath Parquet"
 readme = "README.md"
 requires-python = ">=3.11"

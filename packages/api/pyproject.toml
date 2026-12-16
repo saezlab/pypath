@@ -1,10 +1,12 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "omnipath-api"
 version = "0.1.0"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 description = "REST API over the OmniPath resource Parquet files"
 authors = [{ name = "OmniPath Team" }]
 readme = "README.md"

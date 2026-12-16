@@ -1,10 +1,12 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "omnipath-build"
 version = "0.1.0"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 description = "Direct, source-neutral pipeline turning inputs_v2 datasets into the resource Parquet tables"
 authors = [{ name = "OmniPath Team" }]
 readme = "README.md"
