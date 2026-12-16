@@ -164,7 +164,8 @@ def votes_for(obs: Any, policy: EntityPolicy) -> tuple[list[Vote], dict[str, lis
             if result["status"] == "derived" and ("inchikey", result["inchikey"]) not in seen:
                 seen.add(("inchikey", result["inchikey"]))
                 votes.append(Vote("inchikey", result["inchikey"], None, "id", False, derived=True))
-    return votes, observed
+    # A plain dict: dataclasses.asdict cannot copy a defaultdict on Python 3.11.
+    return votes, dict(observed)
 
 
 class LibraryMatcher:
