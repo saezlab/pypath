@@ -215,12 +215,12 @@ The database holds merged entities and relations only: one row per entity and
 per relation, with the resources that have it. There are no per-resource
 tables or schemas.
 
-| Name | Contents |
-| --- | --- |
-| `entity` | one row per entity, numbered `entity_n` |
-| `relation` | one row per relation, numbered `relation_n`, with `subject_n` / `object_n` (entity numbers) |
-| `entity_identifier`, `entity_annotation`, `entity_evidence`, `relation_annotation`, `relation_evidence` | child rows, by `entity_n` / `relation_n` |
-| `resources` | installed resources, versions, and whether raw evidence is installed |
+| Name                                                                                                    | Contents                                                                                    |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `entity`                                                                                                | one row per entity, numbered `entity_n`                                                     |
+| `relation`                                                                                              | one row per relation, numbered `relation_n`, with `subject_n` / `object_n` (entity numbers) |
+| `entity_identifier`, `entity_annotation`, `entity_evidence`, `relation_annotation`, `relation_evidence` | child rows, by `entity_n` / `relation_n`                                                    |
+| `resources`                                                                                             | installed resources, versions, and whether raw evidence is installed                        |
 
 An entity or relation that several resources state is one row; its `resources`
 column lists them. Filter by resource with `list_contains(resources, 'signor')`
@@ -266,21 +266,21 @@ or relation across resources. `ordinal` keeps the original order of child rows.
 
 ### `entity`
 
-| column | type | meaning |
-| --- | --- | --- |
-| `entity_n` | int32 | Row number, in `entity_key` order |
-| `entity_key` | string | Canonical entity identity |
-| `entity_type` | string | `protein`, `chemical_entity`, `macromolecular_complex`, … |
-| `namespace`, `identifier` | string | Canonical identifier, e.g. `uniprot` / `P04637` |
-| `taxon` | string | NCBI taxonomy id when known |
-| `label` | string | Display name |
-| `reference_entity_key` | string | Shared reference, normally `entrez:<GeneID>` |
-| `gene_group` | string | Entrez reference agreed on by all copies, otherwise null |
-| `gene_reference_keys` | list<string> | Catalogue gene links of a product |
-| `group_connectivity` | string | First InChIKey block (chemical structure group) |
-| `has_hierarchy`, `parent_count`, `child_count` | bool, int64 | Ontology-style hierarchy |
-| `*_count` | int64 | Number of identifiers, annotations, evidence, relations (merged relations) |
-| `resources` | list<string> | Resources that have the entity |
+| column                                         | type         | meaning                                                                    |
+| ---------------------------------------------- | ------------ | -------------------------------------------------------------------------- |
+| `entity_n`                                     | int32        | Row number, in `entity_key` order                                          |
+| `entity_key`                                   | string       | Canonical entity identity                                                  |
+| `entity_type`                                  | string       | `protein`, `chemical_entity`, `macromolecular_complex`, …                  |
+| `namespace`, `identifier`                      | string       | Canonical identifier, e.g. `uniprot` / `P04637`                            |
+| `taxon`                                        | string       | NCBI taxonomy id when known                                                |
+| `label`                                        | string       | Display name                                                               |
+| `reference_entity_key`                         | string       | Shared reference, normally `entrez:<GeneID>`                               |
+| `gene_group`                                   | string       | Entrez reference agreed on by all copies, otherwise null                   |
+| `gene_reference_keys`                          | list<string> | Catalogue gene links of a product                                          |
+| `group_connectivity`                           | string       | First InChIKey block (chemical structure group)                            |
+| `has_hierarchy`, `parent_count`, `child_count` | bool, int64  | Ontology-style hierarchy                                                   |
+| `*_count`                                      | int64        | Number of identifiers, annotations, evidence, relations (merged relations) |
+| `resources`                                    | list<string> | Resources that have the entity                                             |
 
 Child tables (each with `entity_n`, `ordinal`):
 
@@ -290,25 +290,25 @@ Child tables (each with `entity_n`, `ordinal`):
 
 ### `relation`
 
-| column | type | meaning |
-| --- | --- | --- |
-| `relation_n` | int32 | Row number, in `relation_key` order |
-| `relation_key` | string | Canonical relation identity |
-| `statement_kind` | string | `relation` or `ontology` |
-| `subject_n`, `object_n` | int32 | Endpoint `entity_n`s; join `entity` for keys and labels |
-| `subject_type`, `object_type` | string | Endpoint types |
-| `*_reference_entity_key` | string | Endpoint references |
-| `predicate` | string | Relation predicate, e.g. `affects`, `has_member` |
-| `taxon` | string | Shared or primary taxon |
-| `is_directed` | bool | Directed edge |
-| `sign` | int32 | `-1`, `0` or `1` |
-| `category` | string | `interaction`, `association`, `ontology`, … |
-| `interaction_class` | string | Optional interaction class |
-| `sources` | list<string> | Provenance sources, united over the resources |
-| `resources` | list<string> | Resources that state the relation |
-| `evidence_count` | int64 | Number of `relation_evidence` rows, over all resources |
-| `page_rank` | int32 | Ranking the explorer lists relations by |
-| `*_qualifier` | list<string> | Biolink qualifiers |
+| column                        | type         | meaning                                                 |
+| ----------------------------- | ------------ | ------------------------------------------------------- |
+| `relation_n`                  | int32        | Row number, in `relation_key` order                     |
+| `relation_key`                | string       | Canonical relation identity                             |
+| `statement_kind`              | string       | `relation` or `ontology`                                |
+| `subject_n`, `object_n`       | int32        | Endpoint `entity_n`s; join `entity` for keys and labels |
+| `subject_type`, `object_type` | string       | Endpoint types                                          |
+| `*_reference_entity_key`      | string       | Endpoint references                                     |
+| `predicate`                   | string       | Relation predicate, e.g. `affects`, `has_member`        |
+| `taxon`                       | string       | Shared or primary taxon                                 |
+| `is_directed`                 | bool         | Directed edge                                           |
+| `sign`                        | int32        | `-1`, `0` or `1`                                        |
+| `category`                    | string       | `interaction`, `association`, `ontology`, …             |
+| `interaction_class`           | string       | Optional interaction class                              |
+| `sources`                     | list<string> | Provenance sources, united over the resources           |
+| `resources`                   | list<string> | Resources that state the relation                       |
+| `evidence_count`              | int64        | Number of `relation_evidence` rows, over all resources  |
+| `page_rank`                   | int32        | Ranking the explorer lists relations by                 |
+| `*_qualifier`                 | list<string> | Biolink qualifiers                                      |
 
 Child tables (each with `relation_n`, `ordinal`):
 
@@ -317,13 +317,13 @@ Child tables (each with `relation_n`, `ordinal`):
 
 ### `evidence_payloads` (only with raw evidence)
 
-| column | type | meaning |
-| --- | --- | --- |
+| column         | type   | meaning                                   |
+| -------------- | ------ | ----------------------------------------- |
 | `relation_key` | string | Parent relation, null for entity payloads |
-| `entity_key` | string | Parent entity, null for relation payloads |
-| `source` | string | Upstream resource |
-| `row_id` | string | Source row identity |
-| `payload_json` | string | Original source record as JSON |
+| `entity_key`   | string | Parent entity, null for relation payloads |
+| `source`       | string | Upstream resource                         |
+| `row_id`       | string | Source row identity                       |
+| `payload_json` | string | Original source record as JSON            |
 
 Join a payload to its evidence row on `relation_key` (or `entity_key`) +
 `source` + `row_id`, within the same resource (`evidence_payloads` has `_resource`).
