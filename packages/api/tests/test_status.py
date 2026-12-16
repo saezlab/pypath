@@ -10,7 +10,9 @@ from omnipath_api.status import RequestTimes
 from omnipath_core.fixtures import write_resource
 
 
-def test_status_reports_slots_and_recent_requests(tmp_path):
+def test_status_reports_slots_and_recent_requests(tmp_path, monkeypatch):
+    # The state also follows the load of the machine: the test must not.
+    monkeypatch.setattr("omnipath_api.status.cpu_load", lambda: 0.0)
     write_resource(tmp_path / "resources/a/1", [dict(entity_key="p1", label="TP53")])
     client = TestClient(create_app(queries=served_queries(tmp_path)))
     first = client.get("/status").json()
