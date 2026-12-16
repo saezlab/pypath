@@ -1,7 +1,8 @@
 site_name: omnipath-utils
 site_url: https://saezlab.github.io/omnipath-utils
-repo_url: https://github.com/saezlab/omnipath-utils
-repo_name: saezlab/omnipath-utils
+repo_url: https://github.com/saezlab/omnipath
+edit_uri: edit/main/packages/utils/docs/
+repo_name: saezlab/omnipath
 theme:
   name: material
   favicon: assets/favicon.ico

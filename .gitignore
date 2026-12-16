@@ -70,3 +70,4 @@ packages/*/deploy/*.env
 # Local run logs
 logs/
 omnipath_resources_log/
+/site/

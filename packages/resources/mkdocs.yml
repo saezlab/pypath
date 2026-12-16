@@ -1,7 +1,8 @@
-site_name: pypath
+site_name: omnipath-resources
 site_url: https://pypath.omnipathdb.org
-repo_url: https://github.com/saezlab/pypath
-repo_name: saezlab/pypath
+repo_url: https://github.com/saezlab/omnipath
+edit_uri: edit/main/packages/resources/docs/
+repo_name: saezlab/omnipath
 theme:
   name: material
   favicon: assets/favicon.ico

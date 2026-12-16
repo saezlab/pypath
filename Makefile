@@ -69,6 +69,16 @@ RESOURCES_TESTS = $(RESOURCES)/test/test_chembl_molecular_queries.py \
 	$(RESOURCES)/test/test_inputs_v2_brenda_regulation.py \
 	$(RESOURCES)/test/test_inputs_v2_bigg_factory.py \
 	$(RESOURCES)/test/test_tabular_execution.py
+# omnipath-client keeps its own pytest settings; tests/local is its local mode.
+test-client:
+	uv run --frozen --package omnipath-client --extra tests --extra local pytest packages/client/tests -q $(PYTEST_ARGS)
+# The documentation sites of the packages that have one, built into $(DOCS_OUT).
+DOCS_OUT ?= site
+DOCS_PACKAGES = resources utils client
+docs-build:
+	for p in $(DOCS_PACKAGES); do \
+		(cd packages/$$p && NO_MKDOCS_2_WARNING=1 uv run --frozen --package omnipath-$$p --extra docs mkdocs build -q -d $(abspath $(DOCS_OUT))/$$p) || exit 1; \
+	done
 test-resources:
 	uv run --frozen pytest $(RESOURCES_TESTS) -q
 # omnipath-utils keeps its own pytest settings and needs its tests extra.

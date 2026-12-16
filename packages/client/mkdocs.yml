@@ -1,5 +1,8 @@
 site_name: omnipath-client
 site_url: https://omnipath.sysbioverse.org/
+repo_url: https://github.com/saezlab/omnipath
+repo_name: saezlab/omnipath
+edit_uri: edit/main/packages/client/docs/
 theme:
     name: material
     custom_dir: overrides
