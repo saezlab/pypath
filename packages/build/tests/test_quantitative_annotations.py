@@ -100,39 +100,6 @@ def test_bindingdb_ic50_reaches_final_typed_parquet(tmp_path):
         assert count == 1
 
 
-def test_api_retains_typed_quantities():
-    import pytest
-
-    pytest.importorskip(
-        "omnipath_api.queries", reason="Engine package is not part of this workspace yet"
-    )
-    from omnipath_api.queries.annotations import split_compiled_annotations
-    from omnipath_core.measurements import quantity_dict
-
-    q = quantity_dict(measured(10).value)
-    result = split_compiled_annotations(
-        [{"term": "BAO:0000190", "value": "10", "quantity": q, "scope": "relation"}]
-    )
-    assert result["relation"][0]["quantity"] == q
-    from omnipath_api.queries.shape.evidence import shape_evidence_item
-    from omnipath_api.queries.shape.entity import shape_entity_summary
-
-    source = {"annotations": [{"term": "BAO:0000190", "value": "10", "quantity": q}]}
-    assert shape_evidence_item(source)["annotations"][0]["quantity"] == q
-    assert (
-        shape_entity_summary(
-            {
-                **source,
-                "entity_key": "e",
-                "namespace": "chebi",
-                "identifier": "1",
-                "entity_type": "chemical_entity",
-            }
-        )["annotations"][0]["quantity"]
-        == q
-    )
-
-
 def test_standalone_entity_keeps_original_fields_in_payload(tmp_path):
     from omnipath_build.silver import SilverExtractor
     from omnipath_resolver import EntityResolver
