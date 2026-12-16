@@ -45,6 +45,8 @@ local = [
     "platformdirs>=3",
 ]
 dev = [
+    "codecov-cli>=10.2.3",
+    "diff_cover",
     "distlib",
     "pre-commit",
     "twine"
@@ -58,8 +60,6 @@ tests = [
     "pytest>=6.0",
     "pytest-cov",
     "coverage>=6.0",
-    "codecov-cli>=10.2.3",
-    "diff_cover",
     "ruff",
     "polars>=0.20.0",
     "pandas>=1.5",

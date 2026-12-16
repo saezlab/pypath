@@ -3357,6 +3357,8 @@ annnet = [
     { name = "annnet" },
 ]
 dev = [
+    { name = "codecov-cli" },
+    { name = "diff-cover" },
     { name = "distlib" },
     { name = "pre-commit" },
     { name = "twine" },
@@ -3381,9 +3383,7 @@ pyarrow = [
     { name = "pyarrow" },
 ]
 tests = [
-    { name = "codecov-cli" },
     { name = "coverage" },
-    { name = "diff-cover" },
     { name = "duckdb" },
     { name = "httpx" },
     { name = "pandas" },
@@ -3402,9 +3402,9 @@ tests-local = [
 [package.metadata]
 requires-dist = [
     { name = "annnet", marker = "extra == 'annnet'", specifier = ">=0.4.1" },
-    { name = "codecov-cli", marker = "extra == 'tests'", specifier = ">=10.2.3" },
+    { name = "codecov-cli", marker = "extra == 'dev'", specifier = ">=10.2.3" },
     { name = "coverage", marker = "extra == 'tests'", specifier = ">=6.0" },
-    { name = "diff-cover", marker = "extra == 'tests'" },
+    { name = "diff-cover", marker = "extra == 'dev'" },
     { name = "distlib", marker = "extra == 'dev'" },
     { name = "dlmachine", specifier = ">=0.0.2" },
     { name = "duckdb", marker = "extra == 'local'", specifier = ">=1.5,<3" },

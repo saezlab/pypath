@@ -11,16 +11,18 @@ on:
 permissions:
   contents: read
 jobs:
+  # The oldest Python the workspace packages support; the client job covers
+  # the newer ones.
   python:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.11'
       - uses: astral-sh/setup-uv@v6
       - uses: dtolnay/rust-toolchain@stable
-      - run: uv sync --frozen --all-packages
+      - run: uv sync --frozen --all-packages --python 3.11
       - run: make check check-generated test test-native test-wheels
       - if: ${{ github.event_name == 'workflow_dispatch' && inputs.postgres_fixtures }}
         run: |

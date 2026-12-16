@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 import logging
 import os
@@ -91,7 +91,7 @@ class ServedRelease:
     resources: Any
     # {product: {"row_contract", "partial", "tables", "stats", "manifest_sha256"}} of the
     # subsets copied into the database (none for a release built without).
-    subsets: Any = MappingProxyType({})
+    subsets: Any = field(default_factory=lambda: MappingProxyType({}))
 
 
 @dataclass(frozen=True)
