@@ -14,6 +14,8 @@ where the two name the same thing, otherwise a term of HMDB's own; the
 
 from __future__ import annotations
 
+import logging
+
 from biolink_model.datamodel.model import ChemicalEntity, OntologyClass, slots
 from omnipath_core.naming import Namespace
 from omnipath_core.resource_metadata import Content, Topic
@@ -37,6 +39,8 @@ from omnipath_resources.internals.tabular_builder import (
     FieldConfig,
     IdentifiersBuilder,
 )
+
+_log = logging.getLogger(__name__)
 
 config = ResourceConfig(
     id=ResourceCv.HMDB,
@@ -227,6 +231,7 @@ metabolites_schema = EntityBuilder(
             ),
         ),
         CV(term=Namespace.DRUGBANK, value=f('drugbank_id', extract='drugbank')),
+        CV(term=Namespace.FOODB, value=f('foodb_id')),
         CV(term=Namespace.CAS, value=f('cas_registry_number')),
         CV(term=Namespace.NAME, value=f('name')),
         CV(term=Namespace.SYNONYM, value=f('traditional_iupac')),
@@ -271,9 +276,16 @@ download = Download(
     default_mode='rb',
 )
 def _raw_with_ontology_maps(opener, force_refresh: bool = False, **kwargs):
-    chemont_map = chemont_name_map(
-        chemont_download.open(force_refresh=force_refresh)
-    )
+    try:
+        chemont_map = chemont_name_map(
+            chemont_download.open(force_refresh=force_refresh)
+        )
+    except Exception as e:
+        # ChemOnt supplies only the classification fields. The identifiers
+        # and cross-references come from the HMDB archive, so a failed
+        # ChemOnt download must not stop the whole HMDB load.
+        _log.warning('hmdb: ChemOnt download failed, no classification map: %s', e)
+        chemont_map = {}
     yield from _raw(
         opener,
         force_refresh=force_refresh,
