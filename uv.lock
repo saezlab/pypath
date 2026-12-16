@@ -36,6 +36,11 @@ dev = [
     { name = "pytest-xdist", specifier = ">=3.6.0" },
     { name = "ruff", specifier = "==0.11.13" },
 ]
+docs = [
+    { name = "mkdocs", specifier = ">=1.6,<2" },
+    { name = "mkdocs-material", specifier = ">=9.6" },
+    { name = "pymdown-extensions", specifier = ">=10.15" },
+]
 
 [[package]]
 name = "annnet"

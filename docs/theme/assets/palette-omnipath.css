@@ -1,0 +1,24 @@
+/*
+ * OmniPath color scheme for the docs of the server-side OmniPath
+ * packages. Load before docs-theme.css. Colors from the EMBL palette,
+ * as in the OmniPath logo: main teal #007B7F, accent gold #FCCC06.
+ */
+
+:root,
+[data-md-color-scheme="default"] {
+  --sv-main: #007B7F;
+  --sv-main-light: #E4ECEC;
+  --sv-accent: #FCCC06;
+  --sv-accent-fg: #454447;
+  --sv-link: #007B7F;
+  --sv-link-hover: #454447;
+}
+
+[data-md-color-scheme="slate"] {
+  --sv-main: #007B7F;
+  --sv-main-light: #10393C;
+  --sv-accent: #FCCC06;
+  --sv-accent-fg: #000000;
+  --sv-link: #6FA6A9;
+  --sv-link-hover: #FCCC06;
+}

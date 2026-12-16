@@ -1,0 +1,59 @@
+site_name: omnipath-subsets
+site_description: OmniPath subsets
+site_url: https://docs.omnipathdb.org/subsets/
+repo_url: https://github.com/saezlab/omnipath
+repo_name: saezlab/omnipath
+edit_uri: edit/main/packages/subsets/docs/
+# Only the home page, made from README.md. The other files in docs/ are
+# notes and reports for developers: they stay in the repository.
+exclude_docs: |
+  /metabolite-class.md
+  /parquet-subsets-milestone.md
+  /reports
+  /subsets.md
+theme:
+  name: material
+  custom_dir: ../../docs/theme
+  favicon: assets/favicon.ico
+  font:
+    text: Raleway
+  features:
+  - content.code.copy
+  - navigation.tabs
+  - navigation.instant
+  - navigation.footer
+  palette:
+  - media: '(prefers-color-scheme: light)'
+    scheme: default
+    primary: custom
+    accent: custom
+    toggle:
+      icon: material/brightness-7
+      name: Switch to dark mode
+  - media: '(prefers-color-scheme: dark)'
+    scheme: slate
+    primary: custom
+    accent: custom
+    toggle:
+      icon: material/brightness-4
+      name: Switch to light mode
+markdown_extensions:
+- admonition
+- pymdownx.highlight
+- pymdownx.superfences
+- pymdownx.snippets:
+    base_path: ["packages/subsets"]
+    check_paths: true
+- toc:
+    permalink: true
+validation:
+  links:
+    not_found: info
+    unrecognized_links: info
+nav:
+- Home: index.md
+extra_css:
+- assets/palette-omnipath.css
+- assets/docs-theme.css
+extra_javascript:
+- assets/docs-theme.js

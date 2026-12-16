@@ -76,9 +76,15 @@ test-client:
 DOCS_OUT ?= site
 # Every package with a mkdocs.yml has a docs site.
 DOCS_PACKAGES = $(patsubst packages/%/mkdocs.yml,%,$(wildcard packages/*/mkdocs.yml))
+# A package with a docs extra builds with it (API reference); the others use
+# the docs group of the workspace and run from the root.
 docs-build:
 	for p in $(DOCS_PACKAGES); do \
-		(cd packages/$$p && NO_MKDOCS_2_WARNING=1 uv run --frozen --package omnipath-$$p --extra docs mkdocs build -q -d $(abspath $(DOCS_OUT))/$$p) || exit 1; \
+		if grep -q '^docs = \[' packages/$$p/pyproject.toml 2>/dev/null; then \
+			(cd packages/$$p && NO_MKDOCS_2_WARNING=1 uv run --frozen --package omnipath-$$p --extra docs mkdocs build -q -d $(abspath $(DOCS_OUT))/$$p) || exit 1; \
+		else \
+			NO_MKDOCS_2_WARNING=1 uv run --frozen --group docs mkdocs build -q -f packages/$$p/mkdocs.yml -d $(abspath $(DOCS_OUT))/$$p || exit 1; \
+		fi; \
 	done
 test-resources:
 	uv run --frozen pytest $(RESOURCES_TESTS) -q

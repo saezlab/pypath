@@ -5,9 +5,15 @@ edit_uri: edit/main/packages/resources/docs/
 repo_name: saezlab/omnipath
 theme:
   name: material
+  custom_dir: ../../docs/theme
   favicon: assets/favicon.ico
-  icon:
-    logo: material/database
+  font:
+    text: Raleway
+  features:
+  - content.code.copy
+  - navigation.tabs
+  - navigation.instant
+  - navigation.footer
   palette:
   - media: '(prefers-color-scheme: light)'
     scheme: default
@@ -45,4 +51,7 @@ markdown_extensions:
 - toc:
     permalink: true
 extra_css:
-- assets/omnipath-theme.css
+- assets/palette-omnipath.css
+- assets/docs-theme.css
+extra_javascript:
+- assets/docs-theme.js

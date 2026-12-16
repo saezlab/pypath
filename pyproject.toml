@@ -23,6 +23,12 @@ omnipath-utils = { workspace = true }
 omnipath-resources = { workspace = true }
 
 [dependency-groups]
+# The docs sites of the packages without a docs extra (make docs-build).
+docs = [
+    "mkdocs>=1.6,<2",
+    "mkdocs-material>=9.6",
+    "pymdown-extensions>=10.15",
+]
 dev = [
     "pytest>=8.0.0",
     "httpx>=0.27.0",
