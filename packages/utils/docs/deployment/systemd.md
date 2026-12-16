@@ -16,7 +16,7 @@ The unit file is part of the repository at
 - a PostgreSQL container can be started via `docker compose up -d db`
   from `~/deploy/omnipath-utils/`.
 
-[unit]: https://github.com/saezlab/omnipath-utils/blob/main/deploy/systemd/omnipath-utils.service
+[unit]: https://github.com/saezlab/omnipath/blob/main/packages/utils/deploy/systemd/omnipath-utils.service
 
 ## One-time setup
 

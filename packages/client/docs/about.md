@@ -5,10 +5,10 @@ omnipath-client is developed by the
 
 ## Links
 
-- **Source code**: [github.com/saezlab/omnipath-client](https://github.com/saezlab/omnipath-client)
+- **Source code**: [github.com/saezlab/omnipath](https://github.com/saezlab/omnipath/tree/main/packages/client)
 - **OmniPath**: [omnipathdb.org](https://omnipathdb.org/)
 - **API**: [dev.omnipathdb.org](https://dev.omnipathdb.org/)
-- **Issues**: [github.com/saezlab/omnipath-client/issues](https://github.com/saezlab/omnipath-client/issues)
+- **Issues**: [github.com/saezlab/omnipath/issues](https://github.com/saezlab/omnipath/issues)
 
 ## Data licensing
 
@@ -21,7 +21,7 @@ license-based access control will be provided in a future release.
 ## License
 
 The client software is licensed under BSD-3-Clause. See the
-[LICENSE](https://github.com/saezlab/omnipath-client/blob/master/LICENSE)
+[LICENSE](https://github.com/saezlab/omnipath/blob/main/packages/client/LICENSE)
 file for details.
 
 ## Citation

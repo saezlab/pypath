@@ -13,14 +13,14 @@ pip install omnipath-client
 ## Install from source
 
 ```bash
-pip install git+https://github.com/saezlab/omnipath-client.git
+pip install "git+https://github.com/saezlab/omnipath.git#subdirectory=packages/client"
 ```
 
 Or for development:
 
 ```bash
-git clone https://github.com/saezlab/omnipath-client.git
-cd omnipath-client
+git clone https://github.com/saezlab/omnipath.git
+cd omnipath/packages/client
 pip install -e ".[dev,tests]"
 ```
 

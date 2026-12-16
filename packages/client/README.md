@@ -1,11 +1,10 @@
 # omnipath-client
 
-[![Tests](https://img.shields.io/github/actions/workflow/status/saezlab/omnipath-client/ci-testing-unit.yml?branch=master&label=tests)](https://github.com/saezlab/omnipath-client/actions/workflows/ci-testing-unit.yml)
-[![Codecov](https://img.shields.io/codecov/c/github/saezlab/omnipath-client)](https://codecov.io/gh/saezlab/omnipath-client)
+[![Tests](https://img.shields.io/github/actions/workflow/status/saezlab/omnipath/checks.yml?branch=main&label=tests)](https://github.com/saezlab/omnipath/actions/workflows/checks.yml)
 [![Docs](https://img.shields.io/badge/docs-MkDocs-blue)](https://omnipath.sysbioverse.org/)
 [![PyPI](https://img.shields.io/pypi/v/omnipath-client)](https://pypi.org/project/omnipath-client/)
 [![Python](https://img.shields.io/pypi/pyversions/omnipath-client)](https://pypi.org/project/omnipath-client/)
-[![License](https://img.shields.io/github/license/saezlab/omnipath-client)](https://github.com/saezlab/omnipath-client/blob/master/LICENSE)
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-blue)](https://github.com/saezlab/omnipath/blob/main/packages/client/LICENSE)
 
 Python client for the [OmniPath](https://omnipathdb.org/) molecular biology
 prior-knowledge web API.
@@ -180,5 +179,5 @@ If you use OmniPath in your research, please cite:
 ## License
 
 The client software is licensed under
-[BSD-3-Clause](https://github.com/saezlab/omnipath-client/blob/master/LICENSE).
+[BSD-3-Clause](https://github.com/saezlab/omnipath/blob/main/packages/client/LICENSE).
 See [Data licensing](#data-licensing) above for information about the data.

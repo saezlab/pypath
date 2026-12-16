@@ -49,12 +49,8 @@ it shares with the build and the API (table names, the lookup tables' queries,
 Biolink names) is in `contract.json`, generated from `omnipath-core`; the queries and
 the contract are edited in `packages/query/sql/` and copied into this package (see
 "Validation").
-The distribution and import names are `omnipath-client` and `omnipath_client`, which
-are also used by the colleagues'
-[saezlab/omnipath-client](https://github.com/saezlab/omnipath-client). Use a separate
-environment for this checkout; a bare `pip install omnipath-client` installs their
-published package, not this version. The older `omnipath` package uses a different
-namespace and can coexist.
+The local mode is part of `omnipath-client` (`pip install "omnipath-client[local]"`).
+The older `omnipath` package uses a different namespace and can coexist.
 
 ## Initialize
 

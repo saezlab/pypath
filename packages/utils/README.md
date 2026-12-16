@@ -1,4 +1,4 @@
-[![Tests](https://github.com/saezlab/omnipath-utils/actions/workflows/ci-testing-unit.yml/badge.svg)](https://github.com/saezlab/omnipath-utils/actions)
+[![Tests](https://github.com/saezlab/omnipath/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/saezlab/omnipath/actions/workflows/checks.yml)
 
 # Utilities for molecular prior-knowledge processing
 

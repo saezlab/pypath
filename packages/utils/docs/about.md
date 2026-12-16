@@ -8,7 +8,7 @@ reference list functionality used by OmniPath and related tools.
 
 ## Links
 
-- [GitHub](https://github.com/saezlab/omnipath-utils)
+- [GitHub](https://github.com/saezlab/omnipath/tree/main/packages/utils)
 - [OmniPath](https://omnipathdb.org)
 - [Saez Lab](https://saezlab.org)
 
