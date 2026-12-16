@@ -73,7 +73,7 @@ curl "http://localhost:8082/mapping/translate?identifiers=TP53,EGFR&id_type=gene
 
 ## Documentation
 
-https://saezlab.github.io/omnipath-utils
+https://docs.omnipathdb.org/utils/
 
 ## License
 

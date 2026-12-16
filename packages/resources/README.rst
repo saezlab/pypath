@@ -62,7 +62,7 @@ Docs
 Read the `reference documentation`_ or check out the tutorials_. The most
 comprehensive guide to *pypath* is `The Pypath Book`_.
 
-.. _`reference documentation`: https://pypath.omnipathdb.org/
+.. _`reference documentation`: https://docs.omnipathdb.org/resources/
 .. _tutorials: https://workflows.omnipathdb.org/
 .. _`The Pypath Book`: https://pypath.omnipathdb.org/notebooks/manual.html
 

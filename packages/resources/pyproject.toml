@@ -102,7 +102,7 @@ docs = [
 ]
 
 [project.urls]
-Documentation = "https://pypath.omnipathdb.org"
+Documentation = "https://docs.omnipathdb.org/resources/"
 Homepage = "https://omnipathdb.org"
 Repository = "https://github.com/saezlab/pypath"
 Issues = "https://github.com/saezlab/pypath/issues"

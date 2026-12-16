@@ -74,7 +74,8 @@ test-client:
 	uv run --frozen --package omnipath-client --extra tests --extra local pytest packages/client/tests -q $(PYTEST_ARGS)
 # The documentation sites of the packages that have one, built into $(DOCS_OUT).
 DOCS_OUT ?= site
-DOCS_PACKAGES = resources utils client
+# Every package with a mkdocs.yml has a docs site.
+DOCS_PACKAGES = $(patsubst packages/%/mkdocs.yml,%,$(wildcard packages/*/mkdocs.yml))
 docs-build:
 	for p in $(DOCS_PACKAGES); do \
 		(cd packages/$$p && NO_MKDOCS_2_WARNING=1 uv run --frozen --package omnipath-$$p --extra docs mkdocs build -q -d $(abspath $(DOCS_OUT))/$$p) || exit 1; \

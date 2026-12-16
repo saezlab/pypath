@@ -14,7 +14,7 @@
 #  See accompanying file LICENSE.txt or copy at
 #      https://www.gnu.org/licenses/gpl-3.0.html
 #
-#  Website: https://pypath.omnipathdb.org/
+#  Website: https://docs.omnipathdb.org/resources/
 #
 
 """Converts OmniPath components to PyBEL.
@@ -38,7 +38,7 @@ Distributed under the GPLv3 License.
 See accompanying file LICENSE.txt or copy at
      http://www.gnu.org/licenses/gpl-3.0.html
 
-Website: http://pypath.omnipathdb.org/
+Website: https://docs.omnipathdb.org/resources/
 """
 
 from future.utils import iteritems

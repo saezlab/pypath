@@ -208,7 +208,7 @@ async def landing_page() -> Response:
             <a class="topmenu" href="#python"><span class="nav">Python</span></a>
             <a class="topmenu" href="/schema/swagger"><span class="nav">API docs</span></a>
             <a class="topmenu" href="/health"><span class="nav">status</span></a>
-            <a class="topmenu" href="https://saezlab.github.io/omnipath-utils"><span class="nav">documentation</span></a>
+            <a class="topmenu" href="https://docs.omnipathdb.org/utils/"><span class="nav">documentation</span></a>
             <a class="topmenu" href="https://github.com/saezlab/omnipath-utils"><span class="nav">GitHub</span></a>
             <a class="topmenu" href="https://omnipathdb.org"><span class="nav">OmniPath</span></a>
         </nav>
@@ -275,7 +275,7 @@ is_swissprot('P04637')                        # True</code></pre>
             </div>
             <p>
                 Install: <code>pip install omnipath-utils</code>
-                &middot; <a href="https://saezlab.github.io/omnipath-utils">Read the docs</a>
+                &middot; <a href="https://docs.omnipathdb.org/utils/">Read the docs</a>
             </p>
         </div>
     </div>

@@ -16,7 +16,7 @@
 #  See accompanying file LICENSE.txt or copy at
 #      http://www.gnu.org/licenses/gpl-3.0.html
 #
-#  Website: http://pypath.omnipathdb.org/
+#  Website: https://docs.omnipathdb.org/resources/
 #
 
 import urllib.request

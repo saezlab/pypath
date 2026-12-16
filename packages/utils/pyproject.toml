@@ -89,7 +89,7 @@ tests = [
 omnipath-utils = "omnipath_utils.cli._main:main"
 
 [project.urls]
-Documentation = "https://saezlab.github.io/omnipath-utils"
+Documentation = "https://docs.omnipathdb.org/utils/"
 Homepage = "https://github.com/saezlab/omnipath-utils"
 Issues = "https://github.com/saezlab/omnipath-utils/issues"
 Repository = "https://github.com/saezlab/omnipath-utils"

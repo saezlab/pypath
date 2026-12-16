@@ -57,6 +57,9 @@ jobs:
       - run: make test-resources
   docs:
     runs-on: ubuntu-latest
+    concurrency:
+      group: docs-${{ github.ref }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -67,6 +70,28 @@ jobs:
         with:
           name: docs-site
           path: site
+      # Publish each package's site to docs.omnipathdb.org/<package>/.
+      # The key can only write to the docs folder on the VPS (rrsync -wo).
+      # Remove "monorepo" from the branches when main replaces it.
+      - name: Deploy to docs.omnipathdb.org
+        if: >-
+          github.event_name == 'push' &&
+          github.repository_owner == 'saezlab' &&
+          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/monorepo')
+        env:
+          DOCS_DEPLOY_KEY: ${{ secrets.DOCS_DEPLOY_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DOCS_DEPLOY_KEY" > ~/.ssh/docs_deploy
+          chmod 600 ~/.ssh/docs_deploy
+          echo 'omnipathdb.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHYQMCvMLqCV/6a3e8WrLahLKaAPXsUNjh5j6mUtTaOb' > ~/.ssh/known_hosts
+          for dir in site/*/; do
+            package="$(basename "$dir")"
+            rsync -rlt --delete --chmod=D755,F644 \
+              -e 'ssh -i ~/.ssh/docs_deploy -o IdentitiesOnly=yes' \
+              "$dir" "docs@omnipathdb.org:$package/"
+            echo "https://docs.omnipathdb.org/$package/"
+          done
   web:
     runs-on: ubuntu-latest
     steps:

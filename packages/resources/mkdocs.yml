@@ -1,5 +1,5 @@
 site_name: omnipath-resources
-site_url: https://pypath.omnipathdb.org
+site_url: https://docs.omnipathdb.org/resources/
 repo_url: https://github.com/saezlab/omnipath
 edit_uri: edit/main/packages/resources/docs/
 repo_name: saezlab/omnipath

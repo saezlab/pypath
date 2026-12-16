@@ -14,7 +14,7 @@
 #  See accompanying file LICENSE.txt or copy at
 #      https://www.gnu.org/licenses/gpl-3.0.html
 #
-#  Website: https://pypath.omnipathdb.org/
+#  Website: https://docs.omnipathdb.org/resources/
 #
 
 """
@@ -31,7 +31,7 @@ _log = session.Logger(name='metatlas_input')._log
 
 REQ_HEADERS = [
     'Accept: application/json',
-    'User-Agent: pypath (https://pypath.omnipathdb.org)',
+    'User-Agent: omnipath-resources (https://docs.omnipathdb.org/resources/)',
 ]
 
 

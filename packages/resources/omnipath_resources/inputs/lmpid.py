@@ -14,7 +14,7 @@
 #  See accompanying file LICENSE.txt or copy at
 #      https://www.gnu.org/licenses/gpl-3.0.html
 #
-#  Website: https://pypath.omnipathdb.org/
+#  Website: https://docs.omnipathdb.org/resources/
 #
 
 import bs4
