@@ -348,7 +348,10 @@ def test_the_runtime_reads_both_kv_formats(snapshot):
     try:
         formats = {hub: kv.manifest["format"] for hub, kv in rt.hub_kv.items()}
         assert set(formats.values()) <= set(identity_kv.HUB_KV_FORMATS)
-        assert all(kv.by_taxon == (kv.manifest["format"] == identity_kv.HUB_KV_FORMAT) for kv in rt.hub_kv.values())
+        assert all(
+            kv.by_taxon == (kv.manifest["format"] == identity_kv.HUB_KV_FORMAT)
+            for kv in rt.hub_kv.values()
+        )
     finally:
         rt.close()
 

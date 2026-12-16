@@ -127,6 +127,7 @@ class TestReleaseQueries(unittest.TestCase):
             filters = {"sources": [resource]}
             scoped = self.engine.search_relations(filters=filters, limit=1000)
             full = self.engine.search_relations(filters=filters, resources=resources, limit=1000)
+
             def key(rows):
                 return sorted(r["relation_key"] for r in rows)
 

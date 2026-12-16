@@ -425,7 +425,9 @@ def test_executed_main_catalogue_matches(paired_schemas):
     conn, (main, adapted) = paired_schemas
     original, current = _catalogue(conn, main), _catalogue(conn, adapted)
     for kind in original:
-        kept = Counter({row: n for row, n in original[kind].items() if row[0] not in REMOVED_FROM_MAIN})
+        kept = Counter(
+            {row: n for row, n in original[kind].items() if row[0] not in REMOVED_FROM_MAIN}
+        )
         assert not kept - current[kind], f"Missing or changed main {kind}: {kept - current[kind]}"
 
 

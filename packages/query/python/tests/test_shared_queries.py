@@ -43,9 +43,7 @@ FIXTURE_CASES = [
 
 
 def cases():
-    found = [
-        (name, example) for name in steps.names() for example in steps.load(name).examples
-    ]
+    found = [(name, example) for name in steps.names() for example in steps.load(name).examples]
     for name, params in FIXTURE_CASES:
         assert set(params) <= set(steps.load(name).params), name
         found.append((name, params))
@@ -82,9 +80,11 @@ def test_every_query_has_examples():
 def test_queries_answer_alike_locally_and_in_the_api(installed):
     engine = ReleaseQueries(installed)
     try:
-        with TestClient(create_app(queries=engine)) as http, connect(installed) as local, connect(
-            mode="api", api_url="http://testserver", http_client=http
-        ) as remote:
+        with (
+            TestClient(create_app(queries=engine)) as http,
+            connect(installed) as local,
+            connect(mode="api", api_url="http://testserver", http_client=http) as remote,
+        ):
             answered = 0
             for name, params in cases():
                 outputs = steps.load(name).outputs
@@ -112,9 +112,17 @@ def test_r_answers_every_query_like_python(installed, tmp_path):
     found = [(name, params) for name, params in cases() if "json" in steps.load(name).outputs]
     (tmp_path / "cases.json").write_text(json.dumps([[name, params] for name, params in found]))
     process = subprocess.run(
-        ["Rscript", str(R_RUNNER), str(R_CLIENT), str(installed / "omnipath.duckdb"), "package",
-         str(tmp_path / "cases.json")],
-        capture_output=True, text=True, env=_r_env(),
+        [
+            "Rscript",
+            str(R_RUNNER),
+            str(R_CLIENT),
+            str(installed / "omnipath.duckdb"),
+            "package",
+            str(tmp_path / "cases.json"),
+        ],
+        capture_output=True,
+        text=True,
+        env=_r_env(),
     )
     assert process.returncode == 0, process.stderr[-3000:]
     answers = json.loads(process.stdout[process.stdout.index("[") :])

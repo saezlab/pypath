@@ -218,7 +218,9 @@ def test_init_is_incremental_and_follows_the_release(service):
             ("alpha", "2.0", True),
             ("beta", "1.0", True),
         ]
-        assert db.sql("SELECT count(*) FROM evidence_payloads WHERE _resource = 'alpha'").fetchone() == (1,)
+        assert db.sql(
+            "SELECT count(*) FROM evidence_payloads WHERE _resource = 'alpha'"
+        ).fetchone() == (1,)
 
 
 def test_derived_serving_tables_match_the_build(service):
@@ -247,7 +249,9 @@ def queries(db):
         ),
         entities=db.sql("SELECT label, resources FROM entity ORDER BY ALL").fetchall(),
         quoted=db.sql("SELECT identifier FROM entity WHERE label = ?", ["O'Brien"]).fetchall(),
-        one=db.sql("SELECT count(*) FROM relation WHERE list_contains(resources, 'alpha')").fetchone(),
+        one=db.sql(
+            "SELECT count(*) FROM relation WHERE list_contains(resources, 'alpha')"
+        ).fetchone(),
         joined=sorted(
             db.sql(
                 """SELECT e.label, unnest(r.resources) FROM entity e
@@ -278,11 +282,15 @@ def test_sql_on_native_tables(service, monkeypatch):
             assert db.path == database
             tables = queries(db)
             # One merged table each, no tables per resource.
-            assert ("main", "relation") in tables["tables"] and ("main", "entity_term") in tables["tables"]
+            assert ("main", "relation") in tables["tables"] and ("main", "entity_term") in tables[
+                "tables"
+            ]
             assert {schema for schema, _ in tables["tables"]} == {"main"}
             assert ("main", "evidence_payloads") not in tables["tables"]
             assert tables["entities"] == [
-                ("O'Brien", ["alpha", "beta"]), ("TP53", ["alpha", "beta"]), ("caffeine", ["alpha", "beta"])
+                ("O'Brien", ["alpha", "beta"]),
+                ("TP53", ["alpha", "beta"]),
+                ("caffeine", ["alpha", "beta"]),
             ]
             assert tables["quoted"] == [("quote",)]
             assert tables["one"] == (2,)
@@ -299,9 +307,16 @@ def test_sql_on_native_tables(service, monkeypatch):
             ).fetchall()
             assert types == [("BASE TABLE",)]
             # The database format's indexes.
-            assert sorted(r[0] for r in db.sql("SELECT index_name FROM duckdb_indexes()").fetchall()) == [
-                "entity_annotation_n", "entity_evidence_n", "entity_key", "entity_n",
-                "ontology_edge_parent", "relation_evidence_n", "relation_n",
+            assert sorted(
+                r[0] for r in db.sql("SELECT index_name FROM duckdb_indexes()").fetchall()
+            ) == [
+                "entity_annotation_n",
+                "entity_evidence_n",
+                "entity_key",
+                "entity_n",
+                "ontology_edge_parent",
+                "relation_evidence_n",
+                "relation_n",
             ]
     # A new version and a new resource: the database is written anew.
     service.publish("alpha", "2.0")
@@ -408,7 +423,9 @@ def test_failed_download_installs_nothing(service):
     service.truncated.clear()
     service.init("beta")
     with connect(service.data) as db:
-        assert db.sql("SELECT count(DISTINCT r) FROM (SELECT unnest(resources) AS r FROM relation)").fetchone() == (2,)
+        assert db.sql(
+            "SELECT count(DISTINCT r) FROM (SELECT unnest(resources) AS r FROM relation)"
+        ).fetchone() == (2,)
 
 
 def test_missing_data_and_damaged_files(service, tmp_path):
@@ -446,7 +463,11 @@ def test_lifecycle(service):
     assert db.search("TP53").fetchall()
     db.close()
     db.close()
-    for use in (lambda: db.sql("SELECT 1"), lambda: db.entity(key("P04637")), lambda: db.search("TP53")):
+    for use in (
+        lambda: db.sql("SELECT 1"),
+        lambda: db.entity(key("P04637")),
+        lambda: db.search("TP53"),
+    ):
         with pytest.raises(ClientError, match="closed"):
             use()
     with pytest.raises(duckdb.Error):
@@ -512,10 +533,17 @@ def api_search(api, query, **filters):
     """The API's search in the client's columns."""
     found = api.search_entities_api(query, filters=filters, limit=20)["entities"]
     return [
-        (e["entityPk"], e.get("label"), e.get("entityType"),
-         getattr(e.get("canonicalIdentifierType"), "value", e.get("canonicalIdentifierType")),
-         e.get("canonicalIdentifier"), e.get("taxonomyId"), e.get("relationCount"),
-         e.get("referenceEntityKey"), e.get("geneReferenceKeys") or [])
+        (
+            e["entityPk"],
+            e.get("label"),
+            e.get("entityType"),
+            getattr(e.get("canonicalIdentifierType"), "value", e.get("canonicalIdentifierType")),
+            e.get("canonicalIdentifier"),
+            e.get("taxonomyId"),
+            e.get("relationCount"),
+            e.get("referenceEntityKey"),
+            e.get("geneReferenceKeys") or [],
+        )
         for e in found
     ]
 
@@ -562,10 +590,18 @@ def test_prebuilt_queries_match_the_engine(service):
                 assert actual.schema.names == expected.schema.names, filters
                 assert canonical(actual) == canonical(expected), filters
             for query, filters in [
-                ("TP53", {}), ("tp", {}), ("caffeine", {}), ("CHEBI:27732", {}),
-                ("uniprot:P04637", {}), ("11998", {}), ("brien", {}), ("", {}),
-                (key("P04637"), {}), ("TP53", {"sources": ["beta"]}),
-                ("TP53", {"entity_types": ["protein"]}), ("TP53", {"taxonomy_ids": ["9606"]}),
+                ("TP53", {}),
+                ("tp", {}),
+                ("caffeine", {}),
+                ("CHEBI:27732", {}),
+                ("uniprot:P04637", {}),
+                ("11998", {}),
+                ("brien", {}),
+                ("", {}),
+                (key("P04637"), {}),
+                ("TP53", {"sources": ["beta"]}),
+                ("TP53", {"entity_types": ["protein"]}),
+                ("TP53", {"taxonomy_ids": ["9606"]}),
             ]:
                 got = [tuple(row) for row in db.search(query, **filters).fetchall()]
                 assert got == api_search(api, query, **filters), (query, filters)
@@ -586,9 +622,11 @@ def test_api_mode_answers_like_local_mode(service):
     serve_newest(service.data, memory_limit="1GB", threads=1)
     engine = ReleaseQueries(service.data)
     try:
-        with TestClient(create_app(queries=engine)) as http, connect(service.data) as local, connect(
-            mode="api", api_url="http://testserver", http_client=http
-        ) as remote:
+        with (
+            TestClient(create_app(queries=engine)) as http,
+            connect(service.data) as local,
+            connect(mode="api", api_url="http://testserver", http_client=http) as remote,
+        ):
             assert (local.mode, remote.mode) == ("local", "api")
             for filters in [
                 {"entity_ids": ["TP53"]},
@@ -606,9 +644,18 @@ def test_api_mode_answers_like_local_mode(service):
                 got = remote.relations(entities, **rest).to_arrow_table()
                 assert got.schema.names == want.schema.names, filters
                 assert canonical(got) == canonical(want), filters
-            for query, filters in [("TP53", {}), ("tp", {}), ("caffeine", {}), ("", {}),
-                                   ("TP53", {"sources": ["beta"]}), ("TP53", {"entity_types": ["protein"]})]:
-                assert remote.search(query, **filters).fetchall() == local.search(query, **filters).fetchall()
+            for query, filters in [
+                ("TP53", {}),
+                ("tp", {}),
+                ("caffeine", {}),
+                ("", {}),
+                ("TP53", {"sources": ["beta"]}),
+                ("TP53", {"entity_types": ["protein"]}),
+            ]:
+                assert (
+                    remote.search(query, **filters).fetchall()
+                    == local.search(query, **filters).fetchall()
+                )
             for ident in ("P04637", "CHEBI:27732", "quote"):
                 assert remote.entity(key(ident)) == local.entity(key(ident)), ident
             assert remote.entity("0" * 64) is None
@@ -624,12 +671,14 @@ def test_api_mode_answers_like_local_mode(service):
 def write_taxonomy(path, name):
     path.parent.mkdir(parents=True, exist_ok=True)
     pq.write_table(
-        pa.table(dict(
-            taxon_id=["9606", "10090"],
-            current_taxon_id=["9606", "10090"],
-            scientific_name=["Homo sapiens", "Mus musculus"],
-            common_name=[name, "house mouse"],
-        )),
+        pa.table(
+            dict(
+                taxon_id=["9606", "10090"],
+                current_taxon_id=["9606", "10090"],
+                scientific_name=["Homo sapiens", "Mus musculus"],
+                common_name=[name, "house mouse"],
+            )
+        ),
         path,
     )
     return path
@@ -683,5 +732,3 @@ def test_shared_contract_is_up_to_date():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.main(check=True) == 0, "run packages/query/scripts/generate_contract.py"
-
-

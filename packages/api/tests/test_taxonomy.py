@@ -127,7 +127,9 @@ def test_release_names_entities_facets_and_cached_relations(tmp_path):
             assert hashlib.sha256(download.content).hexdigest() == reference["version"]
             assert len(download.content) == reference["size_bytes"]
             etag = download.headers["etag"]
-            again = client.get(f"/references/taxonomy?release={version}", headers={"If-None-Match": etag})
+            again = client.get(
+                f"/references/taxonomy?release={version}", headers={"If-None-Match": etag}
+            )
             assert again.status_code == 304
         assert client.get("/resources?shape=svelte&release=0").json()["references"] == {}
         assert client.get("/references/taxonomy?release=0").status_code == 404

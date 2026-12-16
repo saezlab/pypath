@@ -77,13 +77,19 @@ def test_model_transport_projects_each_gene_onto_the_cargo(tmp_path):
     from omnipath_resources.inputs_v2 import recon3d
 
     rows = [
-        ("reactions:0", recon3d.reactions_schema(
-            recon3d_row("GLCt1", "glc__D:e:1", "glc__D:c:1", ["6513", "6514"], "SBO:0000185")
-        )),
+        (
+            "reactions:0",
+            recon3d.reactions_schema(
+                recon3d_row("GLCt1", "glc__D:e:1", "glc__D:c:1", ["6513", "6514"], "SBO:0000185")
+            ),
+        ),
         # Same compartment on both sides: a conversion, nothing moved.
-        ("reactions:1", recon3d.reactions_schema(
-            recon3d_row("HEX1", "glc__D:c:1", "glc__D:c:1", ["3098"], "SBO:0000176")
-        )),
+        (
+            "reactions:1",
+            recon3d.reactions_schema(
+                recon3d_row("HEX1", "glc__D:c:1", "glc__D:c:1", ["3098"], "SBO:0000176")
+            ),
+        ),
     ]
     tables = build(tmp_path, {"reactions": rows})
     assert transports(tables) == {
@@ -92,9 +98,7 @@ def test_model_transport_projects_each_gene_onto_the_cargo(tmp_path):
     }
     projected = [e for e in tables["relation_evidence"] if e["dataset"] == TRANSPORT_DATASET]
     assert {e["row_id"] for e in projected} == {"reactions:0"}
-    types_ = {
-        a["value"] for a in tables["entity_annotation"] if a["term"] == "type"
-    }
+    types_ = {a["value"] for a in tables["entity_annotation"] if a["term"] == "type"}
     assert types_ == {"SBO:0000185", "SBO:0000176"}
 
 
@@ -108,7 +112,10 @@ def test_compartments_keep_resolved_variants_of_a_reaction_apart(tmp_path):
             ],
             "membership": [
                 {
-                    "member": {"type": "small_molecule", "identifiers": [{"type": "chebi", "value": "4167"}]},
+                    "member": {
+                        "type": "small_molecule",
+                        "identifiers": [{"type": "chebi", "value": "4167"}],
+                    },
                     "predicate": predicate,
                     "annotations": [{"term": "anatomical_context_qualifier", "value": place}],
                 }
@@ -120,10 +127,28 @@ def test_compartments_keep_resolved_variants_of_a_reaction_apart(tmp_path):
         tmp_path,
         {
             "reactions": [
-                ("reactions:0", reaction([EXTRACELLULAR, CYTOSOL], [("has_input", EXTRACELLULAR), ("has_output", CYTOSOL)])),
-                ("reactions:1", reaction(["GO:0005739", CYTOSOL], [("has_input", CYTOSOL), ("has_output", "GO:0005739")])),
+                (
+                    "reactions:0",
+                    reaction(
+                        [EXTRACELLULAR, CYTOSOL],
+                        [("has_input", EXTRACELLULAR), ("has_output", CYTOSOL)],
+                    ),
+                ),
+                (
+                    "reactions:1",
+                    reaction(
+                        ["GO:0005739", CYTOSOL],
+                        [("has_input", CYTOSOL), ("has_output", "GO:0005739")],
+                    ),
+                ),
                 # Uptake and efflux across one membrane are one reaction.
-                ("reactions:2", reaction([CYTOSOL, EXTRACELLULAR], [("has_input", CYTOSOL), ("has_output", EXTRACELLULAR)])),
+                (
+                    "reactions:2",
+                    reaction(
+                        [CYTOSOL, EXTRACELLULAR],
+                        [("has_input", CYTOSOL), ("has_output", EXTRACELLULAR)],
+                    ),
+                ),
             ]
         },
     )
@@ -168,9 +193,12 @@ def test_rhea_lists_each_equation_term_with_its_own_side():
     assert (roles[0], sides[0]) == ("reactant", "out")
     assert (roles[3], sides[3]) == ("product", "in")
     assert sides[4:] == ["", "", ""]
-    assert _participant_fields("2 H2O2 = O2 + 2 H2O", ["a", "b", "c"], ["", "", ""])[
-        "participant_stoichiometry"
-    ] == "2||1||2"
+    assert (
+        _participant_fields("2 H2O2 = O2 + 2 H2O", ["a", "b", "c"], ["", "", ""])[
+            "participant_stoichiometry"
+        ]
+        == "2||1||2"
+    )
 
 
 def test_catalysis_stated_apart_pairs_with_its_own_source_reaction(tmp_path):
@@ -187,7 +215,10 @@ def test_catalysis_stated_apart_pairs_with_its_own_source_reaction(tmp_path):
             ],
             "membership": [
                 {
-                    "member": {"type": "small_molecule", "identifiers": [{"type": "chebi", "value": cargo}]},
+                    "member": {
+                        "type": "small_molecule",
+                        "identifiers": [{"type": "chebi", "value": cargo}],
+                    },
                     "predicate": predicate,
                     "annotations": [{"term": "anatomical_context_qualifier", "value": place}],
                 }
@@ -213,12 +244,21 @@ def test_catalysis_stated_apart_pairs_with_its_own_source_reaction(tmp_path):
     tables = build(
         tmp_path,
         {
-            "reactions": [("reactions:0", reaction("R-HSA-1", "4167")), ("reactions:1", reaction("R-HSA-2", "28757"))],
-            "controls": [("controls:0", catalysis("R-HSA-1", "P11166")), ("controls:1", catalysis("R-HSA-2", "P22732"))],
+            "reactions": [
+                ("reactions:0", reaction("R-HSA-1", "4167")),
+                ("reactions:1", reaction("R-HSA-2", "28757")),
+            ],
+            "controls": [
+                ("controls:0", catalysis("R-HSA-1", "P11166")),
+                ("controls:1", catalysis("R-HSA-2", "P22732")),
+            ],
         },
     )
     assert len([e for e in tables["entity"] if e["entity_type"] == "molecular_activity"]) == 1
-    assert {(s, o) for s, o, *_ in transports(tables)} == {("P11166", "CHEBI:4167"), ("P22732", "CHEBI:28757")}
+    assert {(s, o) for s, o, *_ in transports(tables)} == {
+        ("P11166", "CHEBI:4167"),
+        ("P22732", "CHEBI:28757"),
+    }
 
 
 def test_pathwaycommons_transport_needs_a_catalysis_mediator():
@@ -238,7 +278,9 @@ def test_pathwaycommons_transport_needs_a_catalysis_mediator():
 
     def qualifiers(row):
         return {
-            str(a.term.name if hasattr(a.term, "name") else a.term): str(getattr(a.value, "text", a.value))
+            str(a.term.name if hasattr(a.term, "name") else a.term): str(
+                getattr(a.value, "text", a.value)
+            )
             for a in pc.map_interaction(row).annotations
             if "qualifier" in str(getattr(a.term, "name", a.term))
         }

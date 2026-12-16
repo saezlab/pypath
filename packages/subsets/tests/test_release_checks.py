@@ -95,19 +95,30 @@ def test_a_membership_in_the_table_twice_is_refused(built, tmp_path):
     assert "no_duplicates" in errors(run(built, table))
 
 
-@pytest.mark.parametrize("column", ["metabolite_label", "set_type", "provenance_source", "build_id"])
+@pytest.mark.parametrize(
+    "column", ["metabolite_label", "set_type", "provenance_source", "build_id"]
+)
 def test_a_row_without_a_mandatory_field_is_refused(built, tmp_path, column):
-    table = corrupted(built, tmp_path, MEMBERSHIP, f"UPDATE t SET {column} = NULL WHERE resource = 'Reactome'")
+    table = corrupted(
+        built, tmp_path, MEMBERSHIP, f"UPDATE t SET {column} = NULL WHERE resource = 'Reactome'"
+    )
     assert "mandatory_fields" in errors(run(built, table))
 
 
 def test_a_set_type_that_is_not_the_resources_is_refused(built, tmp_path):
-    table = corrupted(built, tmp_path, MEMBERSHIP, "UPDATE t SET set_type = 'disease' WHERE resource = 'Reactome'")
+    table = corrupted(
+        built, tmp_path, MEMBERSHIP, "UPDATE t SET set_type = 'disease' WHERE resource = 'Reactome'"
+    )
     assert "set_types" in errors(run(built, table))
 
 
 def test_a_set_size_that_is_not_the_sets_population_is_refused(built, tmp_path):
-    table = corrupted(built, tmp_path, MEMBERSHIP, "UPDATE t SET set_size = set_size + 1 WHERE resource = 'Reactome'")
+    table = corrupted(
+        built,
+        tmp_path,
+        MEMBERSHIP,
+        "UPDATE t SET set_size = set_size + 1 WHERE resource = 'Reactome'",
+    )
     assert "set_size" in errors(run(built, table))
 
 
@@ -117,32 +128,56 @@ def test_a_build_stamp_of_another_release_is_refused(built, tmp_path):
 
 
 def test_a_set_that_reactome_does_not_name_is_refused(built, tmp_path):
-    table = corrupted(built, tmp_path, MEMBERSHIP, "UPDATE t SET set_label = NULL WHERE resource = 'Reactome'")
+    table = corrupted(
+        built, tmp_path, MEMBERSHIP, "UPDATE t SET set_label = NULL WHERE resource = 'Reactome'"
+    )
     assert "set_labels" in errors(run(built, table))
 
 
 def test_a_classyfire_set_that_is_not_a_chemont_term_is_refused(built, tmp_path):
-    table = corrupted(built, tmp_path, MEMBERSHIP, "UPDATE t SET set_source_id = 'OMIM:1' WHERE resource = 'ClassyFire' AND set_source_id = 'CHEMONTID:L'")
+    table = corrupted(
+        built,
+        tmp_path,
+        MEMBERSHIP,
+        "UPDATE t SET set_source_id = 'OMIM:1' WHERE resource = 'ClassyFire' AND set_source_id = 'CHEMONTID:L'",
+    )
     assert "chemont_prefix" in errors(run(built, table))
 
 
 def test_a_macdb_set_id_without_its_prefix_is_refused(built, tmp_path):
-    table = corrupted(built, tmp_path, MEMBERSHIP, "UPDATE t SET set_source_id = replace(set_source_id, 'MACDB:', '') WHERE resource = 'MACdb'")
+    table = corrupted(
+        built,
+        tmp_path,
+        MEMBERSHIP,
+        "UPDATE t SET set_source_id = replace(set_source_id, 'MACDB:', '') WHERE resource = 'MACdb'",
+    )
     assert "macdb_prefix" in errors(run(built, table))
 
 
 def test_an_organism_on_a_kegg_reference_map_is_refused(built, tmp_path):
-    table = corrupted(built, tmp_path, MEMBERSHIP, "UPDATE t SET organism = 10090 WHERE set_source_id = 'rn00010'")
+    table = corrupted(
+        built, tmp_path, MEMBERSHIP, "UPDATE t SET organism = 10090 WHERE set_source_id = 'rn00010'"
+    )
     assert "organism" in errors(run(built, table))
 
 
 def test_an_overview_map_that_is_not_marked_as_one_is_refused(built, tmp_path):
-    table = corrupted(built, tmp_path, MEMBERSHIP, "UPDATE t SET set_sub_type = 'metabolic_map' WHERE set_source_id = 'rn01100'")
+    table = corrupted(
+        built,
+        tmp_path,
+        MEMBERSHIP,
+        "UPDATE t SET set_sub_type = 'metabolic_map' WHERE set_source_id = 'rn01100'",
+    )
     assert "overview_maps" in errors(run(built, table))
 
 
 def test_a_pathway_marked_as_an_overview_map_is_refused(built, tmp_path):
-    table = corrupted(built, tmp_path, MEMBERSHIP, "UPDATE t SET set_sub_type = 'overview_map' WHERE set_source_id = 'rn00010'")
+    table = corrupted(
+        built,
+        tmp_path,
+        MEMBERSHIP,
+        "UPDATE t SET set_sub_type = 'overview_map' WHERE set_source_id = 'rn00010'",
+    )
     assert "overview_maps" in errors(run(built, table))
 
 
@@ -157,12 +192,22 @@ def test_a_structure_flag_that_contradicts_the_identifiers_is_refused(built, tmp
 
 
 def test_a_metabolite_the_release_does_not_have_is_refused(built, tmp_path, release_connection):
-    table = corrupted(built, tmp_path, MEMBERSHIP, "UPDATE t SET metabolite_entity_key = 'nowhere' WHERE metabolite_entity_key = 'chemical_b'")
+    table = corrupted(
+        built,
+        tmp_path,
+        MEMBERSHIP,
+        "UPDATE t SET metabolite_entity_key = 'nowhere' WHERE metabolite_entity_key = 'chemical_b'",
+    )
     assert "canonical_entity" in errors(run(built, table, release_connection))
 
 
 def test_a_member_that_is_not_a_chemical_is_refused(built, tmp_path, release_connection):
-    table = corrupted(built, tmp_path, MEMBERSHIP, "UPDATE t SET metabolite_entity_key = 'protein' WHERE metabolite_entity_key = 'chemical_b'")
+    table = corrupted(
+        built,
+        tmp_path,
+        MEMBERSHIP,
+        "UPDATE t SET metabolite_entity_key = 'protein' WHERE metabolite_entity_key = 'chemical_b'",
+    )
     assert "canonical_entity" in errors(run(built, table, release_connection))
 
 
@@ -218,7 +263,9 @@ def test_healthy_exclusion_tables_pass(built, exclusion):
 
 def test_a_class_outside_the_vocabulary_is_refused(built, exclusion):
     members, report, con = exclusion
-    alter(con, members, "m", "UPDATE m SET exclusion_class = 'lipids' WHERE exclusion_class = 'ions'")
+    alter(
+        con, members, "m", "UPDATE m SET exclusion_class = 'lipids' WHERE exclusion_class = 'ions'"
+    )
     assert "classes" in errors(run_exclusion(built, members, report))
 
 
@@ -236,7 +283,12 @@ def test_an_entity_listed_twice_in_a_class_by_one_source_is_refused(built, exclu
 
 def test_a_structure_key_row_without_its_member_is_refused(built, exclusion):
     members, report, con = exclusion
-    alter(con, members, "m", "UPDATE m SET match_kind = 'structure_key' WHERE exclusion_class = 'ions'")
+    alter(
+        con,
+        members,
+        "m",
+        "UPDATE m SET match_kind = 'structure_key' WHERE exclusion_class = 'ions'",
+    )
     assert "structure_key_members" in errors(run_exclusion(built, members, report))
 
 
@@ -248,7 +300,12 @@ def test_a_class_without_a_size_row_in_the_report_is_refused(built, exclusion):
 
 def test_a_class_size_the_members_do_not_have_is_refused(built, exclusion):
     members, report, con = exclusion
-    alter(con, report, "r", "UPDATE r SET resolved = resolved + 5 WHERE kind = 'class_size' AND exclusion_class = 'ions'")
+    alter(
+        con,
+        report,
+        "r",
+        "UPDATE r SET resolved = resolved + 5 WHERE kind = 'class_size' AND exclusion_class = 'ions'",
+    )
     assert "report_classes" in errors(run_exclusion(built, members, report))
 
 

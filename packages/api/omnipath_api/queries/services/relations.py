@@ -24,8 +24,11 @@ class RelationsQueries:
 
         started = time.perf_counter()
         params = {
-            **relation_params(filters), "limit": int(limit), "offset": int(offset),
-            "details": bool(include_details), "records": True,
+            **relation_params(filters),
+            "limit": int(limit),
+            "offset": int(offset),
+            "details": bool(include_details),
+            "records": True,
         }
         result = json.loads(self.run_query("relation_page", params, resources))
         return {

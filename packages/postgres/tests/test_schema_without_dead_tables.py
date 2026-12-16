@@ -37,7 +37,9 @@ def tables(postgres_dsn):
         finally:
             connection.rollback()
             with connection.cursor() as cur:
-                cur.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(schema)))
+                cur.execute(
+                    sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(schema))
+                )
             connection.commit()
 
 
@@ -51,4 +53,9 @@ def test_the_record_of_resolution_conflicts_stays(tables):
 
 
 def test_the_tables_the_loader_fills_are_still_there(tables):
-    assert {"entity", "relation_evidence", "identifier_evidence", "vocab_relation_predicate"} <= tables
+    assert {
+        "entity",
+        "relation_evidence",
+        "identifier_evidence",
+        "vocab_relation_predicate",
+    } <= tables

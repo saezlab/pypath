@@ -385,7 +385,8 @@ def seed(exclusion_class, namespace, identifier):
 def resolved(release, *wanted):
     cur = cursor_of(release)
     return {
-        (r.seed.namespace, r.seed.identifier): r for r in exclusion_shim.resolve_seeds(cur, list(wanted))
+        (r.seed.namespace, r.seed.identifier): r
+        for r in exclusion_shim.resolve_seeds(cur, list(wanted))
     }
 
 

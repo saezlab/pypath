@@ -164,7 +164,13 @@ def test_the_metabolite_is_named_and_found_by_the_identifiers_the_release_holds(
     build_served_database(root, "1", keep=None, memory_limit="1GB", threads=1)
     engine = ReleaseQueries(root)
     with TestClient(create_app(queries=engine)) as http:
-        for name in ("HMDB0000538", "hmdb00538", "CHEBI:30616", "C00002", "ZKHQWZAMYRWXGA-KQYNXXCUSA-J"):
+        for name in (
+            "HMDB0000538",
+            "hmdb00538",
+            "CHEBI:30616",
+            "C00002",
+            "ZKHQWZAMYRWXGA-KQYNXXCUSA-J",
+        ):
             found = rows(http, entity=name)
             assert {r["entity"] for r in found} == {atp}, name
         row = rows(http, entity="C00002", exclusion_class="cofactors")[0]

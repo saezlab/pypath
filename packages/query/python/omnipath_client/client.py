@@ -90,27 +90,23 @@ def release_database(database: str | Path, release: str | None = None) -> Path:
     path = Path(database).expanduser()
 
     if path.is_dir():
-
-        if not release or release == 'latest':
-
+        if not release or release == "latest":
             raise ClientError(
-                f'{path} is a data root: name the release, '
-                'e.g. release = \'2026.11.27\'',
+                f"{path} is a data root: name the release, e.g. release = '2026.11.27'",
             )
 
-        path = path / 'serving' / f'{release}.duckdb'
+        path = path / "serving" / f"{release}.duckdb"
 
     if not path.is_file():
-
-        raise ClientError(f'No release database at {path}')
+        raise ClientError(f"No release database at {path}")
 
     return path
 
 
 def _release_info(
-        connection: duckdb.DuckDBPyConnection,
-        path: Path,
-        release: str | None,
+    connection: duckdb.DuckDBPyConnection,
+    path: Path,
+    release: str | None,
 ) -> str:
     """
     The release of a release database, after checking that this client reads it.
@@ -120,27 +116,23 @@ def _release_info(
     """
 
     try:
-
-        (found, database_format, layer), = connection.execute(
-            'SELECT release, database_format, query_layer FROM database_info',
+        ((found, database_format, layer),) = connection.execute(
+            "SELECT release, database_format, query_layer FROM database_info",
         ).fetchall()
 
     except (duckdb.Error, ValueError) as exc:
-
-        raise ClientError(f'{path} is not an OmniPath release database') from exc
+        raise ClientError(f"{path} is not an OmniPath release database") from exc
 
     if database_format != DATABASE_FORMAT or layer != QUERY_LAYER:
-
         raise ClientError(
-            f'{path} (release {found}) has database format {database_format} and '
-            f'query layer {layer}; this client reads format {DATABASE_FORMAT}, '
-            f'query layer {QUERY_LAYER}. Use the client of the commit that built '
-            'it, or a database built by this one.',
+            f"{path} (release {found}) has database format {database_format} and "
+            f"query layer {layer}; this client reads format {DATABASE_FORMAT}, "
+            f"query layer {QUERY_LAYER}. Use the client of the commit that built "
+            "it, or a database built by this one.",
         )
 
-    if release and release != 'latest' and release != found:
-
-        raise ClientError(f'{path} holds release {found}, not {release}')
+    if release and release != "latest" and release != found:
+        raise ClientError(f"{path} holds release {found}, not {release}")
 
     return found
 
@@ -153,22 +145,18 @@ def _temp_directory(temp_directory: str | Path | None) -> Path:
     """
 
     path = Path(
-        temp_directory or
-        Path(tempfile.gettempdir()) / f'omnipath-duckdb-{getpass.getuser()}'
+        temp_directory or Path(tempfile.gettempdir()) / f"omnipath-duckdb-{getpass.getuser()}"
     ).expanduser()
-    path.mkdir(parents = True, exist_ok = True)
+    path.mkdir(parents=True, exist_ok=True)
 
     return path
 
 
 def _sha256(path: Path) -> str:
-
     digest = hashlib.sha256()
 
-    with path.open('rb') as stream:
-
+    with path.open("rb") as stream:
         while chunk := stream.read(1 << 24):
-
             digest.update(chunk)
 
     return digest.hexdigest()
@@ -180,17 +168,11 @@ def _listed(value: Any) -> list[str]:
     """
 
     if value is None:
-
         return []
 
     values = [value] if isinstance(value, str) else list(value)
 
-    return [
-        part.strip()
-        for item in values
-        for part in str(item).split(',')
-        if part.strip()
-    ]
+    return [part.strip() for item in values for part in str(item).split(",") if part.strip()]
 
 
 class Client:
@@ -222,10 +204,8 @@ class Client:
         self._parameters: dict[str, list[str]] = {}
 
         if database is not None:
-
             if data_dir is not None:
-
-                raise ValueError('Give data_dir or database, not both')
+                raise ValueError("Give data_dir or database, not both")
 
             self.data_dir = None
             self.path = release_database(database, release)
@@ -233,22 +213,20 @@ class Client:
             self._connection = self._open(memory_limit, threads)
 
             try:
-
                 self._release = _release_info(self._connection, self.path, release)
                 self._catalog = {
                     resource_id: {
-                        'resource_id': resource_id,
-                        'version': version,
-                        'has_evidence': has_evidence,
+                        "resource_id": resource_id,
+                        "version": version,
+                        "has_evidence": has_evidence,
                     }
                     for resource_id, version, has_evidence in self._connection.execute(
-                        'SELECT resource_id, version, has_evidence '
-                        'FROM resources ORDER BY resource_id',
+                        "SELECT resource_id, version, has_evidence "
+                        "FROM resources ORDER BY resource_id",
                     ).fetchall()
                 }
 
             except BaseException:
-
                 self._connection.close()
                 raise
 
@@ -280,9 +258,9 @@ class Client:
         self._connection = self._open(memory_limit, threads)
 
     def _open(
-            self,
-            memory_limit: str | None,
-            threads: int | None,
+        self,
+        memory_limit: str | None,
+        threads: int | None,
     ) -> duckdb.DuckDBPyConnection:
         """
         The database at ``self.path``, read-only, with this client's settings.
@@ -291,23 +269,19 @@ class Client:
         config = {}
 
         if self._temp_directory is not None:
+            config["temp_directory"] = str(self._temp_directory)
 
-            config['temp_directory'] = str(self._temp_directory)
-
-        connection = duckdb.connect(str(self.path), read_only = True, config = config)
+        connection = duckdb.connect(str(self.path), read_only=True, config=config)
 
         try:
-
-            connection.execute('SET memory_limit = ?', [memory_limit or '2GB'])
+            connection.execute("SET memory_limit = ?", [memory_limit or "2GB"])
 
             if threads is not None:
-
-                connection.execute('SET threads = ?', [threads])
+                connection.execute("SET threads = ?", [threads])
 
             apply_settings(connection)
 
         except duckdb.Error:
-
             connection.close()
             raise
 
@@ -340,46 +314,46 @@ class Client:
 
         self._ensure_open()
         names = [
-            'release', 'built_at', 'built_by', 'database_format', 'query_layer',
+            "release",
+            "built_at",
+            "built_by",
+            "database_format",
+            "query_layer",
         ]
         # built_at as ISO 8601 text in UTC, as R gives it: a TIMESTAMPTZ value needs
         # pytz in Python and would be shown in the session's time zone, and R's DuckDB
         # has no ICU for AT TIME ZONE.
-        row, = self.connection.execute(
-            'SELECT release, strftime(make_timestamp(epoch_us(built_at)), '
-            '\'%Y-%m-%dT%H:%M:%S.%fZ\') AS built_at, '
-            'built_by, database_format, query_layer FROM database_info',
+        (row,) = self.connection.execute(
+            "SELECT release, strftime(make_timestamp(epoch_us(built_at)), "
+            "'%Y-%m-%dT%H:%M:%S.%fZ') AS built_at, "
+            "built_by, database_format, query_layer FROM database_info",
         ).fetchall()
         stat = self.path.stat()
         info = {
-            'path': str(self.path.resolve()),
+            "path": str(self.path.resolve()),
             **dict(zip(names, row)),
-            'size_bytes': stat.st_size,
-            'modified_at': stat.st_mtime,
-            'sha256': None,
-            'code_version': None,
+            "size_bytes": stat.st_size,
+            "modified_at": stat.st_mtime,
+            "sha256": None,
+            "code_version": None,
         }
-        record = self.path.with_suffix('.json')
+        record = self.path.with_suffix(".json")
 
         if self.data_dir is None and record.is_file():
-
             recorded = json.loads(record.read_text())
-            info['sha256'] = recorded.get('sha256')
-            info['code_version'] = recorded.get('code_version')
+            info["sha256"] = recorded.get("sha256")
+            info["code_version"] = recorded.get("code_version")
 
         if verify:
-
             actual = _sha256(self.path)
 
-            if info['sha256'] and actual != info['sha256']:
-
+            if info["sha256"] and actual != info["sha256"]:
                 raise ClientError(
-                    f'{self.path} has sha256 {actual}; '
-                    f'its build recorded {info["sha256"]}',
+                    f"{self.path} has sha256 {actual}; its build recorded {info['sha256']}",
                 )
 
-            info['sha256'] = actual
-            info['sha256_verified'] = True
+            info["sha256"] = actual
+            info["sha256_verified"] = True
 
         return info
 
@@ -457,7 +431,9 @@ class Client:
                     raise ValueError(message.removeprefix("invalid: ")) from None
         return values
 
-    def _call(self, macro: str, positional: list[Any], named: dict[str, Any]) -> duckdb.DuckDBPyRelation:
+    def _call(
+        self, macro: str, positional: list[Any], named: dict[str, Any]
+    ) -> duckdb.DuckDBPyRelation:
         arguments = [_literal(value) for value in positional] + [
             f"{name} := {_literal(value)}" for name, value in named.items()
         ]
@@ -524,17 +500,17 @@ class Client:
 
         values = self._subset_filters(_METSIGDB_FILTERS, filters)
         name, params, also = metsigdb_contract.memberships_query(
-            entity = _listed(values.pop('entity', None)),
-            metabolite_structure_key = _listed(
-                values.pop('metabolite_structure_key', None),
+            entity=_listed(values.pop("entity", None)),
+            metabolite_structure_key=_listed(
+                values.pop("metabolite_structure_key", None),
             ),
-            exclude_metabolites = _listed(values.pop('exclude_metabolites', None)),
-            fields = _listed(values.pop('fields', None)),
-            group = bool(values.pop('group', False)),
+            exclude_metabolites=_listed(values.pop("exclude_metabolites", None)),
+            fields=_listed(values.pop("fields", None)),
+            group=bool(values.pop("group", False)),
             **values,
         )
 
-        return self._subset_query('metsigdb', name, params, also)
+        return self._subset_query("metsigdb", name, params, also)
 
     def metsigdb_sets(self, **filters: Any) -> dict[str, Any]:
         """
@@ -546,13 +522,13 @@ class Client:
         values = self._subset_filters(_METSIGDB_SET_FILTERS, filters)
         name, params = metsigdb_contract.sets_query(**values)
 
-        return self._subset_query('metsigdb', name, params)
+        return self._subset_query("metsigdb", name, params)
 
     def _subset_filters(
-            self,
-            available: tuple[str, ...],
-            filters: dict[str, Any],
-            listed: tuple[str, ...] = ('resource', 'set_type', 'set_sub_type'),
+        self,
+        available: tuple[str, ...],
+        filters: dict[str, Any],
+        listed: tuple[str, ...] = ("resource", "set_type", "set_sub_type"),
     ) -> dict[str, Any]:
         """
         The filters as the contract's arguments: lists (the ``listed`` filters and
@@ -562,44 +538,37 @@ class Client:
         unknown = set(filters) - set(available)
 
         if unknown:
-
             raise TypeError(
-                f'Unknown filters: {sorted(unknown)}; available: {list(available)}',
+                f"Unknown filters: {sorted(unknown)}; available: {list(available)}",
             )
 
         values = {k: v for k, v in filters.items() if v is not None}
 
         for name in listed:
-
             values[name] = _listed(values.get(name))
 
-        if 'set' in available:
+        if "set" in available:
+            values["sets"] = _listed(values.pop("set", None))
 
-            values['sets'] = _listed(values.pop('set', None))
+        if "organism" in values:
+            values["organism"] = int(values["organism"])
 
-        if 'organism' in values:
-
-            values['organism'] = int(values['organism'])
-
-        for name in ('limit', 'offset'):
-
+        for name in ("limit", "offset"):
             if name in values:
-
                 values[name] = int(values[name])
 
-        if 'total' in values:
-
-            values['total'] = bool(values['total'])
+        if "total" in values:
+            values["total"] = bool(values["total"])
 
         return values
 
     def _subset_query(
-            self,
-            product: str,
-            name: str,
-            params: dict[str, Any],
-            also: tuple[str, ...] = (),
-            row_contract: int = metsigdb_contract.ROW_CONTRACT,
+        self,
+        product: str,
+        name: str,
+        params: dict[str, Any],
+        also: tuple[str, ...] = (),
+        row_contract: int = metsigdb_contract.ROW_CONTRACT,
     ) -> dict[str, Any]:
         """
         The JSON answer of a step file over a subset product of the release database.
@@ -613,37 +582,33 @@ class Client:
         tables = {
             row[0]
             for row in self.connection.execute(
-                'SELECT table_name FROM information_schema.tables',
+                "SELECT table_name FROM information_schema.tables",
             ).fetchall()
         }
         status = {}
 
-        if 'subset_info' in tables:
-
+        if "subset_info" in tables:
             status = dict(
                 self.connection.execute(
-                    'SELECT product, row_contract FROM subset_info',
+                    "SELECT product, row_contract FROM subset_info",
                 ).fetchall()
             )
 
         for needed in (product, *also):
-
             if needed not in status:
-
                 raise ClientError(
-                    f'No {needed} subset here: it is part of a release database '
-                    '(connect(database = ...)), not of an init() installation, '
-                    'or answered by the API (connect(mode = \'api\'))',
+                    f"No {needed} subset here: it is part of a release database "
+                    "(connect(database = ...)), not of an init() installation, "
+                    "or answered by the API (connect(mode = 'api'))",
                 )
 
         if status[product] != row_contract:
-
             raise ClientError(
-                f'The {product} subset here has row contract {status[product]}; '
-                f'this client reads {row_contract}',
+                f"The {product} subset here has row contract {status[product]}; "
+                f"this client reads {row_contract}",
             )
 
-        text = self.query(name, output = 'json', **params)
+        text = self.query(name, output="json", **params)
 
         return json.loads(text) if text else None
 
@@ -667,22 +632,22 @@ class Client:
         values = self._subset_filters(
             _EXCLUSION_FILTERS,
             filters,
-            listed = (
-                'exclusion_class',
-                'assignment_source',
-                'origin',
-                'match_kind',
-                'entity',
-                'fields',
+            listed=(
+                "exclusion_class",
+                "assignment_source",
+                "origin",
+                "match_kind",
+                "entity",
+                "fields",
             ),
         )
         name, params = metsigdb_contract.exclusion_query(**values)
 
         return self._subset_query(
-            'exclusion_metabolites',
+            "exclusion_metabolites",
             name,
             params,
-            row_contract = metsigdb_contract.EXCLUSION_ROW_CONTRACT,
+            row_contract=metsigdb_contract.EXCLUSION_ROW_CONTRACT,
         )
 
     def exclusion_metabolite_report(self, **filters: Any) -> dict[str, Any]:
@@ -697,15 +662,15 @@ class Client:
         values = self._subset_filters(
             _EXCLUSION_REPORT_FILTERS,
             filters,
-            listed = ('kind', 'exclusion_class'),
+            listed=("kind", "exclusion_class"),
         )
         name, params = metsigdb_contract.exclusion_report_query(**values)
 
         return self._subset_query(
-            'exclusion_metabolites',
+            "exclusion_metabolites",
             name,
             params,
-            row_contract = metsigdb_contract.EXCLUSION_ROW_CONTRACT,
+            row_contract=metsigdb_contract.EXCLUSION_ROW_CONTRACT,
         )
 
     def query(self, name: str, *, output: str = "table", **params: Any):
@@ -765,21 +730,18 @@ def connect(
     directory), and ``database_info()`` identifies the file.
     """
     if database is not None:
-
-        if mode not in (None, 'local'):
-
-            raise ValueError('A release database is read in local mode')
+        if mode not in (None, "local"):
+            raise ValueError("A release database is read in local mode")
 
         if data_dir is not None:
-
-            raise ValueError('Give data_dir or database, not both')
+            raise ValueError("Give data_dir or database, not both")
 
         return Client(
-            database = database,
-            release = release,
-            memory_limit = memory_limit,
-            threads = threads,
-            temp_directory = temp_directory,
+            database=database,
+            release=release,
+            memory_limit=memory_limit,
+            threads=threads,
+            temp_directory=temp_directory,
         )
 
     if mode is None:
@@ -789,14 +751,18 @@ def connect(
         if data_dir is not None:
             raise ValueError("API mode reads no data directory; use mode='local'")
         return ApiClient(
-            api_url, release=release, timeout=timeout, memory_limit=memory_limit or "2GB",
-            threads=threads, http_client=http_client,
+            api_url,
+            release=release,
+            timeout=timeout,
+            memory_limit=memory_limit or "2GB",
+            threads=threads,
+            http_client=http_client,
         )
     if mode != "local":
         raise ValueError("mode must be 'api' or 'local'")
     return Client(
         data_dir,
-        memory_limit = memory_limit,
-        threads = threads,
-        temp_directory = temp_directory,
+        memory_limit=memory_limit,
+        threads=threads,
+        temp_directory=temp_directory,
     )

@@ -264,7 +264,10 @@ def test_legacy_empty_scope_replays_published_rows_and_infers_current_zero_datas
 
     raw = {"transporter_uniprot": "P11166", "substrate_id": "CHEBI:4167", "tcid": "2.A.1.1.28"}
     directory, _ = published(
-        tmp_path, [payload("transports:8", json.dumps(raw), source="tcdb")], origins={}, source="tcdb"
+        tmp_path,
+        [payload("transports:8", json.dumps(raw), source="tcdb")],
+        origins={},
+        source="tcdb",
     )
     original = replay.read_input(directory)
     assert original["datasets"] == []

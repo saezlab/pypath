@@ -52,7 +52,9 @@ EACH_MAX = 64
 _STEP = re.compile(
     r"--\s*step:\s*(\w+)\s+AS\s+(table|list|value|rows)(?:\s+when\s+(.*?))?(\s+cache)?\s*$", re.I
 )
-_REPEAT = re.compile(r"--\s*repeat:\s*(\w+)\s*=\s*(.+?)\s+next\s+(.+?)\s+until\s+(\w+)\s+max\s+(\d+)\s*$", re.I)
+_REPEAT = re.compile(
+    r"--\s*repeat:\s*(\w+)\s*=\s*(.+?)\s+next\s+(.+?)\s+until\s+(\w+)\s+max\s+(\d+)\s*$", re.I
+)
 _TYPES = {"VARCHAR", "INTEGER", "BIGINT", "DOUBLE", "BOOLEAN", "JSON"}
 _INCLUDE = re.compile(r"\{\{\s*include:(\w+)\s+(\w+)\s*\}\}")
 
@@ -66,7 +68,9 @@ def fragment(name: str) -> str:
 
 
 def _uncommented(text: str) -> str:
-    return "\n".join(line for line in text.splitlines() if not line.strip().startswith("--")).strip()
+    return "\n".join(
+        line for line in text.splitlines() if not line.strip().startswith("--")
+    ).strip()
 
 
 def expand(sql: str, fragments: Callable[[str], str] = fragment) -> str:
@@ -183,7 +187,9 @@ def parse(text: str, name: str = "query", fragments: Callable[[str], str] = None
         if current is None:
             if m := re.match(r"--\s*query:\s*(\w+)", stripped):
                 name = m[1]
-            elif m := re.match(r"--\s*param:\s*(\w+)\s+([A-Z]+(?:\[\])?)(?:\s*=\s*(.+))?$", stripped):
+            elif m := re.match(
+                r"--\s*param:\s*(\w+)\s+([A-Z]+(?:\[\])?)(?:\s*=\s*(.+))?$", stripped
+            ):
                 if m[2].rstrip("[]") not in _TYPES:
                     raise SyntaxError(f"{name}: unknown type {m[2]}")
                 default = json.loads(m[3]) if m[3] is not None and m[3] != "NULL" else None
@@ -229,7 +235,11 @@ def literal(value: Any, type_: str | None = None) -> str:
         return f"NULL::{type_}" if type_ else "NULL"
     if type_ == "JSON":
         # JSON text as DuckDB returns it stays as it is; other values are encoded.
-        text = value if isinstance(value, str) else json.dumps(value, sort_keys=True, separators=(",", ":"))
+        text = (
+            value
+            if isinstance(value, str)
+            else json.dumps(value, sort_keys=True, separators=(",", ":"))
+        )
         return literal(text) + "::JSON"
     if isinstance(value, bool):
         return "true" if value else "false"
@@ -309,8 +319,9 @@ class Run:
             items = list(self.values.get(each[1]) or [])
             if 0 < len(items) <= EACH_MAX:
                 return " UNION ALL ".join(
-                    f"SELECT * FROM ({self.render(sql[:each.start()] + literal(v) + sql[each.end():])})"
-                    for v in items)
+                    f"SELECT * FROM ({self.render(sql[: each.start()] + literal(v) + sql[each.end() :])})"
+                    for v in items
+                )
 
         def replace(m):
             count, name, slice_, spread = m[1], m[2], m[3], m[4]
@@ -387,8 +398,10 @@ class Run:
             if step.name not in self.tables:
                 self.tables.append(step.name)
             if step.cache and self.cache is not None and not skip:
-                table = self.cache((self.scope, self.query.name, step.name, sql),
-                                   lambda: self.execute(sql).to_arrow_table())
+                table = self.cache(
+                    (self.scope, self.query.name, step.name, sql),
+                    lambda: self.execute(sql).to_arrow_table(),
+                )
                 self.con.register("__cached", table)
                 try:
                     self.execute(f"CREATE OR REPLACE TEMP TABLE {target} AS SELECT * FROM __cached")
@@ -404,7 +417,9 @@ class Run:
             return columns, cursor.fetchall(), str(cursor.description[0][1])
 
         if step.cache and self.cache is not None and not skip:
-            columns, rows, type_ = self.cache((self.scope, self.query.name, step.name, sql), compute)
+            columns, rows, type_ = self.cache(
+                (self.scope, self.query.name, step.name, sql), compute
+            )
         else:
             columns, rows, type_ = compute()
         # The column's type, so that an empty list or NULL is a typed literal later.
@@ -451,7 +466,9 @@ def prepare(con: duckdb.DuckDBPyConnection) -> None:
         for table, spec in CONTRACT.get("query_tables", {}).items():
             con.execute(f"CREATE OR REPLACE TEMP TABLE {table} ({', '.join(spec['columns'])})")
             if spec["rows"]:
-                values = ", ".join("(" + ", ".join(literal(v) for v in row) + ")" for row in spec["rows"])
+                values = ", ".join(
+                    "(" + ", ".join(literal(v) for v in row) + ")" for row in spec["rows"]
+                )
                 con.execute(f"INSERT INTO {table} VALUES {values}")
         con.execute(sql)
         con.execute(f"CREATE OR REPLACE TEMP MACRO {marker}() AS 1")

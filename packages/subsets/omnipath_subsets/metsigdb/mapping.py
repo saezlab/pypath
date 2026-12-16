@@ -24,6 +24,7 @@ CHEMICAL_ENTITY_TYPE = "chemical_entity"
 PATHWAY_ENTITY_TYPE = "pathway"
 CV_TERM_ENTITY_TYPE = "ontology_class"
 
+
 @dataclass(frozen=True)
 class ResourceRule:
     """How one v1 resource becomes MetSigDB memberships.

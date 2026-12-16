@@ -17,10 +17,23 @@ def relation_params(filters):
 
     f = normalize_filters(filters)
     lists = (
-        "reference_entity_keys", "sources", "predicates", "relation_categories", "taxonomy_ids",
-        "interaction_types", "entity_types", "partner_types", "signs", "object_aspect_qualifier",
-        "object_direction_qualifier", "causal_mechanism_qualifier", "protein_entity_keys",
-        "transcript_entity_keys", "isoform_identifiers", "scope_entity_ids", "metabolite_classes",
+        "reference_entity_keys",
+        "sources",
+        "predicates",
+        "relation_categories",
+        "taxonomy_ids",
+        "interaction_types",
+        "entity_types",
+        "partner_types",
+        "signs",
+        "object_aspect_qualifier",
+        "object_direction_qualifier",
+        "causal_mechanism_qualifier",
+        "protein_entity_keys",
+        "transcript_entity_keys",
+        "isoform_identifiers",
+        "scope_entity_ids",
+        "metabolite_classes",
     )
     params = {name: (list(f.get(name) or []) or None) for name in lists}
     tokens = list(f.get("entity_ids") or []) + list(f.get("entity_pks") or [])
@@ -36,7 +49,11 @@ def relation_params(filters):
     # Qualifier values as stored (Biolink enumerations); an unknown one is an error.
     from omnipath_core.biolink import annotation_value
 
-    for term in ("object_aspect_qualifier", "object_direction_qualifier", "causal_mechanism_qualifier"):
+    for term in (
+        "object_aspect_qualifier",
+        "object_direction_qualifier",
+        "causal_mechanism_qualifier",
+    ):
         if params[term] is not None:
             params[term] = [annotation_value(term, value) for value in params[term]]
     if params["signs"] is not None:

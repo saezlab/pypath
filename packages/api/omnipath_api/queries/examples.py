@@ -69,7 +69,9 @@ def get_examples(queries):
             pass
         except (OSError, ValueError):
             logger.warning("Cannot load example cache %s", target, exc_info=True)
-        found = [found for token in (EXAMPLES if infos else ()) if (found := _example(queries, token))]
+        found = [
+            found for token in (EXAMPLES if infos else ()) if (found := _example(queries, token))
+        ]
         found = list({item["entity"]["entityPk"]: item for item in found}.values())
         groups = []
         for group_key in dict.fromkeys(item["group_key"] for item in found):

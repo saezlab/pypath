@@ -1,6 +1,5 @@
 """The defaults of the database build: threads and memory from the machine."""
 
-
 import duckdb
 import pytest
 

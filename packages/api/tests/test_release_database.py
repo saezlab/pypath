@@ -74,9 +74,39 @@ def test_latest_is_the_newest_served_release_and_pruned_ones_answer_410(root):
 
 
 def test_cli_builds_and_prunes(root, capsys):
-    assert cli(["build-release-db", "1", "--data-root", str(root), "--threads", "1", "--memory-limit", "1GB"]) == 0
+    assert (
+        cli(
+            [
+                "build-release-db",
+                "1",
+                "--data-root",
+                str(root),
+                "--threads",
+                "1",
+                "--memory-limit",
+                "1GB",
+            ]
+        )
+        == 0
+    )
     assert json.loads(capsys.readouterr().out)["release"] == "1"
-    assert cli(["build-release-db", "2", "--data-root", str(root), "--threads", "1", "--memory-limit", "1GB", "--keep", "0"]) == 0
+    assert (
+        cli(
+            [
+                "build-release-db",
+                "2",
+                "--data-root",
+                str(root),
+                "--threads",
+                "1",
+                "--memory-limit",
+                "1GB",
+                "--keep",
+                "0",
+            ]
+        )
+        == 0
+    )
     capsys.readouterr()
     assert served_databases(root) == ["2", "1"]
     assert cli(["prune-release-dbs", "--data-root", str(root), "--keep", "1"]) == 0

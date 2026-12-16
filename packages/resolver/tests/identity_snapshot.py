@@ -94,7 +94,9 @@ def hub_records():
     rec("chebi", "CHEBI:16196", [
         ("name", "oleic acid"), ("goslin", "full_structure:FA 18:1(9Z)"), ("inchikey", FATTY),
     ])  # fmt: skip
-    rec("lipidmaps", "LMFA01030002", [("goslin", "full_structure:FA 18:1(9Z)"), ("inchikey", FATTY)])
+    rec(
+        "lipidmaps", "LMFA01030002", [("goslin", "full_structure:FA 18:1(9Z)"), ("inchikey", FATTY)]
+    )
     rec("chebi", "CHEBI:18050", [
         ("name", "L-glutamine"), ("goslin", "full_structure:FA 5:0;2NH2,5NH2;5oxo"), ("inchikey", AMINO),
     ])  # fmt: skip
@@ -113,7 +115,11 @@ def hub_records():
     )
     rec("lipidmaps", "LM2", [("systematic_name", "sys-name"), ("inchikey", SYSTEMATIC)])
     rec("chebi", "CHEBI:99999", [("name", "multi"), ("inchikey", TWO_A), ("inchikey", TWO_B)])
-    rec("pubchem", "P2", [("name", "points to two anchors"), ("inchikey", TWO_C), ("inchikey", TWO_D)])
+    rec(
+        "pubchem",
+        "P2",
+        [("name", "points to two anchors"), ("inchikey", TWO_C), ("inchikey", TWO_D)],
+    )
     rec("hmdb", "HMDB0088888", [("name", "second anchor holder"), ("inchikey", TWO_C)])
     rec("chebi", "CHEBI:80001", [("name", "NADH"), ("inchikey", NADH)])
     rec("chebi", "CHEBI:80002", [("name", "NADH(2-)"), ("inchikey", NADH_2)])
@@ -324,7 +330,14 @@ def build_snapshot(
     for hub, records in hubs.items():
         directory = root / "hubindex" / hub / "0123456789ab"
         write_hub_index(directory, hub, records)
-        build_hub_kv_dir(directory, id_shards=shards, rec_shards=shards, memory="256MB", threads=1, min_free_gib=0.01)
+        build_hub_kv_dir(
+            directory,
+            id_shards=shards,
+            rec_shards=shards,
+            memory="256MB",
+            threads=1,
+            min_free_gib=0.01,
+        )
         if v2_hubs == "all" or hub in v2_hubs:
             downgrade_to_v2(directory)
         # relative to the identity directory, except uniprot (absolute): both must resolve

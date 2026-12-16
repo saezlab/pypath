@@ -148,10 +148,21 @@ def protein_hubs():
     )
     # Several genes: the one whose symbol is the protein's gene name keeps it (C4A, not
     # C4B); a protein naming two of its three genes keeps all three.
-    for gene, symbol in (("720", "C4A"), ("721", "C4B"), ("1082", "CGB3"), ("93659", "CGB5"), ("94115", "CGB8")):
+    for gene, symbol in (
+        ("720", "C4A"),
+        ("721", "C4B"),
+        ("1082", "CGB3"),
+        ("93659", "CGB5"),
+        ("94115", "CGB8"),
+    ):
         entrez.record(gene, ("genesymbol", symbol), **human)
     uniprot.record(
-        "P0C0L4", ("uniprot", "P0C0L4"), ("genesymbol", "C4A"), ("entrez", "720"), ("entrez", "721"), **human
+        "P0C0L4",
+        ("uniprot", "P0C0L4"),
+        ("genesymbol", "C4A"),
+        ("entrez", "720"),
+        ("entrez", "721"),
+        **human,
     )
     uniprot.record(
         "P0DN86",

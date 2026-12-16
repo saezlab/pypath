@@ -203,7 +203,10 @@ def test_resolver_names_terms_cited_by_id_alone():
             entity_key="bare", entity_type="ontology_class", namespace="go", identifier="GO:0001675"
         ),
         "unknown": RawEntityObservation(
-            entity_key="unknown", entity_type="ontology_class", namespace="go", identifier="GO:9999999"
+            entity_key="unknown",
+            entity_type="ontology_class",
+            namespace="go",
+            identifier="GO:9999999",
         ),
     }
     results = matcher.targets(observations)

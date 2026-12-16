@@ -56,7 +56,12 @@ def _terms(lines: Iterable[str], prefix: str = ""):
     from omnipath_resources.inputs_v2.parsers.obo import parse_obo_text
 
     for term in parse_obo_text("\n".join(line.rstrip("\r\n") for line in lines)):
-        if term.get("id") and term["id"].startswith(prefix) and term.get("name") and not term.get("is_obsolete"):
+        if (
+            term.get("id")
+            and term["id"].startswith(prefix)
+            and term.get("name")
+            and not term.get("is_obsolete")
+        ):
             yield term["id"], term["name"], [alt for alt in term.get("alt_ids") or [] if ":" in alt]
 
 

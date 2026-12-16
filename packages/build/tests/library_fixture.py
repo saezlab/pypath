@@ -294,13 +294,29 @@ def _write_benchmark_hubs(hubs: Path) -> None:
         ("CHEBI:16958", BETA_ALANINE, "beta-alanine"),
     ):
         chebi += [
-            dict(source_type="chebi", source_id=term, hub_id=term, taxonomy_id="0", backend="chebi"),
-            dict(source_type="inchikey", source_id=key, hub_id=term, taxonomy_id="0", backend="chebi"),
+            dict(
+                source_type="chebi", source_id=term, hub_id=term, taxonomy_id="0", backend="chebi"
+            ),
+            dict(
+                source_type="inchikey", source_id=key, hub_id=term, taxonomy_id="0", backend="chebi"
+            ),
             dict(source_type="name", source_id=name, hub_id=term, taxonomy_id="0", backend="chebi"),
         ]
     chebi += [
-        dict(source_type="chebi", source_id="CHEBI:90000", hub_id="CHEBI:90000", taxonomy_id="0", backend="chebi"),
-        dict(source_type="name", source_id="L-alanine residue", hub_id="CHEBI:90000", taxonomy_id="0", backend="chebi"),
+        dict(
+            source_type="chebi",
+            source_id="CHEBI:90000",
+            hub_id="CHEBI:90000",
+            taxonomy_id="0",
+            backend="chebi",
+        ),
+        dict(
+            source_type="name",
+            source_id="L-alanine residue",
+            hub_id="CHEBI:90000",
+            taxonomy_id="0",
+            backend="chebi",
+        ),
     ]
     pq.write_table(pa.Table.from_pylist(chebi, schema=HUB_SCHEMA), hubs / "chebi.parquet")
 
@@ -310,7 +326,13 @@ def _write_benchmark_hubs(hubs: Path) -> None:
         ("Q01279", "EGFR_MOUSE", "Egfr", "13649", "10090"),
     ):
         uniprot += [
-            dict(source_type=ns, source_id=value, hub_id=accession, taxonomy_id=tax, backend="uniprot")
+            dict(
+                source_type=ns,
+                source_id=value,
+                hub_id=accession,
+                taxonomy_id=tax,
+                backend="uniprot",
+            )
             for ns, value, tax in (
                 ("uniprot", accession, taxon),
                 ("uniprot_entry", entry, "0"),
@@ -326,8 +348,20 @@ def _write_benchmark_hubs(hubs: Path) -> None:
         ("24329", "10116", "Egfr"),
     ):
         entrez += [
-            dict(source_type="entrez", source_id=gene, hub_id=gene, taxonomy_id=taxon, backend="gene2ensembl"),
-            dict(source_type="genesymbol", source_id=symbol, hub_id=gene, taxonomy_id=taxon, backend="gene2ensembl"),
+            dict(
+                source_type="entrez",
+                source_id=gene,
+                hub_id=gene,
+                taxonomy_id=taxon,
+                backend="gene2ensembl",
+            ),
+            dict(
+                source_type="genesymbol",
+                source_id=symbol,
+                hub_id=gene,
+                taxonomy_id=taxon,
+                backend="gene2ensembl",
+            ),
         ]
     pq.write_table(pa.Table.from_pylist(entrez, schema=HUB_SCHEMA), hubs / "entrez.parquet")
 

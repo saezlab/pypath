@@ -42,9 +42,7 @@ def schema(postgres_dsn):
 def add(connection, schema, name, *, checkout=("checkout", False), release=None):
     with connection.cursor() as cur:
         cur.execute(sql.SQL("SET search_path={},public").format(sql.Identifier(schema)))
-        cur.execute(
-            "INSERT INTO resources VALUES (%s, 1, 2, 3, 4, 5, %s, %s)", [name, *checkout]
-        )
+        cur.execute("INSERT INTO resources VALUES (%s, 1, 2, 3, 4, 5, %s, %s)", [name, *checkout])
         if release is not None:
             version, manifest = release
             cur.execute(
@@ -63,7 +61,9 @@ def manifest_resources(connection, schema):
 def software(commit, dirty=False):
     return {
         "provenance": {
-            "software": {"packages": {"omnipath-resources": {"git": {"commit": commit, "dirty": dirty}}}}
+            "software": {
+                "packages": {"omnipath-resources": {"git": {"commit": commit, "dirty": dirty}}}
+            }
         }
     }
 
@@ -120,9 +120,7 @@ def emitted(connection, schema):
     with connection.cursor() as cur:
         cur.execute(sql.SQL("SET search_path={},public").format(sql.Identifier(schema)))
         resources.emit_build_manifest(connection, schema=schema)
-        cur.execute(
-            sql.SQL("SELECT * FROM {}.build_manifest").format(sql.Identifier(schema))
-        )
+        cur.execute(sql.SQL("SELECT * FROM {}.build_manifest").format(sql.Identifier(schema)))
         names = [column.name for column in cur.description]
         return dict(zip(names, cur.fetchone()))
 
@@ -159,7 +157,9 @@ def capabilities(connection, schema):
 
 def test_lipid_naming_and_structure_keys_follow_what_the_pinned_builds_recorded(schema):
     connection, name = schema
-    add(connection, name, "swisslipids", release=("1", built_with(pygoslin="2.0.1", rdkit="2025.3")))
+    add(
+        connection, name, "swisslipids", release=("1", built_with(pygoslin="2.0.1", rdkit="2025.3"))
+    )
     found = capabilities(connection, name)
     for capability in ("lipid_nomenclature", "structure_key_computation"):
         assert found[capability]["available"] is True
@@ -196,7 +196,9 @@ def test_the_capabilities_do_not_read_the_utils_database():
 
 def test_the_manifest_stores_the_capabilities_it_found(schema):
     connection, name = schema
-    add(connection, name, "swisslipids", release=("1", built_with(pygoslin="2.0.1", rdkit="2025.3")))
+    add(
+        connection, name, "swisslipids", release=("1", built_with(pygoslin="2.0.1", rdkit="2025.3"))
+    )
     emitted(connection, name)
     with connection.cursor() as cur:
         cur.execute(

@@ -43,8 +43,12 @@ def r_available() -> bool:
     if not shutil.which("Rscript"):
         return False
     check = subprocess.run(
-        ["Rscript", "-e", "for (p in c('DBI','duckdb','httr2','jsonlite','pkgload','testthat')) "
-         "if (!requireNamespace(p, quietly = TRUE)) quit(status = 1)"],
+        [
+            "Rscript",
+            "-e",
+            "for (p in c('DBI','duckdb','httr2','jsonlite','pkgload','testthat')) "
+            "if (!requireNamespace(p, quietly = TRUE)) quit(status = 1)",
+        ],
         capture_output=True,
     )
     return check.returncode == 0
@@ -68,7 +72,8 @@ def python_answers(directory):
 
     with connect(directory) as db:
         search = [
-            db.search(q["query"], **q["filters"]).to_arrow_table().to_pylist() for q in QUESTIONS["search"]
+            db.search(q["query"], **q["filters"]).to_arrow_table().to_pylist()
+            for q in QUESTIONS["search"]
         ]
         relations = []
         for q in QUESTIONS["relations"]:
@@ -91,6 +96,7 @@ def from_r(answers):
 def same(python, r):
     assert python["query_layer"] == r["query_layer"]
     assert [clean(rows) for rows in python["search"]] == [clean(rows) for rows in r["search"]]
+
     def canonical(rows):
         return sorted(json.dumps(clean(row), sort_keys=True) for row in rows)
 
@@ -107,13 +113,25 @@ def test_r_and_python_share_directories_and_answers(service, tmp_path):  # noqa:
     database = service.data / "omnipath.duckdb"
     before = database.stat().st_ino
     run = subprocess.run(
-        ["Rscript", str(R_CLIENT / "tests" / "cross_language.R"), str(R_CLIENT), str(r_dir),
-         str(service.data), str(questions)],
-        capture_output=True, text=True, env={**os.environ, "R_LIBS_USER": os.environ.get(
-            "R_LIBS_USER", str(Path.home() / "Library" / "R" / "library-4.6"))},
+        [
+            "Rscript",
+            str(R_CLIENT / "tests" / "cross_language.R"),
+            str(R_CLIENT),
+            str(r_dir),
+            str(service.data),
+            str(questions),
+        ],
+        capture_output=True,
+        text=True,
+        env={
+            **os.environ,
+            "R_LIBS_USER": os.environ.get(
+                "R_LIBS_USER", str(Path.home() / "Library" / "R" / "library-4.6")
+            ),
+        },
     )
     assert run.returncode == 0, run.stderr[-3000:]
-    answers = json.loads(run.stdout[run.stdout.index('{"r"'):])
+    answers = json.loads(run.stdout[run.stdout.index('{"r"') :])
     # R read the Python client's database as it was.
     assert database.stat().st_ino == before
     python = python_answers(service.data)
@@ -130,9 +148,14 @@ def r_http_available() -> bool:
     """R's curl package loads (httr2 needs it for real requests; a CRAN binary built
     for another R fails to load)."""
     check = subprocess.run(
-        ["Rscript", "-e", "loadNamespace('curl')"], capture_output=True,
-        env={**os.environ, "R_LIBS_USER": os.environ.get(
-            "R_LIBS_USER", str(Path.home() / "Library" / "R" / "library-4.6"))},
+        ["Rscript", "-e", "loadNamespace('curl')"],
+        capture_output=True,
+        env={
+            **os.environ,
+            "R_LIBS_USER": os.environ.get(
+                "R_LIBS_USER", str(Path.home() / "Library" / "R" / "library-4.6")
+            ),
+        },
     )
     return check.returncode == 0
 
@@ -155,7 +178,9 @@ def test_r_api_mode_answers_like_local_mode(service, tmp_path):  # noqa: F811
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(queries=engine), host="127.0.0.1", port=port, log_level="warning"))
+    server = uvicorn.Server(
+        uvicorn.Config(create_app(queries=engine), host="127.0.0.1", port=port, log_level="warning")
+    )
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
     try:
@@ -166,19 +191,39 @@ def test_r_api_mode_answers_like_local_mode(service, tmp_path):  # noqa: F811
         questions = tmp_path / "questions.json"
         questions.write_text(json.dumps({**QUESTIONS, "api_url": f"http://127.0.0.1:{port}"}))
         run = subprocess.run(
-            ["Rscript", str(R_CLIENT / "tests" / "cross_language.R"), str(R_CLIENT), str(tmp_path / "r"),
-             str(service.data), str(questions)],
-            capture_output=True, text=True, env={**os.environ, "R_LIBS_USER": os.environ.get(
-                "R_LIBS_USER", str(Path.home() / "Library" / "R" / "library-4.6"))},
+            [
+                "Rscript",
+                str(R_CLIENT / "tests" / "cross_language.R"),
+                str(R_CLIENT),
+                str(tmp_path / "r"),
+                str(service.data),
+                str(questions),
+            ],
+            capture_output=True,
+            text=True,
+            env={
+                **os.environ,
+                "R_LIBS_USER": os.environ.get(
+                    "R_LIBS_USER", str(Path.home() / "Library" / "R" / "library-4.6")
+                ),
+            },
         )
         assert run.returncode == 0, run.stderr[-3000:]
-        answers = json.loads(run.stdout[run.stdout.index('{"r"'):])["api"]
+        answers = json.loads(run.stdout[run.stdout.index('{"r"') :])["api"]
         assert all(answers["entity_identical"]) and answers["sql_refused"]
         python = python_answers(service.data)
-        api = from_r({**answers, "entity": ["null"] * len(QUESTIONS["entity"]), "query_layer": python["query_layer"]})
+        api = from_r(
+            {
+                **answers,
+                "entity": ["null"] * len(QUESTIONS["entity"]),
+                "query_layer": python["query_layer"],
+            }
+        )
         assert [clean(rows) for rows in python["search"]] == [clean(rows) for rows in api["search"]]
+
         def canonical(rows):
             return sorted(json.dumps(clean(row), sort_keys=True) for row in rows)
+
         for p_rows, a_rows in zip(python["relations"], api["relations"]):
             assert canonical(json.loads(json.dumps(p_rows, default=str))) == canonical(a_rows)
     finally:

@@ -49,7 +49,8 @@ class QueryCache:
             value = compute()
             # JSON text (the step queries' answers) counts as it is, not escaped again
             size = (
-                len(value.encode()) if isinstance(value, str)
+                len(value.encode())
+                if isinstance(value, str)
                 else len(json.dumps(value, default=str).encode())
             )
             with self.lock:

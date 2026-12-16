@@ -46,7 +46,9 @@ _GLOBAL_IDS: dict[str, list[str]] = CONTRACT["global_ids"]
 # Changes with the contract or the query SQL: a database written by another client
 # version gets its query layer written again on connect.
 QUERY_LAYER = hashlib.sha256(
-    b"".join(_SQL.joinpath(name).read_bytes() for name in ["contract.json", *CONTRACT["macro_files"]])
+    b"".join(
+        _SQL.joinpath(name).read_bytes() for name in ["contract.json", *CONTRACT["macro_files"]]
+    )
 ).hexdigest()[:16]
 
 
@@ -92,9 +94,7 @@ class Source:
 
 
 def _state(sources: Iterable[Source], payloads: bool) -> list[tuple[str, str, bool]]:
-    return sorted(
-        (s.resource_id, s.version, _PAYLOADS in s.tables(payloads)) for s in sources
-    )
+    return sorted((s.resource_id, s.version, _PAYLOADS in s.tables(payloads)) for s in sources)
 
 
 def _describe(db, sources: list[Source], payloads: bool, info: dict[str, Any]) -> None:
@@ -127,7 +127,8 @@ def _names(db) -> None:
     db.execute(
         "INSERT INTO op_names VALUES "
         + ", ".join(
-            f"({_literal(k)}, {_literal(a)}, {_literal(n)})" for k, a, n in CONTRACT["biolink_names"]
+            f"({_literal(k)}, {_literal(a)}, {_literal(n)})"
+            for k, a, n in CONTRACT["biolink_names"]
         )
     )
 
@@ -139,7 +140,9 @@ def _query_tables(db) -> None:
         if spec["rows"]:
             db.execute(
                 f"INSERT INTO {table} VALUES "
-                + ", ".join("(" + ", ".join(_value_literal(v) for v in row) + ")" for row in spec["rows"])
+                + ", ".join(
+                    "(" + ", ".join(_value_literal(v) for v in row) + ")" for row in spec["rows"]
+                )
             )
 
 
@@ -153,7 +156,11 @@ def _query_layer(db) -> None:
 
 
 def _value_literal(value) -> str:
-    return str(int(value)) if isinstance(value, int) and not isinstance(value, bool) else _literal(str(value))
+    return (
+        str(int(value))
+        if isinstance(value, int) and not isinstance(value, bool)
+        else _literal(str(value))
+    )
 
 
 # Where each resource table is written: the scratch database (``work``) for those the
@@ -168,11 +175,14 @@ _SLICES = list("0123456789abcdef")
 def _slice(select: str, first: str | None) -> str:
     """A build statement for the keys that start with ``first`` (``""``: with another
     character; None: none)."""
+
     def condition(m):
         if first is None:
             return "false"
         if first == "":
-            return f"left(coalesce({m[1]}, ''), 1) NOT IN ({', '.join(_literal(c) for c in _SLICES)})"
+            return (
+                f"left(coalesce({m[1]}, ''), 1) NOT IN ({', '.join(_literal(c) for c in _SLICES)})"
+            )
         return f"left({m[1]}, 1) = {_literal(first)}"
 
     return _PARTITION.sub(condition, select)
@@ -186,13 +196,18 @@ def _derived(db, say: Callable[[str], None]) -> None:
         target = f"{'work' if query.get('scratch') else 'omnipath'}.main.{name}"
         select, order = query["select"], query.get("order")
         if _PARTITION.search(select) is None:
-            db.execute(f"CREATE TABLE {target} AS SELECT * FROM ({select})" + (f" ORDER BY {order}" if order else ""))
+            db.execute(
+                f"CREATE TABLE {target} AS SELECT * FROM ({select})"
+                + (f" ORDER BY {order}" if order else "")
+            )
             continue
         # In slices of keys by their first character, in key order: the table is sorted
         # as a whole (its order follows the keys), and no slice needs the memory of all.
         db.execute(f"CREATE TABLE {target} AS SELECT * FROM ({_slice(select, None)}) LIMIT 0")
         for first in [*_SLICES, ""]:
-            db.execute(f"INSERT INTO {target} SELECT * FROM ({_slice(select, first)}) ORDER BY {order}")
+            db.execute(
+                f"INSERT INTO {target} SELECT * FROM ({_slice(select, first)}) ORDER BY {order}"
+            )
     for name, table, column in CONTRACT["indexes"]:
         db.execute(f"CREATE INDEX {name} ON omnipath.main.{table}({column})")
 
@@ -280,14 +295,19 @@ def write_database(
                 having = [s for s in ordered if table in s.tables(payloads)]
                 # The columns of every resource (union by name), then each resource's
                 # rows in its file's order, so rows follow their global ids.
-                union = " UNION ALL BY NAME ".join(s.select(table, index[s.resource_id]) for s in having)
+                union = " UNION ALL BY NAME ".join(
+                    s.select(table, index[s.resource_id]) for s in having
+                )
                 if table in _VIEWS:
                     db.execute(f"CREATE VIEW work.main.{table} AS {union}")
                     continue
                 say(f"Writing {table} ({len(having)} resources)")
                 db.execute(f"CREATE TABLE {where}{table} AS SELECT * FROM ({union}) LIMIT 0")
                 for source in having:
-                    db.execute(f"INSERT INTO {where}{table} BY NAME " + source.select(table, index[source.resource_id]))
+                    db.execute(
+                        f"INSERT INTO {where}{table} BY NAME "
+                        + source.select(table, index[source.resource_id])
+                    )
             # The merged entities' summaries name taxa and use the shared macros and rules.
             _taxonomy(db, taxonomy)
             _names(db)
@@ -319,7 +339,11 @@ def release_sources(data_root: str | Path, resources: dict[str, str]) -> list[So
     for resource_id, version in sorted(resources.items()):
         directory = root / "resources" / resource_id / version
         names = sorted(p.name for p in directory.glob("*.parquet"))
-        missing = [f"{t}.parquet" for t in TABLES + SERVING if t != _PAYLOADS and f"{t}.parquet" not in names]
+        missing = [
+            f"{t}.parquet"
+            for t in TABLES + SERVING
+            if t != _PAYLOADS and f"{t}.parquet" not in names
+        ]
         if missing:
             raise FileNotFoundError(f"{resource_id}/{version} lacks {', '.join(missing)}")
         record = ResourceRecord(
@@ -370,9 +394,7 @@ def build_release_database(
 
 
 def _installation_sources(root: Path, records: list[ResourceRecord]) -> list[Source]:
-    return [
-        Source(r, root / "resources" / r["resource_id"] / r["version"]) for r in records
-    ]
+    return [Source(r, root / "resources" / r["resource_id"] / r["version"]) for r in records]
 
 
 def _info(root: Path) -> tuple | None:

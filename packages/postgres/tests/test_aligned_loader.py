@@ -455,8 +455,18 @@ class _LockSettingsConnection:
 def test_lock_capacity_is_checked_before_the_projection():
     # dev5, October 2026: 59 partitioned tables and indexes, ~290 shared relations;
     # the default 64 locks x 100 connections held 46 resources but not 171.
-    assert aligned_loader.required_locks(59, 290, 46) < 64 * 100 < aligned_loader.required_locks(59, 290, 171)
-    aligned_loader._check_lock_capacity(_LockSettingsConnection((59, 290), (64, 100)), "omnipath", 46)
+    assert (
+        aligned_loader.required_locks(59, 290, 46)
+        < 64 * 100
+        < aligned_loader.required_locks(59, 290, 171)
+    )
+    aligned_loader._check_lock_capacity(
+        _LockSettingsConnection((59, 290), (64, 100)), "omnipath", 46
+    )
     with pytest.raises(ValueError, match="max_locks_per_transaction to 256"):
-        aligned_loader._check_lock_capacity(_LockSettingsConnection((59, 290), (64, 100)), "omnipath", 171)
-    aligned_loader._check_lock_capacity(_LockSettingsConnection((59, 290), (4096, 100)), "omnipath", 171)
+        aligned_loader._check_lock_capacity(
+            _LockSettingsConnection((59, 290), (64, 100)), "omnipath", 171
+        )
+    aligned_loader._check_lock_capacity(
+        _LockSettingsConnection((59, 290), (4096, 100)), "omnipath", 171
+    )

@@ -75,7 +75,13 @@ def sample(database, out, n=20000):
     json.dump(params, open(out, "w"))
     for name in ("uniform", "popular"):
         counts = sorted(e["relations"] for e in params[name])
-        print(name, "relation_count median", counts[len(counts) // 2], "p95", counts[int(len(counts) * 0.95)])
+        print(
+            name,
+            "relation_count median",
+            counts[len(counts) // 2],
+            "p95",
+            counts[int(len(counts) * 0.95)],
+        )
     print({k: len(v) for k, v in params.items()})
 
 
@@ -94,7 +100,12 @@ def relations_call(e):
 
 
 def relationships_call(e):
-    return "relationships", "GET", "/api/entities/" + urllib.parse.quote(e["key"], safe="") + "/relationships?limit=20", None
+    return (
+        "relationships",
+        "GET",
+        "/api/entities/" + urllib.parse.quote(e["key"], safe="") + "/relationships?limit=20",
+        None,
+    )
 
 
 def resolve_call(e, rng, P):
@@ -102,7 +113,9 @@ def resolve_call(e, rng, P):
     ids = []
     for _ in range(k):
         r = rng.random()
-        ids.append(rng.choice(P["uniprot"]) if r < 0.4 else rng.choice(P["genes"]) if r < 0.8 else e["key"])
+        ids.append(
+            rng.choice(P["uniprot"]) if r < 0.4 else rng.choice(P["genes"]) if r < 0.8 else e["key"]
+        )
     return "resolve", "POST", "/api/entities/resolve", {"identifiers": ids}
 
 
@@ -166,7 +179,17 @@ def process_main(args, share, queue):
     for ci in share:
         t = threading.Thread(
             target=client_loop,
-            args=(host, port, workload, entities_for(ci), seed0 + ci, P, stop_at, record_after, out),
+            args=(
+                host,
+                port,
+                workload,
+                entities_for(ci),
+                seed0 + ci,
+                P,
+                stop_at,
+                record_after,
+                out,
+            ),
         )
         threads.append(t)
         t.start()
@@ -204,14 +227,14 @@ def run_level(a, P, clients, level_index):
         base = pool[: a.warm]
 
         def entities_for(ci):
-            order = base[ci % len(base):] + base[: ci % len(base)]
+            order = base[ci % len(base) :] + base[: ci % len(base)]
             return order
     else:
         start = (level_index * 4001) % max(1, len(pool) // 2)
         per = max(1, (len(pool) - start) // clients)
 
         def entities_for(ci):
-            return pool[start + ci * per: start + (ci + 1) * per]
+            return pool[start + ci * per : start + (ci + 1) * per]
 
     procs = min(a.processes, clients)
     shares = [list(range(p, clients, procs)) for p in range(procs)]
@@ -223,7 +246,16 @@ def run_level(a, P, clients, level_index):
     # fork: perf_counter is system-wide on Linux, so the deadlines carry over.
     ps = []
     for share in shares:
-        args = (a.host, a.port, a.workload, P, entities_for, 1000 * level_index, stop_at, record_after)
+        args = (
+            a.host,
+            a.port,
+            a.workload,
+            P,
+            entities_for,
+            1000 * level_index,
+            stop_at,
+            record_after,
+        )
         p = ctx.Process(target=process_main, args=(args, share, queue))
         p.start()
         ps.append(p)
@@ -302,7 +334,9 @@ def run(a):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("sample")
     s.add_argument("database")
@@ -317,8 +351,12 @@ def main():
     r.add_argument("--duration", type=float, default=30)
     r.add_argument("--ramp", type=float, default=3, help="seconds before measuring")
     r.add_argument("--pause", type=float, default=3)
-    r.add_argument("--warm", type=int, default=0, help="cycle this many parameter sets (cache hits)")
-    r.add_argument("--processes", type=int, default=4, help="client processes (threads share a GIL)")
+    r.add_argument(
+        "--warm", type=int, default=0, help="cycle this many parameter sets (cache hits)"
+    )
+    r.add_argument(
+        "--processes", type=int, default=4, help="client processes (threads share a GIL)"
+    )
     r.add_argument("--cgroup", help="the API's cgroup directory, for CPU per request")
     r.add_argument("--level-offset", type=int, default=0, help="shifts the sampled entities")
     r.add_argument("--out")

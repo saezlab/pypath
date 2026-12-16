@@ -414,14 +414,46 @@ METSIGDB_BUILD = "b" * 64
 
 # name -> label, inchikey, hmdb, chebi, kegg, pubchem, structure key, classes
 METSIGDB_METABOLITES = {
-    "atp": ("ATP", "ZKHQWZAMYRWXGA-KQYNXXCUSA-J", "HMDB0000538", "30616", "C00002", "5957",
-            "ZKHQWZAMYRWXGA", ["cofactors", "cofactors_extended"]),
-    "water": ("water", "XLYOFNOQVPJJNP-UHFFFAOYSA-N", "HMDB0002111", "15377", "C00001", "962",
-              "XLYOFNOQVPJJNP", ["small_molecules"]),
-    "glucose": ("glucose", "WQZGKKKJIJFFOK-GASJEMHNSA-N", "HMDB0000122", "17234", "C00031",
-                "5793", "WQZGKKKJIJFFOK", []),
-    "sodium": ("sodium(1+)", "FKNQFGJONOIPTF-UHFFFAOYSA-N", None, "29101", None, "923",
-               "FKNQFGJONOIPTF", ["ions"]),
+    "atp": (
+        "ATP",
+        "ZKHQWZAMYRWXGA-KQYNXXCUSA-J",
+        "HMDB0000538",
+        "30616",
+        "C00002",
+        "5957",
+        "ZKHQWZAMYRWXGA",
+        ["cofactors", "cofactors_extended"],
+    ),
+    "water": (
+        "water",
+        "XLYOFNOQVPJJNP-UHFFFAOYSA-N",
+        "HMDB0002111",
+        "15377",
+        "C00001",
+        "962",
+        "XLYOFNOQVPJJNP",
+        ["small_molecules"],
+    ),
+    "glucose": (
+        "glucose",
+        "WQZGKKKJIJFFOK-GASJEMHNSA-N",
+        "HMDB0000122",
+        "17234",
+        "C00031",
+        "5793",
+        "WQZGKKKJIJFFOK",
+        [],
+    ),
+    "sodium": (
+        "sodium(1+)",
+        "FKNQFGJONOIPTF-UHFFFAOYSA-N",
+        None,
+        "29101",
+        None,
+        "923",
+        "FKNQFGJONOIPTF",
+        ["ions"],
+    ),
     "mystery": ("a generic class", None, None, None, None, None, None, []),
 }
 
@@ -429,15 +461,43 @@ METSIGDB_METABOLITES = {
 METSIGDB_SETS = [
     ("Reactome", "R-HSA-70171", "Glycolysis", "pathway", None, 9606, ["atp", "water", "glucose"]),
     ("Reactome", "R-HSA-1", "A pathway of cofactors", "pathway", None, 9606, ["atp"]),
-    ("WikiPathways", "WP534", "Glycolysis and gluconeogenesis", "pathway", None, 9606,
-     ["glucose", "atp"]),
-    ("KEGG", "rn00010", "Glycolysis / Gluconeogenesis", "pathway", "metabolic_map", None,
-     ["glucose", "atp"]),
-    ("KEGG", "hsa01100", "Metabolic pathways - Homo sapiens (human)", "pathway", "overview_map",
-     9606, ["water", "glucose", "sodium"]),
+    (
+        "WikiPathways",
+        "WP534",
+        "Glycolysis and gluconeogenesis",
+        "pathway",
+        None,
+        9606,
+        ["glucose", "atp"],
+    ),
+    (
+        "KEGG",
+        "rn00010",
+        "Glycolysis / Gluconeogenesis",
+        "pathway",
+        "metabolic_map",
+        None,
+        ["glucose", "atp"],
+    ),
+    (
+        "KEGG",
+        "hsa01100",
+        "Metabolic pathways - Homo sapiens (human)",
+        "pathway",
+        "overview_map",
+        9606,
+        ["water", "glucose", "sodium"],
+    ),
     ("MACdb", "MACDB:15378", "Breast cancer", "disease", "cancer", 9606, ["glucose", "mystery"]),
-    ("ClassyFire", "CHEMONTID:0000000", "Chemical entities", "chemical_class", None, None,
-     ["atp", "water", "glucose", "sodium", "mystery"]),
+    (
+        "ClassyFire",
+        "CHEMONTID:0000000",
+        "Chemical entities",
+        "chemical_class",
+        None,
+        None,
+        ["atp", "water", "glucose", "sodium", "mystery"],
+    ),
 ]
 
 
@@ -445,7 +505,9 @@ def metsigdb_membership_rows():
     rows = []
     for resource, set_id, label, kind, sub, organism, members in METSIGDB_SETS:
         for name in members:
-            label_, inchikey, hmdb, chebi, kegg, pubchem, structure, classes = METSIGDB_METABOLITES[name]
+            label_, inchikey, hmdb, chebi, kegg, pubchem, structure, classes = METSIGDB_METABOLITES[
+                name
+            ]
             rows.append(
                 {
                     "resource": resource,
@@ -476,7 +538,9 @@ def metsigdb_membership_rows():
                     "build_id": METSIGDB_BUILD,
                 }
             )
-    return sorted(rows, key=lambda r: (r["resource"], r["set_source_id"], r["metabolite_entity_key"]))
+    return sorted(
+        rows, key=lambda r: (r["resource"], r["set_source_id"], r["metabolite_entity_key"])
+    )
 
 
 def metsigdb_exclusion_rows():
@@ -507,8 +571,13 @@ METSIGDB_COVERAGE = {
         "rows": 1,
         "sets": 1,
         "metabolites": 1,
-        "identifiers": {"hmdb": 0.58 if resource == "Reactome" else 0.1, "chebi": 0.9,
-                        "kegg": 0.5, "pubchem": 0.4, "inchikey": 0.8},
+        "identifiers": {
+            "hmdb": 0.58 if resource == "Reactome" else 0.1,
+            "chebi": 0.9,
+            "kegg": 0.5,
+            "pubchem": 0.4,
+            "inchikey": 0.8,
+        },
     }
     for resource in ("KEGG", "Reactome", "WikiPathways", "MACdb", "ClassyFire")
 }

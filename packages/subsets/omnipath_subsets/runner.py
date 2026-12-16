@@ -193,7 +193,12 @@ def acquire_schema_lock(connection, schema):
 
 
 def build_subsets(
-    database_url, schema, *, products=BUILT_PRODUCTS, checkpoint_products=False, on_product_committed=None
+    database_url,
+    schema,
+    *,
+    products=BUILT_PRODUCTS,
+    checkpoint_products=False,
+    on_product_committed=None,
 ):
     """Explicitly rebuild selected products from the committed current release."""
     validate_schema(schema)

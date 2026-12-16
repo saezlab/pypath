@@ -23,7 +23,15 @@ def test_a_published_chebi_identity_matches(value):
 
 @pytest.mark.parametrize(
     "value",
-    ["15377", "chebi:15377", "CHEBI:", "CHEBI:15377 | CHEBI:15378", "74546 | 82922", "xCHEBI:1", "CHEBI:1x"],
+    [
+        "15377",
+        "chebi:15377",
+        "CHEBI:",
+        "CHEBI:15377 | CHEBI:15378",
+        "74546 | 82922",
+        "xCHEBI:1",
+        "CHEBI:1x",
+    ],
 )
 def test_what_is_not_a_published_chebi_identity_does_not(value):
     assert not re.search(stored("chebi"), value)

@@ -140,7 +140,9 @@ def test_general_database_parse_must_match_the_record_structure(tmp_path):
     )
     out = tmp_path / "result"
     build({"chebi": chebi}, out, workers=1, memory="256MB")
-    claims = {r["record_id"]: r["goslin"] for r in pq.read_table(out / "claims.parquet").to_pylist()}
+    claims = {
+        r["record_id"]: r["goslin"] for r in pq.read_table(out / "claims.parquet").to_pylist()
+    }
     assert "chebi:CHEBI:15377" not in claims
     assert "chebi:CHEBI:17120" not in claims
     assert claims["chebi:CHEBI:16196"] == normalize("FA 18:1(9Z)")["goslin"]

@@ -29,13 +29,19 @@ def serve_releases(root) -> None:
             publish_newest(root, partial_resources=True)
     for manifest in store.list():
         if not (root / SERVING_DIR / f"{manifest['version']}.duckdb").is_file():
-            build_served_database(root, manifest["version"], keep=None, memory_limit="1GB", threads=1)
+            build_served_database(
+                root, manifest["version"], keep=None, memory_limit="1GB", threads=1
+            )
 
 
 def served_queries(root="data", *args, **kwargs) -> ReleaseQueries:
     data_root = kwargs.get("data_root", root)
     serve_releases(data_root)
-    return ReleaseQueries(root, *args, **kwargs) if "data_root" not in kwargs else ReleaseQueries(*args, **kwargs)
+    return (
+        ReleaseQueries(root, *args, **kwargs)
+        if "data_root" not in kwargs
+        else ReleaseQueries(*args, **kwargs)
+    )
 
 
 def republish(root, engine: ReleaseQueries | None = None) -> str:

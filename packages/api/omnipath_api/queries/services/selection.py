@@ -14,6 +14,7 @@ class SelectionQueries:
         params = {
             "entity_pks": [str(v) for v in (payload.get("entityPks") or [])] or None,
             "include_associated": payload.get("includeAssociatedEntities") is not False,
-            "annotation_term_ids": [str(v) for v in (payload.get("annotationTermIds") or [])] or None,
+            "annotation_term_ids": [str(v) for v in (payload.get("annotationTermIds") or [])]
+            or None,
         }
         return json.loads(self.run_query("selection_scope", params))

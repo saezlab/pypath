@@ -154,7 +154,10 @@ def test_checkpoint_callbacks_observe_durable_products_metadata_and_held_importe
     )
     assert isinstance(result, BuildResult)
     assert result.release == "release" and result.manifest_sha256 == "digest"
-    assert observed == [("network_views", ("network_views",)), ("cosmos", ("network_views", "cosmos"))]
+    assert observed == [
+        ("network_views", ("network_views",)),
+        ("cosmos", ("network_views", "cosmos")),
+    ]
     assert result.products["network_views"]["rows"] == 1
     assert len(database.connections) == 3
     assert database.connections[0].statements[0][1] == ("omnipath:main-parquet:target",)
@@ -248,7 +251,9 @@ def test_release_is_complete_only_when_loaded_and_built_products_have_published(
 ):
     database = environment
     monkeypatch.setattr(runner, "run_product", builder())
-    runner.build_subsets("unused", "target", products=runner.BUILT_PRODUCTS, checkpoint_products=True)
+    runner.build_subsets(
+        "unused", "target", products=runner.BUILT_PRODUCTS, checkpoint_products=True
+    )
     # The subsets are loaded from Parquet, not built here: until they are, it is not complete.
     assert database.state["status"] == runner.BUILT_PRODUCTS[-1]
 

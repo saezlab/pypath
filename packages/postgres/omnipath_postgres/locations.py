@@ -100,7 +100,9 @@ def ssl_context() -> ssl.SSLContext:
     certificates on every host (NixOS): reading a release there failed with
     CERTIFICATE_VERIFY_FAILED.
     """
-    return ssl.create_default_context(cafile=None if os.environ.get("SSL_CERT_FILE") else certifi.where())
+    return ssl.create_default_context(
+        cafile=None if os.environ.get("SSL_CERT_FILE") else certifi.where()
+    )
 
 
 def open_http(url: str, *, method: str = "GET", headers: dict | None = None):

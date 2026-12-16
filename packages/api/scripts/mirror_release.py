@@ -33,7 +33,9 @@ import urllib.request
 import certifi
 
 # Standalone Python builds (uv) do not find the system's certificates on every host.
-CONTEXT = ssl.create_default_context(cafile=None if os.environ.get("SSL_CERT_FILE") else certifi.where())
+CONTEXT = ssl.create_default_context(
+    cafile=None if os.environ.get("SSL_CERT_FILE") else certifi.where()
+)
 
 
 def _digest(path: Path) -> str:
@@ -53,7 +55,9 @@ def fetch(base_url: str, target: Path, path: str, sha256: str | None = None) -> 
     for attempt in range(1, 11):
         partial = local.with_suffix(local.suffix + ".part")
         try:
-            with urllib.request.urlopen(f"{base_url}/{path}", timeout=120, context=CONTEXT) as response:
+            with urllib.request.urlopen(
+                f"{base_url}/{path}", timeout=120, context=CONTEXT
+            ) as response:
                 with partial.open("wb") as out:
                     while block := response.read(1 << 20):
                         out.write(block)
@@ -73,7 +77,9 @@ def fetch(base_url: str, target: Path, path: str, sha256: str | None = None) -> 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("release", help="release version, e.g. 2026.10.14.2")
     parser.add_argument("target", type=Path, help="local data root to fill")
     parser.add_argument("--base-url", required=True, help="the data host's root URL")
@@ -90,10 +96,14 @@ def main() -> None:
         directory = f"resources/{source}/{version}"
         fetch(base_url, args.target, f"{directory}/build_manifest.json", pinned.get(source))
         build = json.loads((args.target / directory / "build_manifest.json").read_text())
-        jobs += [(f"{directory}/{name}", meta.get("sha256")) for name, meta in build["files"].items()]
+        jobs += [
+            (f"{directory}/{name}", meta.get("sha256")) for name, meta in build["files"].items()
+        ]
     taxonomy = manifest.get("references", {}).get("taxonomy")
     if taxonomy:
-        jobs.append((f"references/taxonomy/{taxonomy['version']}/taxonomy.parquet", taxonomy["version"]))
+        jobs.append(
+            (f"references/taxonomy/{taxonomy['version']}/taxonomy.parquet", taxonomy["version"])
+        )
 
     started, total = time.monotonic(), 0
     with ThreadPoolExecutor(args.workers) as pool:
@@ -101,8 +111,19 @@ def main() -> None:
         for number, size in enumerate(sizes, 1):
             total += size
             if number % 200 == 0:
-                print(f"{number}/{len(jobs)} files, {total / 1e9:.1f} GB, {time.monotonic() - started:.0f} s", flush=True)
-    print(json.dumps({"files": len(jobs), "gigabytes": round(total / 1e9, 2), "seconds": round(time.monotonic() - started)}))
+                print(
+                    f"{number}/{len(jobs)} files, {total / 1e9:.1f} GB, {time.monotonic() - started:.0f} s",
+                    flush=True,
+                )
+    print(
+        json.dumps(
+            {
+                "files": len(jobs),
+                "gigabytes": round(total / 1e9, 2),
+                "seconds": round(time.monotonic() - started),
+            }
+        )
+    )
 
 
 if __name__ == "__main__":

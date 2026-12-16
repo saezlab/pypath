@@ -58,7 +58,9 @@ def run_named_query(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if output == "json":
-        return Response(content=result if result is not None else "null", media_type="application/json")
+        return Response(
+            content=result if result is not None else "null", media_type="application/json"
+        )
     import pyarrow.parquet as pq
 
     sink = io.BytesIO()

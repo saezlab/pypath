@@ -18,6 +18,7 @@ the PostgreSQL database loaded from the same pins.
 
 Usage: metalinks_faithful.py <pins.json> <postgres_record.csv.gz> <out_dir>
 """
+
 import json
 import sys
 import time
@@ -40,11 +41,13 @@ components = METALINKSDB.composition["components"]
 CHEMBL_FILTERS = components[0]["parameters"]["filters"]
 CURATED_FILTERS = components[1]["parameters"]["filters"]
 REACTION_FILTERS = components[2]["parameters"]["filters"]
-EXCLUDED = next(s["resources"] for s in METALINKSDB.composition["steps"] if s["operation"] == "exclude")
+EXCLUDED = next(
+    s["resources"] for s in METALINKSDB.composition["steps"] if s["operation"] == "exclude"
+)
 SCOPE = sorted(
     {*CHEMBL_FILTERS["resources"], *CURATED_FILTERS["resources"], *REACTION_FILTERS["resources"]}
     - set(EXCLUDED)
-) 
+)
 SCOPE = [s for s in SCOPE if s in PINS]  # the pins may predate a resource the preset names
 
 # The constants of the PostgreSQL derive, imported rather than restated.
@@ -85,8 +88,12 @@ def step(name, sql):
 con.sql("""CREATE OR REPLACE MACRO ap_uuid(value) AS (
     (substr(md5(value),1,8)||'-'||substr(md5(value),9,4)||'-'||substr(md5(value),13,4)||'-'||
      substr(md5(value),17,4)||'-'||substr(md5(value),21,12))::UUID)""")
-con.sql("CREATE OR REPLACE MACRO entity_uuid(k) AS ap_uuid(to_json(list_value('published-entity', k::VARCHAR)))")
-con.sql("CREATE OR REPLACE MACRO norm_scope(s) AS CASE WHEN s = 'evidence' THEN 'relation' ELSE coalesce(s, 'relation') END")
+con.sql(
+    "CREATE OR REPLACE MACRO entity_uuid(k) AS ap_uuid(to_json(list_value('published-entity', k::VARCHAR)))"
+)
+con.sql(
+    "CREATE OR REPLACE MACRO norm_scope(s) AS CASE WHEN s = 'evidence' THEN 'relation' ELSE coalesce(s, 'relation') END"
+)
 con.sql(
     "CREATE OR REPLACE MACRO ann_value(v, q) AS "
     "CASE WHEN q.has_numeric_value IS NOT NULL THEN q.has_numeric_value::VARCHAR ELSE v END"
@@ -103,14 +110,14 @@ def linked_annotations(resources, terms, name):
     for s in resources:
         term_filter = f"term IN {lits(terms)}" if terms else "true"
         parts.append(f"""
-        WITH rel AS (SELECT relation_id FROM {pq(s, 'relation')} WHERE statement_kind = 'relation'),
+        WITH rel AS (SELECT relation_id FROM {pq(s, "relation")} WHERE statement_kind = 'relation'),
         ev AS (
           SELECT e.relation_id, e.ordinal, coalesce(e.source, '{s}') AS source,
                  coalesce(e.dataset, '{CLAIM_DATASET}') AS dataset, false AS synthetic, e.annotations
-          FROM {pq(s, 'relation_evidence')} e
+          FROM {pq(s, "relation_evidence")} e
           UNION ALL
           SELECT r.relation_id, -1, '{s}', '{CLAIM_DATASET}', true, NULL
-          FROM rel r ANTI JOIN {pq(s, 'relation_evidence')} e USING (relation_id)
+          FROM rel r ANTI JOIN {pq(s, "relation_evidence")} e USING (relation_id)
         ),
         own AS (
           SELECT relation_id, ordinal, source, dataset, a.term AS term,
@@ -127,7 +134,7 @@ def linked_annotations(resources, terms, name):
                            has_unit_prefix := quantity_has_unit_prefix, has_binary_relation := quantity_has_binary_relation,
                            source_field := quantity_source_field, comparator := quantity_comparator) END AS q,
                  source AS a_source, dataset AS a_dataset, norm_scope(scope) AS scope
-          FROM {pq(s, 'relation_annotation')} WHERE term IS NOT NULL AND {term_filter}
+          FROM {pq(s, "relation_annotation")} WHERE term IS NOT NULL AND {term_filter}
         )
         SELECT '{s}' AS resource, relation_id, ordinal, source, dataset, term, value, unit, q, scope FROM own
         UNION ALL
@@ -136,7 +143,11 @@ def linked_annotations(resources, terms, name):
         FROM stmt a JOIN ev e ON e.relation_id = a.relation_id
          AND (e.synthetic OR ((a.a_source IS NULL OR a.a_source = e.source)
                               AND (a.a_dataset IS NULL OR a.a_dataset = e.dataset)))""")
-    step(name, f"CREATE OR REPLACE TABLE {name} AS " + " UNION ALL ".join(f"SELECT * FROM ({p})" for p in parts))
+    step(
+        name,
+        f"CREATE OR REPLACE TABLE {name} AS "
+        + " UNION ALL ".join(f"SELECT * FROM ({p})" for p in parts),
+    )
 
 
 def statements(resources, name):
@@ -173,7 +184,9 @@ statements(sorted(set(class_resources) | set(SCOPE)), "class_stmt")
 annotation_class = ",".join(
     f"({lit(t)},{lit(v)},{lit(c)},{p})" for t, v, c, p in ANNOTATION_CLASS_TERMS
 )
-step("class_per_triple", f"""
+step(
+    "class_per_triple",
+    f"""
 CREATE OR REPLACE TABLE triple_class AS
 WITH per_evidence AS (
   SELECT st.subject_entity_key sk, st.predicate pred, st.object_entity_key ok,
@@ -200,28 +213,39 @@ annotated AS (
 SELECT coalesce(r.sk, n.sk) sk, coalesce(r.pred, n.pred) pred, coalesce(r.ok, n.ok) ok,
        r.lr, r.tr, n.cls annotation_class
 FROM roles r FULL JOIN annotated n USING (sk, pred, ok)
-""")
+""",
+)
 
 # 2. The scope's statements and the annotations the record reads.
 record_terms = [
-    "object_direction_qualifier", "publications", "has_quantitative_value", "has_confidence_score",
-    CURATION_TERM, *PRESENCE, *AFFINITY_TERMS,
+    "object_direction_qualifier",
+    "publications",
+    "has_quantitative_value",
+    "has_confidence_score",
+    CURATION_TERM,
+    *PRESENCE,
+    *AFFINITY_TERMS,
 ]
 statements(SCOPE, "stmt")
 linked_annotations(SCOPE, record_terms, "rec_ann")
-step("evidence_rows", f"""
+step(
+    "evidence_rows",
+    f"""
 CREATE OR REPLACE TABLE ev AS
 SELECT s.resource, e.relation_id, e.ordinal, coalesce(e.source, s.resource) AS source,
        coalesce(e.dataset, '{CLAIM_DATASET}') AS dataset
-FROM ({' UNION ALL '.join(f"SELECT '{s}' resource, relation_id, ordinal, source, dataset FROM {pq(s, 'relation_evidence')}" for s in SCOPE)}) e
+FROM ({" UNION ALL ".join(f"SELECT '{s}' resource, relation_id, ordinal, source, dataset FROM {pq(s, 'relation_evidence')}" for s in SCOPE)}) e
 JOIN (SELECT DISTINCT resource FROM stmt) s USING (resource)
 UNION ALL
 SELECT st.resource, st.relation_id, -1, st.resource, '{CLAIM_DATASET}'
-FROM stmt st ANTI JOIN ({' UNION ALL '.join(f"SELECT '{s}' resource, relation_id FROM {pq(s, 'relation_evidence')}" for s in SCOPE)}) e
+FROM stmt st ANTI JOIN ({" UNION ALL ".join(f"SELECT '{s}' resource, relation_id FROM {pq(s, 'relation_evidence')}" for s in SCOPE)}) e
   USING (resource, relation_id)
-""")
+""",
+)
 pred_map = ",".join(f"({lit(p)},{lit(c)})" for p, c in PREDICATE_CLASS.items())
-step("record_evidence", f"""
+step(
+    "record_evidence",
+    f"""
 CREATE OR REPLACE TABLE rec_ev AS
 WITH sign AS (
   SELECT resource, relation_id, ordinal,
@@ -250,7 +274,8 @@ SELECT c.resource, c.relation_id, c.ordinal, c.source, c.dataset, c.predicate,
        WHEN c.interaction_class IN {lits(DIRECTED_CLASSES)} THEN true END AS is_directed,
   s.stim, s.inh
 FROM classed c LEFT JOIN sign s USING (resource, relation_id, ordinal)
-""")
+""",
+)
 affinity_case = f"""CASE WHEN a.term IN {lits(AFFINITY_TERMS)} AND regexp_full_match(a.value, '{NUMERIC[1:-1]}')
    AND coalesce(a.q.comparator,'=')='=' AND coalesce(a.q.has_binary_relation,'equal_to')='equal_to'
   THEN a.value::DOUBLE * CASE
@@ -262,7 +287,9 @@ affinity_case = f"""CASE WHEN a.term IN {lits(AFFINITY_TERMS)} AND regexp_full_m
         WHEN 'milli' THEN 1000000 WHEN '' THEN 1000000000 END
     WHEN a.q IS NULL AND a.unit IS NULL THEN 1 END END"""
 presence = " ".join(f"WHEN a.term = {lit(t)} THEN {lit(f)}" for t, f in PRESENCE.items())
-step("record", f"""
+step(
+    "record",
+    f"""
 CREATE OR REPLACE TABLE pq_record AS
 WITH ann AS (
   SELECT e.sk, e.ok, e.interaction_class, e.source, e.is_directed, e.stim, e.inh, e.dataset, a.term, a.value, a.unit, a.q
@@ -282,36 +309,48 @@ SELECT entity_uuid(sk) subject_entity_id, entity_uuid(ok) object_entity_id, any_
      curation_flags
 FROM (SELECT *, a.q.source_field a_source_field FROM ann a) a
 GROUP BY subject_entity_id, object_entity_id, interaction_class, source, is_directed, stim, inh
-""")
+""",
+)
 # Entity types and organisms. The canonical taxon of a published entity is its
 # taxon when every pinned occurrence agrees.
-step("entity_info", f"""
+step(
+    "entity_info",
+    f"""
 CREATE OR REPLACE TABLE ent AS
 SELECT entity_key, any_value(entity_type) entity_type,
   CASE WHEN min(try_cast(taxon AS BIGINT)) = max(try_cast(taxon AS BIGINT)) THEN min(try_cast(taxon AS BIGINT)) END taxonomy_id
-FROM ({' UNION ALL '.join(f"SELECT entity_key, entity_type, taxon FROM {pq(s, 'entity')}" for s in ALL)})
+FROM ({" UNION ALL ".join(f"SELECT entity_key, entity_type, taxon FROM {pq(s, 'entity')}" for s in ALL)})
 WHERE entity_key IN (SELECT sk FROM pq_record UNION SELECT ok FROM pq_record)
 GROUP BY entity_key
-""")
-step("source_taxon", f"""
+""",
+)
+step(
+    "source_taxon",
+    f"""
 CREATE OR REPLACE TABLE source_taxon AS
 SELECT resource AS source, entity_key,
   CASE WHEN count(DISTINCT try_cast(taxon AS BIGINT)) = 1 THEN min(try_cast(taxon AS BIGINT)) END taxonomy_id
-FROM ({' UNION ALL '.join(f"SELECT '{s}' resource, entity_key, taxon FROM {pq(s, 'entity')}" for s in SCOPE)})
+FROM ({" UNION ALL ".join(f"SELECT '{s}' resource, entity_key, taxon FROM {pq(s, 'entity')}" for s in SCOPE)})
 WHERE try_cast(taxon AS BIGINT) IS NOT NULL
 GROUP BY ALL
-""")
-step("record_final", """
+""",
+)
+step(
+    "record_final",
+    """
 CREATE OR REPLACE TABLE pq_rec AS
 SELECT r.*, se.entity_type subject_type, oe.entity_type object_type,
        coalesce(se.taxonomy_id, sst.taxonomy_id) subject_organism, coalesce(oe.taxonomy_id, ost.taxonomy_id) object_organism
 FROM pq_record r LEFT JOIN ent se ON se.entity_key = r.sk LEFT JOIN ent oe ON oe.entity_key = r.ok
 LEFT JOIN source_taxon sst ON sst.source = r.source AND sst.entity_key = r.sk
 LEFT JOIN source_taxon ost ON ost.source = r.source AND ost.entity_key = r.ok
-""")
+""",
+)
 
 # 3. The PostgreSQL record, as exported.
-step("load_postgres", f"""
+step(
+    "load_postgres",
+    f"""
 CREATE OR REPLACE TABLE pg_rec AS
 SELECT subject_entity_id::UUID subject_entity_id, object_entity_id::UUID object_entity_id, interaction_class, source,
   subject_type, object_type, is_directed, is_stimulation, is_inhibition, subject_organism, object_organism,
@@ -322,17 +361,31 @@ FROM read_csv('{PG_CSV}', skip=1, header=true, auto_detect=true,
   types={{'is_directed':'BOOLEAN','is_stimulation':'BOOLEAN','is_inhibition':'BOOLEAN','subject_organism':'BIGINT',
           'object_organism':'BIGINT','affinity':'DOUBLE','pchembl':'DOUBLE','score':'DOUBLE',
           'curation_flags':'JSON','reference_pubmed_ids':'JSON','reference_dois':'JSON'}})
-""")
+""",
+)
 # The PostgreSQL export holds every scope record row except ChEMBL's, of which
 # it holds those with the mechanism flag. Restrict the Parquet side the same way.
-step("restrict", """
+step(
+    "restrict",
+    """
 CREATE OR REPLACE TABLE pq_cmp AS SELECT * FROM pq_rec
 WHERE source <> 'chembl' OR list_contains(curation_flags, 'mechanism_of_action')
-""")
+""",
+)
 
 KEY = "subject_entity_id, object_entity_id, interaction_class, source, is_directed, is_stimulation, is_inhibition"
-ATTRS = ["subject_type", "object_type", "subject_organism", "object_organism", "affinity", "pchembl", "score",
-         "curation_flags", "reference_pubmed_ids", "reference_dois"]
+ATTRS = [
+    "subject_type",
+    "object_type",
+    "subject_organism",
+    "object_organism",
+    "affinity",
+    "pchembl",
+    "score",
+    "curation_flags",
+    "reference_pubmed_ids",
+    "reference_dois",
+]
 
 
 def norm(col, side):
@@ -350,44 +403,55 @@ def q(sql):
     return con.sql(sql).fetchall()
 
 
-report["record_rows"] = {"parquet": q("SELECT count(*) FROM pq_cmp")[0][0], "postgres": q("SELECT count(*) FROM pg_rec")[0][0]}
+report["record_rows"] = {
+    "parquet": q("SELECT count(*) FROM pq_cmp")[0][0],
+    "postgres": q("SELECT count(*) FROM pg_rec")[0][0],
+}
 # The signature columns are nullable, so the key is compared NULL-safely.
 null_safe_key = " AND ".join(f"p.{k} IS NOT DISTINCT FROM g.{k}" for k in KEY.split(", "))
 con.sql(f"""CREATE OR REPLACE TABLE rec_cmp AS
 SELECT p.source p_source, g.source g_source, p.interaction_class p_class, g.interaction_class g_class,
-  {', '.join(f'{norm(c, "p")} p_{c}, {norm(c, "g")} g_{c}' for c in ATTRS)}
+  {", ".join(f"{norm(c, 'p')} p_{c}, {norm(c, 'g')} g_{c}" for c in ATTRS)}
 FROM pq_cmp p FULL JOIN pg_rec g ON {null_safe_key}""")
 report["record_match"] = q("""SELECT
   count(*) FILTER (WHERE p_source IS NOT NULL AND g_source IS NOT NULL) both_sides,
   count(*) FILTER (WHERE g_source IS NULL) parquet_only,
   count(*) FILTER (WHERE p_source IS NULL) postgres_only FROM rec_cmp""")[0]
-report["record_only_by_source"] = q("""SELECT coalesce(p_source, g_source), coalesce(p_class, g_class),
+report["record_only_by_source"] = (
+    q("""SELECT coalesce(p_source, g_source), coalesce(p_class, g_class),
   count(*) FILTER (WHERE g_source IS NULL), count(*) FILTER (WHERE p_source IS NULL)
   FROM rec_cmp WHERE p_source IS NULL OR g_source IS NULL GROUP BY ALL ORDER BY 3 DESC, 4 DESC LIMIT 40""")
+)
 report["record_attribute_mismatches"] = {
-    c: q(f"SELECT count(*) FROM rec_cmp WHERE p_source IS NOT NULL AND g_source IS NOT NULL AND p_{c} IS DISTINCT FROM g_{c}")[0][0]
+    c: q(
+        f"SELECT count(*) FROM rec_cmp WHERE p_source IS NOT NULL AND g_source IS NOT NULL AND p_{c} IS DISTINCT FROM g_{c}"
+    )[0][0]
     for c in ATTRS
 }
 report["record_attribute_examples"] = {
-    c: q(f"SELECT p_source, p_{c}, g_{c} FROM rec_cmp WHERE p_source IS NOT NULL AND g_source IS NOT NULL AND p_{c} IS DISTINCT FROM g_{c} LIMIT 4")
+    c: q(
+        f"SELECT p_source, p_{c}, g_{c} FROM rec_cmp WHERE p_source IS NOT NULL AND g_source IS NOT NULL AND p_{c} IS DISTINCT FROM g_{c} LIMIT 4"
+    )
     for c in ATTRS
 }
 
 # 4. The preset on each side: components, exclusion, then main's fold.
 chem, partners = CURATED_FILTERS["entity_types"], CURATED_FILTERS["partner_types"]
-gate = (f"((subject_type IN {lits(chem)} AND object_type IN {lits(partners)}) OR "
-        f"(object_type IN {lits(chem)} AND subject_type IN {lits(partners)}))")
+gate = (
+    f"((subject_type IN {lits(chem)} AND object_type IN {lits(partners)}) OR "
+    f"(object_type IN {lits(chem)} AND subject_type IN {lits(partners)}))"
+)
 
 
 def preset(record, name):
     con.sql(f"""CREATE OR REPLACE TABLE {name}_rows AS
-      SELECT * FROM {record} WHERE source IN {lits(CHEMBL_FILTERS['resources'])} AND {gate}
-        AND list_has_all(coalesce(curation_flags, []), {list(CHEMBL_FILTERS['curation_flags'])})
+      SELECT * FROM {record} WHERE source IN {lits(CHEMBL_FILTERS["resources"])} AND {gate}
+        AND list_has_all(coalesce(curation_flags, []), {list(CHEMBL_FILTERS["curation_flags"])})
       UNION ALL BY NAME
-      SELECT * FROM {record} WHERE source IN {lits(CURATED_FILTERS['resources'])} AND {gate}
+      SELECT * FROM {record} WHERE source IN {lits(CURATED_FILTERS["resources"])} AND {gate}
       UNION ALL BY NAME
-      SELECT * FROM {record} WHERE source IN {lits(REACTION_FILTERS['resources'])} AND {gate}
-        AND interaction_class IN {lits(REACTION_FILTERS['interaction_classes'])}""")
+      SELECT * FROM {record} WHERE source IN {lits(REACTION_FILTERS["resources"])} AND {gate}
+        AND interaction_class IN {lits(REACTION_FILTERS["interaction_classes"])}""")
     con.sql(f"DELETE FROM {name}_rows WHERE source IN {lits(EXCLUDED)}")
     con.sql(f"""CREATE OR REPLACE TABLE {name} AS
       SELECT subject_entity_id, object_entity_id, interaction_class,
@@ -408,17 +472,40 @@ preset("pq_rec", "pq_ml")
 timings["preset_parquet"] = round(time.monotonic() - start, 1)
 preset("pg_rec", "pg_ml")
 FOLD_KEY = "subject_entity_id, object_entity_id, interaction_class"
-FOLD_ATTRS = ["subject_organism", "object_organism", "is_directed", "is_stimulation", "is_inhibition",
-              "sign_source_count", "direction_source_count", "affinity", "pchembl", "score", "sources",
-              "source_count", "curation_flags", "reference_pubmed_ids", "reference_dois"]
+FOLD_ATTRS = [
+    "subject_organism",
+    "object_organism",
+    "is_directed",
+    "is_stimulation",
+    "is_inhibition",
+    "sign_source_count",
+    "direction_source_count",
+    "affinity",
+    "pchembl",
+    "score",
+    "sources",
+    "source_count",
+    "curation_flags",
+    "reference_pubmed_ids",
+    "reference_dois",
+]
 con.sql(f"""CREATE OR REPLACE TABLE ml_cmp AS SELECT p.sources p_present, g.sources g_present,
-  {', '.join(f'p.{c} p_{c}, g.{c} g_{c}' for c in FOLD_ATTRS)}
+  {", ".join(f"p.{c} p_{c}, g.{c} g_{c}" for c in FOLD_ATTRS)}
   FROM pq_ml p FULL JOIN pg_ml g USING ({FOLD_KEY})""")
-report["metalinksdb_pairs"] = {"parquet": q("SELECT count(*) FROM pq_ml")[0][0], "postgres": q("SELECT count(*) FROM pg_ml")[0][0]}
-report["metalinksdb_match"] = q("""SELECT count(*) FILTER (WHERE p_present IS NOT NULL AND g_present IS NOT NULL),
-  count(*) FILTER (WHERE g_present IS NULL), count(*) FILTER (WHERE p_present IS NULL) FROM ml_cmp""")[0]
+report["metalinksdb_pairs"] = {
+    "parquet": q("SELECT count(*) FROM pq_ml")[0][0],
+    "postgres": q("SELECT count(*) FROM pg_ml")[0][0],
+}
+report["metalinksdb_match"] = (
+    q("""SELECT count(*) FILTER (WHERE p_present IS NOT NULL AND g_present IS NOT NULL),
+  count(*) FILTER (WHERE g_present IS NULL), count(*) FILTER (WHERE p_present IS NULL) FROM ml_cmp""")[
+        0
+    ]
+)
 report["metalinksdb_attribute_mismatches"] = {
-    c: q(f"SELECT count(*) FROM ml_cmp WHERE p_present IS NOT NULL AND g_present IS NOT NULL AND p_{c} IS DISTINCT FROM g_{c}")[0][0]
+    c: q(
+        f"SELECT count(*) FROM ml_cmp WHERE p_present IS NOT NULL AND g_present IS NOT NULL AND p_{c} IS DISTINCT FROM g_{c}"
+    )[0][0]
     for c in FOLD_ATTRS
 }
 report["metalinksdb_identical_rows"] = q(

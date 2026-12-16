@@ -31,7 +31,9 @@ class EvidenceQueries:
 
     def get_relation_evidence(self, relation_pk, resources=None, filters=None):
         text = self.run_query(
-            "relation_evidence", {"relation_key": str(relation_pk), **_form_params(filters)}, resources
+            "relation_evidence",
+            {"relation_key": str(relation_pk), **_form_params(filters)},
+            resources,
         )
         return json.loads(text)
 

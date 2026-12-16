@@ -113,7 +113,11 @@ def test_facet_batching_matches_independent_counts(engine):
             assert counted == expected
         for source in ("a", "b"):
             expected = len(_matches(engine, payload, sources=[source]))
-            counted = [r["scopedCount"] for r in rows if r["facetName"] == "source" and r["facetValue"] == source]
+            counted = [
+                r["scopedCount"]
+                for r in rows
+                if r["facetName"] == "source" and r["facetValue"] == source
+            ]
             assert counted == ([expected] if expected else [])
 
 
@@ -154,8 +158,13 @@ def test_duplicate_label_choice_is_independent_of_scan_order(tmp_path):
     chosen = []
     for root, order in ((tmp_path / "one", labels), (tmp_path / "two", labels[::-1])):
         for source, label in zip("ab", order):
-            entity = dict(entity_key="a", entity_type="small_molecule", label=label,
-                          identifier="X", namespace="inchikey")
+            entity = dict(
+                entity_key="a",
+                entity_type="small_molecule",
+                label=label,
+                identifier="X",
+                namespace="inchikey",
+            )
             write_resource(root / "resources" / source / "1", [entity])
         queries = served_queries(root)
         with queries.release_scope():

@@ -217,7 +217,9 @@ def test_entity_pages_hold_the_first_relationships_page(tmp_path, monkeypatch):
             engine._query_cache.clear()
             engine.get_entity_details("a")
             run = steps.run
-            monkeypatch.setattr(steps, "run", lambda *a, **k: (_ for _ in ()).throw(AssertionError("computed")))
+            monkeypatch.setattr(
+                steps, "run", lambda *a, **k: (_ for _ in ()).throw(AssertionError("computed"))
+            )
             assert engine.get_entity_relationships("a") == computed
             monkeypatch.setattr(steps, "run", run)
         assert (computed["nextCursor"] is None) == (count + 3 <= 50)

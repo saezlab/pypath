@@ -10,7 +10,11 @@ def catalog():
 
 
 def test_every_resource_carries_a_short_and_a_full_name():
-    missing = [slug for slug, entry in catalog().items() if not entry.get("short") or not entry.get("full_name")]
+    missing = [
+        slug
+        for slug, entry in catalog().items()
+        if not entry.get("short") or not entry.get("full_name")
+    ]
     assert not missing, missing
 
 
@@ -29,7 +33,13 @@ def test_the_renamed_resources_have_their_new_slugs_only():
 def test_a_slug_a_short_name_and_a_synonym_each_find_the_resource_whatever_their_case():
     slug = next(s for s, e in catalog().items() if e.get("synonyms"))
     entry = catalog()[slug]
-    for spelling in (slug, slug.upper(), entry["short"], entry["short"].lower(), entry["synonyms"][0]):
+    for spelling in (
+        slug,
+        slug.upper(),
+        entry["short"],
+        entry["short"].lower(),
+        entry["synonyms"][0],
+    ):
         assert metadata.resolve_resource_name(spelling) == slug, spelling
 
 

@@ -285,7 +285,9 @@ def build(hubs, output, workers=6, memory="4GB", cache_dir=None):
             GROUP BY 1, 2
             HAVING NOT bool_or(regexp_matches(p.name, {quote(LIPID_NOTATION)}))"""
         ).fetchall()
-        rejected = [(record, goslin) for record, goslin, formula in checked if contradicts(goslin, formula)]
+        rejected = [
+            (record, goslin) for record, goslin, formula in checked if contradicts(goslin, formula)
+        ]
         c.execute("CREATE TEMP TABLE rejected(record_id VARCHAR, goslin VARCHAR)")
         if rejected:
             c.executemany("INSERT INTO rejected VALUES (?, ?)", rejected)

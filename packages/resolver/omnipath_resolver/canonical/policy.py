@@ -219,7 +219,13 @@ GENERIC_POLICY = EntityPolicy(
 )
 
 POLICIES: dict[str, EntityPolicy] = {}
-for _policy in (GENE_PROTEIN_POLICY, CHEMICAL_POLICY, REACTION_POLICY, CV_TERM_POLICY, COMPLEX_POLICY):
+for _policy in (
+    GENE_PROTEIN_POLICY,
+    CHEMICAL_POLICY,
+    REACTION_POLICY,
+    CV_TERM_POLICY,
+    COMPLEX_POLICY,
+):
     for _etype in _policy.entity_types:
         POLICIES[_etype] = _policy
 

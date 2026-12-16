@@ -14,8 +14,12 @@ from omnipath_core.fixtures import write_resource
 
 def _entity(key, label, identifier):
     return dict(
-        entity_key=key, entity_type="protein", namespace="uniprot", identifier=identifier,
-        label=label, annotations=[],
+        entity_key=key,
+        entity_type="protein",
+        namespace="uniprot",
+        identifier=identifier,
+        label=label,
+        annotations=[],
         identifiers=[dict(ns="uniprot", id=identifier, source="test", is_canonical=True)],
     )
 
@@ -33,11 +37,16 @@ def engine(tmp_path):
                 relation_key=f"{i + 1:x}" * 63 + "f",
                 subject_entity_key=hub["entity_key"],
                 object_entity_key=partner["entity_key"],
-                subject_type="protein", object_type="protein",
+                subject_type="protein",
+                object_type="protein",
                 # every second relation has another predicate
                 predicate="affects" if i % 2 == 0 else "interacts_with",
-                category="interaction", interaction_class="protein_protein",
-                taxon="9606", is_directed=True, sign=1, sources=["test"],
+                category="interaction",
+                interaction_class="protein_protein",
+                taxon="9606",
+                is_directed=True,
+                sign=1,
+                sources=["test"],
                 annotations=[
                     dict(term=f"term{j}", value=f"value{i}{j}", source="test", dataset="d")
                     for j in (3, 1, 2)
@@ -69,12 +78,20 @@ def test_export_applies_filters_before_the_limit(engine):
     limited = _export(engine, {"entity_ids": ["HUB"], "predicates": ["interacts_with"]}, limit=2)
     assert limited.num_rows == 2
     assert set(limited["predicate"].to_pylist()) == {"interacts_with"}
-    assert limited["relation_key"].to_pylist() == [
-        k for k, p in zip(everything["relation_key"].to_pylist(), everything["predicate"].to_pylist())
-        if p == "interacts_with"
-    ][:2]
-    assert _export(engine, {"entity_ids": ["HUB"]}, limit=4)["relation_key"].to_pylist() == (
-        everything["relation_key"].to_pylist()[:4])
+    assert (
+        limited["relation_key"].to_pylist()
+        == [
+            k
+            for k, p in zip(
+                everything["relation_key"].to_pylist(), everything["predicate"].to_pylist()
+            )
+            if p == "interacts_with"
+        ][:2]
+    )
+    assert (
+        _export(engine, {"entity_ids": ["HUB"]}, limit=4)["relation_key"].to_pylist()
+        == (everything["relation_key"].to_pylist()[:4])
+    )
 
 
 def test_export_nests_annotations_and_evidence_in_stored_order(engine):

@@ -156,8 +156,18 @@ def test_cellchat_symbol_in_another_case_takes_the_gene_info_spelling():
     db = {
         "interaction": pd.DataFrame(
             [
-                {"ligand": "Cd99", "receptor": "Pilrb", "ligand.symbol": "Cd99", "receptor.symbol": "Pilrb"},
-                {"ligand": "C1orf112", "receptor": "Abc", "ligand.symbol": "C1orf112", "receptor.symbol": "Abc"},
+                {
+                    "ligand": "Cd99",
+                    "receptor": "Pilrb",
+                    "ligand.symbol": "Cd99",
+                    "receptor.symbol": "Pilrb",
+                },
+                {
+                    "ligand": "C1orf112",
+                    "receptor": "Abc",
+                    "ligand.symbol": "C1orf112",
+                    "receptor.symbol": "Abc",
+                },
             ]
         ),
         "complex": pd.DataFrame(),
@@ -193,7 +203,9 @@ def test_cellchat_metabolite_genes_are_no_complex_but_associated_once(monkeypatc
     monkeypatch.setattr(cellchat, "iter_cellchat_interactions", lambda *a, **k: iter(rows))
     genes = list(cellchat.iter_metabolite_genes(None, taxon_id="9606"))
     assert [(g["gene"], g["metabolite"]) for g in genes] == [
-        ("TPH1", "5-HT"), ("SLC18A1", "5-HT"), ("SLC18A2", "5-HT"),
+        ("TPH1", "5-HT"),
+        ("SLC18A1", "5-HT"),
+        ("SLC18A2", "5-HT"),
     ]
     relation = cellchat.map_metabolite_gene(genes[0])
     assert format_term(relation.subject.type) == "protein"
@@ -229,9 +241,7 @@ def test_cellphonedb_protein_written_by_its_symbol_is_a_protein(monkeypatch):
         (Namespace.NAME, "IFNAR_complex")
     ]
     hla = cellphonedb.interactions_schema({"partner_a": "HLAA", "partner_b": "P01562"})
-    assert [(i.type, i.value) for i in hla.subject.identifiers] == [
-        (Namespace.GENESYMBOL, "HLA-A")
-    ]
+    assert [(i.type, i.value) for i in hla.subject.identifiers] == [(Namespace.GENESYMBOL, "HLA-A")]
 
 
 def test_cellphonedb_metabolite_systems_carry_their_chebi_term():
@@ -239,9 +249,10 @@ def test_cellphonedb_metabolite_systems_carry_their_chebi_term():
     # Without a term in the table, the metabolite's name decides.
     assert cellphonedb.metabolite_chebi("Glutamate_byGLS_and_SLC1A1", "") == "CHEBI:16015"
     # Several terms, or a system of two metabolites, are no single metabolite.
-    assert cellphonedb.metabolite_chebi(
-        "Progesterone_byHSD3B1", "CHEBI:17026;CHEBI:16422;CHEBI:17252"
-    ) is None
+    assert (
+        cellphonedb.metabolite_chebi("Progesterone_byHSD3B1", "CHEBI:17026;CHEBI:16422;CHEBI:17252")
+        is None
+    )
     assert cellphonedb.metabolite_chebi("SerotoninDopamin_byDDC", "CHEBI:28790") is None
     assert cellphonedb.metabolite_chebi("P00533", "") is None
 
@@ -258,15 +269,22 @@ def test_cellphonedb_metabolite_systems_carry_their_chebi_term():
 
 def test_cellphonedb_roles_are_classes_below_their_role():
     protein = {
-        "uniprot": "P01579", "secreted": "TRUE", "secreted_desc": "Growthfactor | Cytokine",
-        "receptor": "FALSE", "transmembrane": "FALSE",
+        "uniprot": "P01579",
+        "secreted": "TRUE",
+        "secreted_desc": "Growthfactor | Cytokine",
+        "receptor": "FALSE",
+        "transmembrane": "FALSE",
     }
-    assert list(cellphonedb._roles(protein)) == [("secreted", "growthfactor"), ("secreted", "cytokine")]
+    assert list(cellphonedb._roles(protein)) == [
+        ("secreted", "growthfactor"),
+        ("secreted", "cytokine"),
+    ]
     receptor = {"uniprot": "HLAA", "receptor": "TRUE", "receptor_desc": "", "transmembrane": "TRUE"}
     assert list(cellphonedb._roles(receptor)) == [("receptor", None), ("transmembrane", None)]
     relation = cellphonedb.map_protein_role({**receptor, "role": "receptor", "role_class": None})
     assert (relation.subject.identifiers[0].type, relation.subject.identifiers[0].value) == (
-        Namespace.GENESYMBOL, "HLA-A",
+        Namespace.GENESYMBOL,
+        "HLA-A",
     )
     assert relation.object.identifier == "receptor"
     # A class name can be a receptor class and a secreted class.
@@ -274,27 +292,44 @@ def test_cellphonedb_roles_are_classes_below_their_role():
     secreted_class = cellphonedb._role_ref("secreted", "cytokine_receptor_il6_family")
     assert receptor_class.identifier_type != secreted_class.identifier_type
     # The description of a metabolite system is its ChEBI term, not a class.
-    system = {"complex_name": "Cholesterol_byLIPA", "secreted": "TRUE", "secreted_desc": "CHEBI:16113"}
+    system = {
+        "complex_name": "Cholesterol_byLIPA",
+        "secreted": "TRUE",
+        "secreted_desc": "CHEBI:16113",
+    }
     assert list(cellphonedb._roles(system)) == [("secreted", None)]
-    assert cellphonedb._role_classes("Cytokine_receptor_add IL6 family") == ["cytokine_receptor_il6_family"]
+    assert cellphonedb._role_classes("Cytokine_receptor_add IL6 family") == [
+        "cytokine_receptor_il6_family"
+    ]
     assert cellphonedb._role_classes("nuclear_receptor;needs transporter") == ["nuclear_receptor"]
 
 
 def _macrophage_row(cell_1, ids_1, type_1, cell_2, ids_2, type_2, interaction="Binding"):
     return {
-        "Partner 1 Official Gene Symbol": cell_1, "Partner 1 Gene ID": ids_1,
+        "Partner 1 Official Gene Symbol": cell_1,
+        "Partner 1 Gene ID": ids_1,
         "Partner 1 Interactant Type": type_1,
-        "Partner 2 Official Gene Symbol": cell_2, "Partner 2 Gene ID": ids_2,
+        "Partner 2 Official Gene Symbol": cell_2,
+        "Partner 2 Gene ID": ids_2,
         "Partner 2 Interactant Type": type_2,
-        "Interaction Type": interaction, "Species": None, "NCBI-PubMed ID": "16846590",
+        "Interaction Type": interaction,
+        "Species": None,
+        "NCBI-PubMed ID": "16846590",
     }
 
 
 def test_macrophage_partners_are_read_as_legacy_pypath_read_them(monkeypatch):
     rows = [
         # A complex of four members with five Gene IDs: the members by symbol.
-        _macrophage_row("ATM:CHUK:IKBKB:IKBKG", "472:1147:3551:4214:23085", "Complex",
-                        "NFKBIA", "4792", "Protein", "Phosphorylation"),
+        _macrophage_row(
+            "ATM:CHUK:IKBKB:IKBKG",
+            "472:1147:3551:4214:23085",
+            "Complex",
+            "NFKBIA",
+            "4792",
+            "Protein",
+            "Phosphorylation",
+        ),
         # A protein cell with a form in brackets and no Gene ID.
         _macrophage_row("NCOR2(SMRT)", None, "Protein", "NFKB1(p50):RELA(p65)", "N/A", "Complex"),
         # A homodimer is no pair of a gene with itself.
@@ -304,14 +339,22 @@ def test_macrophage_partners_are_read_as_legacy_pypath_read_them(monkeypatch):
 
     monkeypatch.setattr(macrophage, "iter_interactions", lambda *a, **k: iter(rows))
     expanded = list(macrophage.iter_member_interactions(None))
-    pairs = [(r["Partner 1 Official Gene Symbol"], r["Partner 2 Official Gene Symbol"]) for r in expanded]
+    pairs = [
+        (r["Partner 1 Official Gene Symbol"], r["Partner 2 Official Gene Symbol"]) for r in expanded
+    ]
     assert pairs == [
-        ("ATM", "NFKBIA"), ("CHUK", "NFKBIA"), ("IKBKB", "NFKBIA"), ("IKBKG", "NFKBIA"),
-        ("NCOR2", "NFKB1"), ("NCOR2", "RELA"),
+        ("ATM", "NFKBIA"),
+        ("CHUK", "NFKBIA"),
+        ("IKBKB", "NFKBIA"),
+        ("IKBKG", "NFKBIA"),
+        ("NCOR2", "NFKB1"),
+        ("NCOR2", "RELA"),
     ]
     assert expanded[0]["Partner 1 Gene ID"] is None  # five IDs for four symbols
     relation = macrophage.interactions_mapper(expanded[4])
-    assert [(i.type, i.value) for i in relation.subject.identifiers] == [(Namespace.GENESYMBOL, "NCOR2")]
+    assert [(i.type, i.value) for i in relation.subject.identifiers] == [
+        (Namespace.GENESYMBOL, "NCOR2")
+    ]
     assert ("original_object", "NFKB1(p50):RELA(p65)") in {
         (format_term(a.term).split(":")[-1], a.value) for a in relation.annotations
     }
@@ -329,7 +372,8 @@ def test_oreganno_cells_of_several_names_give_the_first_as_legacy_did():
         {"tf_symbol": "STAT1/STAT3", "gene_symbol": "OPRM1", "species": "Homo sapiens"}
     )
     assert {(i.type, i.value) for i in relation.subject.identifiers} >= {
-        (Namespace.GENESYMBOL, "STAT1"), (Namespace.NAME, "STAT1/STAT3"),
+        (Namespace.GENESYMBOL, "STAT1"),
+        (Namespace.NAME, "STAT1/STAT3"),
     }
 
 
@@ -339,20 +383,27 @@ def test_mirdeathdb_symbol_with_several_products_gives_each_as_legacy_did():
     products = mirbase_products("hsa-let-7a-5p,hsa-let-7b-5p", "MIMAT0000062,MIMAT0000063")
     rows = each_product(products)
     assert [(r["mirbase_mature"], r["mirbase_mature_name"]) for r in rows] == [
-        ("MIMAT0000062", "hsa-let-7a-5p"), ("MIMAT0000063", "hsa-let-7b-5p"),
+        ("MIMAT0000062", "hsa-let-7a-5p"),
+        ("MIMAT0000063", "hsa-let-7b-5p"),
     ]
     assert rows[0]["mature_organism_codes"] == ["hsa"]
     single = mirbase_products("hsa-miR-21-5p", "MIMAT0000076")
     assert each_product(single) == [single]
     # A malformed accession beside a valid one: the valid one, with its name.
-    truncated = each_product(mirbase_products("hsa-miR-181b-5p,hsa-miR-181b-3p", "MIMAT0000257,MIMAT00226921"))
-    assert [(r["mirbase_mature"], r["mirbase_mature_name"]) for r in truncated] == [("MIMAT0000257", "hsa-miR-181b-5p")]
+    truncated = each_product(
+        mirbase_products("hsa-miR-181b-5p,hsa-miR-181b-3p", "MIMAT0000257,MIMAT00226921")
+    )
+    assert [(r["mirbase_mature"], r["mirbase_mature_name"]) for r in truncated] == [
+        ("MIMAT0000257", "hsa-miR-181b-5p")
+    ]
 
 
 def test_cellphonedb_hla_partner_is_the_protein_of_its_gene():
     relation = cellphonedb.interactions_schema({"partner_a": "HLAA", "partner_b": "P43629"})
     assert format_term(relation.subject.type) == "protein"
-    assert [(i.type, i.value) for i in relation.subject.identifiers] == [(Namespace.GENESYMBOL, "HLA-A")]
+    assert [(i.type, i.value) for i in relation.subject.identifiers] == [
+        (Namespace.GENESYMBOL, "HLA-A")
+    ]
 
 
 def test_hmdb_keeps_the_kegg_compound():
@@ -366,7 +417,12 @@ def test_hmdb_keeps_the_kegg_compound():
 def test_guidetopharma_peptide_ligand_has_the_gene_symbol_of_the_interaction():
     from omnipath_resources.inputs_v2 import guidetopharma
 
-    ligand = {"Ligand ID": "5081", "Name": "4-1BB ligand", "UniProt ID": "P41273", "Type": "Peptide"}
+    ligand = {
+        "Ligand ID": "5081",
+        "Name": "4-1BB ligand",
+        "UniProt ID": "P41273",
+        "Type": "Peptide",
+    }
     with_symbol = guidetopharma._with_gene_symbol(ligand, "TNFSF9")
     entity = guidetopharma.ligands_schema.build(with_symbol)
     assert (Namespace.GENESYMBOL, "TNFSF9") in {(i.type, i.value) for i in entity.identifiers}

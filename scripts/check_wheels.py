@@ -82,7 +82,8 @@ def check(directory, packages, *, offline=False):
             expected = {
                 f"omnipath_{package}/{path.relative_to(source).as_posix()}": path
                 for path in source.rglob("*")
-                if path.is_file() and path.suffix in {".py", ".sql", ".yaml", ".zstd"}
+                if path.is_file()
+                and path.suffix in {".py", ".sql", ".yaml", ".zstd"}
                 or (package == "client" and path.suffix == ".json")
             }
             actual = {

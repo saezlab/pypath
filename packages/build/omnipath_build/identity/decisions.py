@@ -589,7 +589,10 @@ def build_identity(
         hub_index_manifest_sha256={h: sha256_file(p / "manifest.json") for h, p in indexes.items()},
         # Not a matching hub: the runtime opens no store for it, only term_labels.parquet.
         **(
-            dict(term_label_index=str(terms), term_label_index_manifest_sha256=sha256_file(terms / "manifest.json"))
+            dict(
+                term_label_index=str(terms),
+                term_label_index_manifest_sha256=sha256_file(terms / "manifest.json"),
+            )
             if terms
             else {}
         ),

@@ -33,8 +33,12 @@ KINDS = {"chemical": 1, "protein": 2, "gene": 3, "reaction": 4}
 # Reactions (proposal "Reactions"): Rhea master reactions anchor; Rhea's own cross-references
 # beat MetaNetX's for the same id; model-reaction ids only exist in MetaNetX.
 REACTION_HUBS = ("rhea", "metanetx_reaction")
-RHEA_XREF_NAMESPACES = frozenset({"kegg_reaction", "reactome", "metacyc_reaction", "ecocyc_reaction", "macie"})
-MNX_XREF_NAMESPACES = frozenset({"bigg_reaction", "vmh_reaction", "seed_reaction", "sabiork_reaction"})
+RHEA_XREF_NAMESPACES = frozenset(
+    {"kegg_reaction", "reactome", "metacyc_reaction", "ecocyc_reaction", "macie"}
+)
+MNX_XREF_NAMESPACES = frozenset(
+    {"bigg_reaction", "vmh_reaction", "seed_reaction", "sabiork_reaction"}
+)
 # Coarse chemical cross-references: generic stereo or protonation states, model-specific ids.
 # A source's secondary one must not veto its specific identifiers (see ``_fallbacks``).
 COARSE_CHEMICAL_NAMESPACES = frozenset({"kegg", "bigg", "metanetx"})
@@ -78,6 +82,7 @@ def _label_shorthand(hub: str, shorthand: str) -> bool:
     if shorthand.startswith("WE ") and shorthand.endswith("/0:0"):
         return False
     return hub in LIPID_HUBS or not shorthand.startswith("FA ")
+
 
 CHEMICAL_HUBS = (
     "chebi", "pubchem", "chembl", "hmdb", "lipidmaps", "swisslipids",
@@ -677,8 +682,7 @@ class IdentityRuntime:
             # A symbol key is taxon-scoped (an unscoped one was left out above): only the
             # records of its taxon can pass the scope filter of step 6.
             scopes = [
-                decoded[key][3] if decoded[key][2] in SYMBOL_NAMESPACES else None
-                for key in owners
+                decoded[key][3] if decoded[key][2] in SYMBOL_NAMESPACES else None for key in owners
             ]
             if not any(scopes):
                 scopes = None
@@ -1231,7 +1235,10 @@ class IdentityRuntime:
                     resolve_precomputed_batch(
                         chemical,
                         postings,
-                        [(m[0], m[1], 1 if m[2] == 4 else m[2], *m[3:6]) for m in metadata.values()],
+                        [
+                            (m[0], m[1], 1 if m[2] == 4 else m[2], *m[3:6])
+                            for m in metadata.values()
+                        ],
                     )
                 )
             if biological:

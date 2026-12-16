@@ -195,19 +195,19 @@ def memberships(
     _reject_unknown(request, MEMBERSHIP_PARAMS)
     try:
         name, params, also = contract.memberships_query(
-            resource = _listed(resource),
-            set_type = _listed(set_type),
-            set_sub_type = _listed(set_sub_type),
-            organism = organism,
-            sets = _listed(set),
-            entity = _listed(entity),
-            metabolite_structure_key = _listed(metabolite_structure_key),
-            exclude_metabolites = _listed(exclude_metabolites),
-            fields = _listed(fields),
-            group = group,
-            limit = limit,
-            offset = offset,
-            total = total,
+            resource=_listed(resource),
+            set_type=_listed(set_type),
+            set_sub_type=_listed(set_sub_type),
+            organism=organism,
+            sets=_listed(set),
+            entity=_listed(entity),
+            metabolite_structure_key=_listed(metabolite_structure_key),
+            exclude_metabolites=_listed(exclude_metabolites),
+            fields=_listed(fields),
+            group=group,
+            limit=limit,
+            offset=offset,
+            total=total,
         )
     except ValueError as exc:
         raise _refuse(exc) from exc
@@ -229,14 +229,14 @@ def sets(
     _reject_unknown(request, SET_PARAMS)
     try:
         name, params = contract.sets_query(
-            resource = _listed(resource),
-            set_type = _listed(set_type),
-            set_sub_type = _listed(set_sub_type),
-            organism = organism,
-            sets = _listed(set),
-            limit = limit,
-            offset = offset,
-            total = total,
+            resource=_listed(resource),
+            set_type=_listed(set_type),
+            set_sub_type=_listed(set_sub_type),
+            organism=organism,
+            sets=_listed(set),
+            limit=limit,
+            offset=offset,
+            total=total,
         )
     except ValueError as exc:
         raise _refuse(exc) from exc

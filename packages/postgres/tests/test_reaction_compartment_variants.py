@@ -18,9 +18,7 @@ def _projection(entities, compartments):
     con.execute("""CREATE TABLE ap_entity_raw (resource VARCHAR, version VARCHAR,
         entity_key VARCHAR, entity_type VARCHAR, namespace VARCHAR, identifier VARCHAR,
         taxon VARCHAR)""")
-    con.executemany(
-        "INSERT INTO ap_entity_raw VALUES ('recon3d','1',?,?,?,?,NULL)", entities
-    )
+    con.executemany("INSERT INTO ap_entity_raw VALUES ('recon3d','1',?,?,?,?,NULL)", entities)
     con.execute(
         "CREATE TABLE ap_annotation_raw(owner_kind VARCHAR,owner_key VARCHAR,term VARCHAR,value VARCHAR)"
     )

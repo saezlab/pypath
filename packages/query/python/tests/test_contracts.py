@@ -126,5 +126,9 @@ def test_the_package_ships_every_sql_file():
     ]["omnipath_client"]
     package = root / "omnipath_client"
     files = [p.relative_to(package).as_posix() for p in (package / "sql").rglob("*") if p.is_file()]
-    missing = [f for f in files if not any(fnmatch.fnmatch(f, p) and f.count("/") == p.count("/") for p in patterns)]
+    missing = [
+        f
+        for f in files
+        if not any(fnmatch.fnmatch(f, p) and f.count("/") == p.count("/") for p in patterns)
+    ]
     assert not missing

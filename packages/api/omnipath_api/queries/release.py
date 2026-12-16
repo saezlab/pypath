@@ -245,7 +245,10 @@ class ReleaseQueries(
         items = []
         for path in self.serving_dir.glob("*.duckdb"):
             version = path.stem
-            if not _NUMERIC.fullmatch(version) or not (self.data_root / "releases" / f"{version}.json").is_file():
+            if (
+                not _NUMERIC.fullmatch(version)
+                or not (self.data_root / "releases" / f"{version}.json").is_file()
+            ):
                 continue
             try:
                 stat = path.stat()
@@ -291,7 +294,8 @@ class ReleaseQueries(
                 known = previous.get(version)
                 try:
                     releases[version] = (
-                        known if known is not None and known.identity == item
+                        known
+                        if known is not None and known.identity == item
                         else self._describe_served(version, item)
                     )
                 except duckdb.Error:
@@ -340,9 +344,7 @@ class ReleaseQueries(
         version = version or self.releases.default()
         if version in ("latest", "working"):
             if state.latest is None:
-                raise NothingServed(
-                    f"No release database is served from {self.serving_dir}"
-                )
+                raise NothingServed(f"No release database is served from {self.serving_dir}")
             version = state.latest
         served = state.releases.get(version)
         if served is None:
@@ -383,8 +385,12 @@ class ReleaseQueries(
             connection.execute(f"USE {served.alias}")
             try:
                 return steps.run(
-                    connection, query, params, output=output,
-                    cache=self._step_cache.get, scope=[served.identity, served.built_at],
+                    connection,
+                    query,
+                    params,
+                    output=output,
+                    cache=self._step_cache.get,
+                    scope=[served.identity, served.built_at],
                 )
             except steps.QueryError as exc:
                 raise ValueError(str(exc)) from None
@@ -529,7 +535,9 @@ class ReleaseQueries(
     def _visible_latest(self) -> dict[str, dict[str, Any]]:
         return self._latest_by_resource
 
-    def _selected_resource_infos(self, selected_resources: list[str] | None = None) -> list[dict[str, Any]]:
+    def _selected_resource_infos(
+        self, selected_resources: list[str] | None = None
+    ) -> list[dict[str, Any]]:
         visible = self._visible_resources()
         latest = self._visible_latest()
         if not visible:

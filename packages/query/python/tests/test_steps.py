@@ -66,7 +66,9 @@ def test_lists_index_reads_slices_and_outputs(db):
 def test_the_index_read_uses_the_index(tmp_path):
     path = tmp_path / "big.duckdb"
     with duckdb.connect(str(path)) as db:
-        db.execute("CREATE TABLE item AS SELECT range AS _eid, 'k' || range AS key, 'L' AS label FROM range(200000)")
+        db.execute(
+            "CREATE TABLE item AS SELECT range AS _eid, 'k' || range AS key, 'L' AS label FROM range(200000)"
+        )
         db.execute("CREATE INDEX item_eid ON item (_eid)")
     with duckdb.connect(str(path), read_only=True) as db:
         db.execute("SET index_scan_max_count = 100000; SET index_scan_percentage = 0.5")
@@ -80,21 +82,27 @@ def test_the_index_read_uses_the_index(tmp_path):
 
 def test_repeat_grows_until_done(db):
     assert json.loads(run(db, query("grow"), {"target": 5}, output="json")) == {
-        "n": 8, "found": 6, "enough": True
+        "n": 8,
+        "found": 6,
+        "enough": True,
     }
     # At most max rounds.
     assert json.loads(run(db, query("grow"), {"target": 100}, output="json")) == {
-        "n": 8, "found": 6, "enough": False
+        "n": 8,
+        "found": 6,
+        "enough": False,
     }
 
 
 def test_rows_tables_and_invalid_input(db):
     pairs = query("pairs")
     assert json.loads(run(db, pairs, {"labels": ["Alpha", "Gamma"]}, output="json")) == {
-        "matched": ["a", "c"], "mode": "any"
+        "matched": ["a", "c"],
+        "mode": "any",
     }
     assert json.loads(run(db, pairs, {"labels": ["Alpha"], "mode": "strict"}, output="json")) == {
-        "matched": [], "mode": "strict"
+        "matched": [],
+        "mode": "strict",
     }
     with pytest.raises(steps.QueryError, match="mode must be any or strict"):
         run(db, pairs, {"labels": ["Alpha"], "mode": "other"})
@@ -106,7 +114,9 @@ def test_rows_tables_and_invalid_input(db):
 
 def test_each_reads_one_item_at_a_time(db):
     each = query("each")
-    assert json.loads(run(db, each, {"keys": ["c", "a", "zz"]}, output="json")) == {"labels": ["Alpha", "Gamma"]}
+    assert json.loads(run(db, each, {"keys": ["c", "a", "zz"]}, output="json")) == {
+        "labels": ["Alpha", "Gamma"]
+    }
     assert json.loads(run(db, each, {"keys": []}, output="json")) == {"labels": []}
     # More than EACH_MAX items: one statement.
     many = [f"k{i}" for i in range(steps.EACH_MAX + 1)] + ["a", "f"]
@@ -119,9 +129,9 @@ def test_each_reads_one_item_at_a_time(db):
 
 
 def test_fragments_are_included(db):
-    assert json.loads(run(db, query("shouted"), {"limit": 2}, output="json", fragments=fragments)) == [
-        "ALPHA!", "BETA!"
-    ]
+    assert json.loads(
+        run(db, query("shouted"), {"limit": 2}, output="json", fragments=fragments)
+    ) == ["ALPHA!", "BETA!"]
 
 
 def test_cached_steps_are_computed_once(db):
@@ -143,7 +153,10 @@ SELECT key FROM item WHERE _eid IN ({{ids*}}) ORDER BY key
 
     cached = steps.parse(text)
     for _ in range(2):
-        assert run(db, cached, {"n": 2}, cache=cache, scope="v1").to_pylist() == [{"key": "a"}, {"key": "b"}]
+        assert run(db, cached, {"n": 2}, cache=cache, scope="v1").to_pylist() == [
+            {"key": "a"},
+            {"key": "b"},
+        ]
     assert computed == ["ids", "rows"]
     run(db, cached, {"n": 3}, cache=cache, scope="v1")
     assert computed == ["ids", "rows", "ids", "rows"]
@@ -153,7 +166,9 @@ def test_parse_errors():
     with pytest.raises(SyntaxError, match="no '-- output:'"):
         steps.parse("-- step: x AS value\nSELECT 1\n")
     with pytest.raises(SyntaxError, match="without '-- end'"):
-        steps.parse("-- output: json x\n-- repeat: n = 1 next 2 until x max 2\n-- step: x AS value\nSELECT 1\n")
+        steps.parse(
+            "-- output: json x\n-- repeat: n = 1 next 2 until x max 2\n-- step: x AS value\nSELECT 1\n"
+        )
     with pytest.raises(SyntaxError, match="unknown type"):
         steps.parse("-- param: x TEXT\n-- output: json y\n")
 
@@ -162,14 +177,24 @@ def _r_available():
     if not shutil.which("Rscript"):
         return False
     probe = subprocess.run(
-        ["Rscript", "-e", "for (p in c('DBI','duckdb','jsonlite','pkgload')) if (!requireNamespace(p, quietly=TRUE)) quit(status=1)"],
-        capture_output=True, env=_r_env(),
+        [
+            "Rscript",
+            "-e",
+            "for (p in c('DBI','duckdb','jsonlite','pkgload')) if (!requireNamespace(p, quietly=TRUE)) quit(status=1)",
+        ],
+        capture_output=True,
+        env=_r_env(),
     )
     return probe.returncode == 0
 
 
 def _r_env():
-    return {**os.environ, "R_LIBS_USER": os.environ.get("R_LIBS_USER", str(Path.home() / "Library" / "R" / "library-4.6"))}
+    return {
+        **os.environ,
+        "R_LIBS_USER": os.environ.get(
+            "R_LIBS_USER", str(Path.home() / "Library" / "R" / "library-4.6")
+        ),
+    }
 
 
 @pytest.mark.skipif(not _r_available(), reason="R or its packages are not installed")
@@ -182,8 +207,17 @@ def test_r_runner_answers_like_python(tmp_path):
     ]
     (tmp_path / "cases.json").write_text(json.dumps([[name, example] for name, example in cases]))
     process = subprocess.run(
-        ["Rscript", str(R_RUNNER), str(R_CLIENT), str(tmp_path / "toy.duckdb"), str(QUERIES), str(tmp_path / "cases.json")],
-        capture_output=True, text=True, env=_r_env(),
+        [
+            "Rscript",
+            str(R_RUNNER),
+            str(R_CLIENT),
+            str(tmp_path / "toy.duckdb"),
+            str(QUERIES),
+            str(tmp_path / "cases.json"),
+        ],
+        capture_output=True,
+        text=True,
+        env=_r_env(),
     )
     assert process.returncode == 0, process.stderr[-3000:]
     answers = [json.loads(text) for text in json.loads(process.stdout[process.stdout.index("[") :])]

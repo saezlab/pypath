@@ -539,9 +539,7 @@ def _populate_lipid_identity_graph(
         ).format(schema_id)
     )
     parsed = [
-        node
-        for (key,) in cur.fetchall()
-        if (node := lipid_names.parse_identity(key)) is not None
+        node for (key,) in cur.fetchall() if (node := lipid_names.parse_identity(key)) is not None
     ]
     if not parsed:
         return 0, 0

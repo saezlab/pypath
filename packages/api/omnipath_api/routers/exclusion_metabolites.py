@@ -87,15 +87,15 @@ def rows(
     _reject_unknown(request, ROW_PARAMS)
     try:
         name, params = contract.exclusion_query(
-            exclusion_class = _listed(exclusion_class),
-            assignment_source = _listed(assignment_source),
-            origin = _listed(origin),
-            match_kind = _listed(match_kind),
-            entity = _listed(entity),
-            fields = _listed(fields),
-            limit = limit,
-            offset = offset,
-            total = total,
+            exclusion_class=_listed(exclusion_class),
+            assignment_source=_listed(assignment_source),
+            origin=_listed(origin),
+            match_kind=_listed(match_kind),
+            entity=_listed(entity),
+            fields=_listed(fields),
+            limit=limit,
+            offset=offset,
+            total=total,
         )
     except ValueError as exc:
         raise _refuse(exc) from exc
@@ -114,11 +114,11 @@ def report(
     _reject_unknown(request, REPORT_PARAMS)
     try:
         name, params = contract.exclusion_report_query(
-            kind = _listed(kind),
-            exclusion_class = _listed(exclusion_class),
-            limit = limit,
-            offset = offset,
-            total = total,
+            kind=_listed(kind),
+            exclusion_class=_listed(exclusion_class),
+            limit=limit,
+            offset=offset,
+            total=total,
         )
     except ValueError as exc:
         raise _refuse(exc) from exc

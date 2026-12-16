@@ -49,7 +49,10 @@ def _cpu_quota(directory: Path) -> float | None:
         if len(parts) == 2 and parts[0] != "max":
             return int(parts[0]) / int(parts[1])
         return None
-    quota, period = _read(directory / "cpu" / "cpu.cfs_quota_us"), _read(directory / "cpu" / "cpu.cfs_period_us")
+    quota, period = (
+        _read(directory / "cpu" / "cpu.cfs_quota_us"),
+        _read(directory / "cpu" / "cpu.cfs_period_us"),
+    )
     if quota and period and int(quota) > 0:
         return int(quota) / int(period)
     return None

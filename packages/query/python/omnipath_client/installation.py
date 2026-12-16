@@ -85,7 +85,9 @@ def _catalog_and_references(
     response = _get(http, api_url, "resources", shape="svelte", release=release)
     if not isinstance(response, dict):
         raise ClientError("Expected a catalog object")
-    return validate_catalog(response.get("resources")), validate_references(response.get("references"))
+    return validate_catalog(response.get("resources")), validate_references(
+        response.get("references")
+    )
 
 
 def _as_list(value: str | Sequence[str]) -> list[str]:

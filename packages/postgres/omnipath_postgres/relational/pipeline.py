@@ -202,9 +202,7 @@ def run_main_derivations(conn, *, schema="public", progress=False, published_met
     run("identifier_authority", authority)
     run(
         "derived_tables",
-        lambda: rebuild_derived_tables(
-            conn, schema=schema, progress=progress, interactions=False
-        ),
+        lambda: rebuild_derived_tables(conn, schema=schema, progress=progress, interactions=False),
     )
     run(
         "chemical_resolution_levels",

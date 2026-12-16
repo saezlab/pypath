@@ -51,6 +51,7 @@ GLOBAL_IDS = {
     "entity_group": ["entity_id", "_eid"],
 }
 
+
 def hierarchy_predicates() -> dict[str, bool]:
     """{predicate: whether its edges point parent -> child} of the hierarchy's predicates."""
     names = {name for kind, _, name in biolink_names() if kind == "predicate"} | {"is_a"}
@@ -140,8 +141,13 @@ def build_sql(name: str) -> str:
 # The resources' tables the build reads in one statement only: views over their files
 # in the scratch database, not copies (written and read again).
 WORK_VIEWS = [
-    "entity_identifier", "entity_annotation", "entity_evidence", "relation_annotation",
-    "relation_evidence", "entity_term", "entity_group",
+    "entity_identifier",
+    "entity_annotation",
+    "entity_evidence",
+    "relation_annotation",
+    "relation_evidence",
+    "entity_term",
+    "entity_group",
 ]
 
 

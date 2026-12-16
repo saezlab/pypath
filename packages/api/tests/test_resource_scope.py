@@ -26,12 +26,31 @@ def entity(entity_key, identifier, label, entity_type="protein"):
     )
 
 
-def relation(rkey, resource, evidence, predicate="biolink:affects", direction=None, pmid=None,
-             subject=P, object=Q, sign=0, directed=True, category="interaction", subject_type="protein"):
-    annotations = [dict(term="publications", value=f"PMID:{pmid}", scope="relation", source=resource)]
+def relation(
+    rkey,
+    resource,
+    evidence,
+    predicate="biolink:affects",
+    direction=None,
+    pmid=None,
+    subject=P,
+    object=Q,
+    sign=0,
+    directed=True,
+    category="interaction",
+    subject_type="protein",
+):
+    annotations = [
+        dict(term="publications", value=f"PMID:{pmid}", scope="relation", source=resource)
+    ]
     if direction:
         annotations.append(
-            dict(term="object_direction_qualifier", value=direction, scope="relation", source=resource)
+            dict(
+                term="object_direction_qualifier",
+                value=direction,
+                scope="relation",
+                source=resource,
+            )
         )
     return dict(
         relation_key=rkey,
@@ -52,12 +71,24 @@ def relation(rkey, resource, evidence, predicate="biolink:affects", direction=No
 
 @pytest.fixture
 def engine(tmp_path):
-    entities = [entity(P, "P", "P"), entity(Q, "Q", "Q"), entity(C, "C", "C", "macromolecular_complex")]
+    entities = [
+        entity(P, "P", "P"),
+        entity(Q, "Q", "Q"),
+        entity(C, "C", "C", "macromolecular_complex"),
+    ]
+
     # activation: all three state it (2, 1 and 3 records); inhibition: b and c (1 and 2);
     # binding (undirected): a only; the complex has P as a member: a and b.
     def member(resource):
-        return relation("member", resource, 1, predicate="has_part", category="membership",
-                        subject=C, subject_type="macromolecular_complex")
+        return relation(
+            "member",
+            resource,
+            1,
+            predicate="has_part",
+            category="membership",
+            subject=C,
+            subject_type="macromolecular_complex",
+        )
 
     write_resource(
         tmp_path / "resources" / "a" / "1",
@@ -91,8 +122,12 @@ def engine(tmp_path):
 
 
 def page(engine, resources=None, **filters):
-    result = engine.search_relations_api({"entity_pks": [P], **filters}, resources=resources, limit=50)
-    return {row["relation"]["relationPk"]: row["relation"] for row in result["rows"]}, result["total"]
+    result = engine.search_relations_api(
+        {"entity_pks": [P], **filters}, resources=resources, limit=50
+    )
+    return {row["relation"]["relationPk"]: row["relation"] for row in result["rows"]}, result[
+        "total"
+    ]
 
 
 def facts(relation_json):
@@ -131,9 +166,19 @@ def test_page_reads_the_selected_resources_only(engine):
 
 
 def test_single_relation_reads_the_selected_resources_only(engine):
-    assert facts(engine.get_relation_by_pk("activates")["relation"]) == (["a", "b", "c"], 6, 1, True)
+    assert facts(engine.get_relation_by_pk("activates")["relation"]) == (
+        ["a", "b", "c"],
+        6,
+        1,
+        True,
+    )
     assert facts(engine.get_relation_by_pk("activates", ["b"])["relation"]) == (["b"], 1, 1, True)
-    assert facts(engine.get_relation_by_pk("activates", ["a", "c"])["relation"]) == (["a", "c"], 5, 1, True)
+    assert facts(engine.get_relation_by_pk("activates", ["a", "c"])["relation"]) == (
+        ["a", "c"],
+        5,
+        1,
+        True,
+    )
     assert engine.get_relation_by_pk("binds", ["b", "c"]) is None
 
 
@@ -142,14 +187,23 @@ def annotation_values(row, term):
 
 
 def test_export_and_details_read_the_selected_resources_only(engine):
-    detailed = engine.search_relations({"entity_pks": [P]}, resources=["a", "b"], limit=50, include_details=True)
+    detailed = engine.search_relations(
+        {"entity_pks": [P]}, resources=["a", "b"], limit=50, include_details=True
+    )
     rows = {row["relation_key"]: row for row in detailed["rows"]}
     assert rows["activates"]["sources"] == ["a", "b"]
     assert rows["activates"]["evidence_count"] == 3
     assert len(rows["activates"]["evidence"]) == 3
     assert annotation_values(rows["activates"], "publications") == ["PMID:1", "PMID:2"]
-    assert annotation_values(engine.search_relations({"entity_pks": [P]}, resources=["c"], limit=50,
-                                                     include_details=True)["rows"][0], "publications") != []
+    assert (
+        annotation_values(
+            engine.search_relations(
+                {"entity_pks": [P]}, resources=["c"], limit=50, include_details=True
+            )["rows"][0],
+            "publications",
+        )
+        != []
+    )
     everything = engine.search_relations({"entity_pks": [P]}, limit=50, include_details=True)
     rows = {row["relation_key"]: row for row in everything["rows"]}
     assert rows["activates"]["sources"] == ["a", "b", "c"]

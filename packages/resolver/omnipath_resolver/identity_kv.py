@@ -163,7 +163,9 @@ class Env:
         )
         self.txn = self.env.begin()
         try:
-            self.dbs = {name: self.env.open_db(name.encode(), txn=self.txn, create=False) for name in names}
+            self.dbs = {
+                name: self.env.open_db(name.encode(), txn=self.txn, create=False) for name in names
+            }
         except lmdb.Error as exc:
             self.close()
             raise KvMissing(f"LMDB store {path} lacks a database: {exc}") from exc
@@ -248,7 +250,10 @@ class HubKv:
                 raise ValueError(f"Namespace {ns} is keyed by taxon in kv format v3")
             key = id_key(ns, identifier)
             if key is not None:
-                by_shard.setdefault(shard_of(identifier, self.id_shards), {})[key] = (ns, identifier)
+                by_shard.setdefault(shard_of(identifier, self.id_shards), {})[key] = (
+                    ns,
+                    identifier,
+                )
         found = {}
         with self._lock:
             for shard, keys in by_shard.items():
@@ -320,9 +325,13 @@ class DecisionsKv:
     def __init__(self, identity_dir: Path, fingerprint: str | None = None):
         self.directory = Path(identity_dir) / KV_DIR
         hint = f"run: omnipath-build build-identity-kv --identity-dir {identity_dir}"
-        self.manifest = _read_manifest(self.directory, DECISIONS_KV_FORMAT, "identity decisions", hint)
+        self.manifest = _read_manifest(
+            self.directory, DECISIONS_KV_FORMAT, "identity decisions", hint
+        )
         if fingerprint and self.manifest.get("fingerprint") != fingerprint:
-            raise KvMissing(f"identity decisions: kv at {self.directory} belongs to another fingerprint")
+            raise KvMissing(
+                f"identity decisions: kv at {self.directory} belongs to another fingerprint"
+            )
         self.env = Env(self.directory, DECISION_DBS)
         self._lock = threading.RLock()
 

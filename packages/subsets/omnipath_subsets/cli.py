@@ -24,7 +24,9 @@ def main(argv=None):
     build.add_argument("--release", required=True, help="A published release version")
     build.add_argument("--data-root", required=True)
     build.add_argument("--products", choices=layout.PRODUCTS, nargs="+", default=None)
-    build.add_argument("--seed-directory", default=None, help="Seed files; the packaged ones by default")
+    build.add_argument(
+        "--seed-directory", default=None, help="Seed files; the packaged ones by default"
+    )
 
     check = commands.add_parser(
         "check",

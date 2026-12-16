@@ -30,7 +30,12 @@ class OntologyQueries:
         offset: int = 0,
     ) -> dict[str, Any]:
         """A page of an ontology term's children: the query ontology_children."""
-        params = {"term_id": str(term_id), "ontology_id": ontology_id, "limit": int(limit), "offset": int(offset)}
+        params = {
+            "term_id": str(term_id),
+            "ontology_id": ontology_id,
+            "limit": int(limit),
+            "offset": int(offset),
+        }
         return json.loads(self.run_query("ontology_children", params, resources))
 
     def search_ontology(self, payload=None, resources=None, counts=False):
@@ -46,7 +51,10 @@ class OntologyQueries:
             "counts": bool(counts),
             "scoped": bool(payload.get("scoped", False)),
             "entity_pks": [str(v) for v in (payload.get("entityPks") or [])] or None,
-            "term_ids": [str(v) for v in (payload.get("termIds") or payload.get("annotationTermIds") or [])] or None,
+            "term_ids": [
+                str(v) for v in (payload.get("termIds") or payload.get("annotationTermIds") or [])
+            ]
+            or None,
             "has_selection": scope is not None,
         }
         if scope is not None:
@@ -63,4 +71,6 @@ class OntologyQueries:
         """Ontology term metadata by id: the query ontology_terms."""
         if not term_ids:
             return {"terms": {}}
-        return json.loads(self.run_query("ontology_terms", {"term_ids": [str(t) for t in term_ids]}, resources))
+        return json.loads(
+            self.run_query("ontology_terms", {"term_ids": [str(t) for t in term_ids]}, resources)
+        )

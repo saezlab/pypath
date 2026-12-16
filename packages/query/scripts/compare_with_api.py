@@ -76,9 +76,14 @@ def relation_cases(db) -> dict[str, dict]:
         "glucose": {"entity_ids": ["glucose"]},
         "EGFR": {"entity_ids": ["EGFR"]},
         "EGFR protein-chemical": {
-            "entity_ids": ["EGFR"], "interaction_types": ["protein"], "partner_types": ["chemical_entity"],
+            "entity_ids": ["EGFR"],
+            "interaction_types": ["protein"],
+            "partner_types": ["chemical_entity"],
         },
-        "EGFR, biolink:interacts_with": {"entity_ids": ["EGFR"], "predicates": ["biolink:interacts_with"]},
+        "EGFR, biolink:interacts_with": {
+            "entity_ids": ["EGFR"],
+            "predicates": ["biolink:interacts_with"],
+        },
         "imatinib": {"entity_ids": ["imatinib"]},
         "no match": {"entity_ids": ["no-such-entity-xyz"]},
     }
@@ -89,7 +94,8 @@ def relation_cases(db) -> dict[str, dict]:
         cases["molecular form (protein key)"] = {"protein_entity_keys": [protein]}
     if isoform:
         cases["molecular form (isoform), target"] = {
-            "isoform_identifiers": [isoform], "molecular_endpoint_mode": "target",
+            "isoform_identifiers": [isoform],
+            "molecular_endpoint_mode": "target",
         }
     for resource, extra in (
         ("signor", {}),
@@ -113,7 +119,9 @@ def compare_relations(client, api) -> int:
         data, _, api_s = timed(lambda: api.export_slice(filters, None)[0])
         expected = pq.read_table(pa.BufferReader(data))
         if expected.num_rows >= op.client.RELATION_EXPORT_LIMIT:
-            print(f"{name[:42]:42} skipped: the API's {expected.num_rows} rows are its limit, in no order")
+            print(
+                f"{name[:42]:42} skipped: the API's {expected.num_rows} rows are its limit, in no order"
+            )
             continue
         filters = dict(filters)
         entities = filters.pop("entity_ids", None)
@@ -125,30 +133,56 @@ def compare_relations(client, api) -> int:
         else:
             verdict = "same"
         failures += verdict != "same"
-        print(f"{name[:42]:42} {expected.num_rows:>7}  {api_s:8.2f}  {client_s:8.2f}  {verdict}", flush=True)
+        print(
+            f"{name[:42]:42} {expected.num_rows:>7}  {api_s:8.2f}  {client_s:8.2f}  {verdict}",
+            flush=True,
+        )
     return failures
 
 
 SEARCH_CASES = [
-    ("TP53", {}), ("tp5", {}), ("EGFR", {}), ("glucose", {}), ("ATP", {}), ("CHEBI:30616", {}),
-    ("uniprot:P04637", {}), ("entrez:7157", {}), ("kinase", {}), ("kinase", {"limit": 100}),
-    ("a", {}), ("insulin receptor", {}), ("ase activity", {}), ("imatinib", {}),
-    ("xyzzy-nothing", {}), ("", {}), ("gluc", {"entity_types": ["chemical_entity"]}),
-    ("TP53", {"taxonomy_ids": ["9606"]}), ("TP53", {"entity_ids": ["MDM2", "TP53"]}),
+    ("TP53", {}),
+    ("tp5", {}),
+    ("EGFR", {}),
+    ("glucose", {}),
+    ("ATP", {}),
+    ("CHEBI:30616", {}),
+    ("uniprot:P04637", {}),
+    ("entrez:7157", {}),
+    ("kinase", {}),
+    ("kinase", {"limit": 100}),
+    ("a", {}),
+    ("insulin receptor", {}),
+    ("ase activity", {}),
+    ("imatinib", {}),
+    ("xyzzy-nothing", {}),
+    ("", {}),
+    ("gluc", {"entity_types": ["chemical_entity"]}),
+    ("TP53", {"taxonomy_ids": ["9606"]}),
+    ("TP53", {"entity_ids": ["MDM2", "TP53"]}),
 ]
 
 
 def api_search(api, query, limit=20, **filters):
     """The API's search shaped as the client returned it before the macros."""
     found = api.search_entities_api(
-        query, filters={k: v if isinstance(v, list) else [v] for k, v in filters.items()}, limit=limit
+        query,
+        filters={k: v if isinstance(v, list) else [v] for k, v in filters.items()},
+        limit=limit,
     )
     return [
-        (e["entityPk"], e.get("label"), e.get("entityType"),
-         # the API's namespace is a str enum; the client returns its value
-         getattr(e.get("canonicalIdentifierType"), "value", e.get("canonicalIdentifierType")),
-         e.get("canonicalIdentifier"), e.get("taxonomyId"), e.get("relationCount"),
-         e.get("referenceEntityKey"), e.get("geneReferenceKeys") or [])
+        (
+            e["entityPk"],
+            e.get("label"),
+            e.get("entityType"),
+            # the API's namespace is a str enum; the client returns its value
+            getattr(e.get("canonicalIdentifierType"), "value", e.get("canonicalIdentifierType")),
+            e.get("canonicalIdentifier"),
+            e.get("taxonomyId"),
+            e.get("relationCount"),
+            e.get("referenceEntityKey"),
+            e.get("geneReferenceKeys") or [],
+        )
         for e in found["entities"]
     ]
 
@@ -157,7 +191,9 @@ def compare_search(client, api) -> int:
     print(f"{'search':42} {'rows':>7}  {'API s':>8}  {'client s':>8}  answer")
     failures = 0
     cases = list(SEARCH_CASES)
-    key = client.sql("SELECT entity_key FROM entity WHERE label = 'TP53' ORDER BY relation_count DESC LIMIT 1").fetchone()
+    key = client.sql(
+        "SELECT entity_key FROM entity WHERE label = 'TP53' ORDER BY relation_count DESC LIMIT 1"
+    ).fetchone()
     if key:
         cases.append((key[0], {}))
     if "signor" in client._catalog:
@@ -173,8 +209,12 @@ def compare_search(client, api) -> int:
         else:
             verdict = f"DIFFERENT ({len(want)} vs {len(got)} rows)"
             failures += 1
-        name = repr(query if len(query) < 20 else query[:12] + "...") + (f" {filters}" if filters else "")
-        print(f"{name[:42]:42} {len(want):>7}  {api_s:8.2f}  {client_s:8.2f}  {verdict}", flush=True)
+        name = repr(query if len(query) < 20 else query[:12] + "...") + (
+            f" {filters}" if filters else ""
+        )
+        print(
+            f"{name[:42]:42} {len(want):>7}  {api_s:8.2f}  {client_s:8.2f}  {verdict}", flush=True
+        )
     return failures
 
 
@@ -182,19 +222,43 @@ def compare_entity(client, api) -> int:
     print(f"{'entity':42} {'rel.':>7}  {'API s':>8}  {'client s':>8}  answer")
     failures = 0
     cases = []
-    for query in ("TP53", "EGFR", "glucose", "ATP", "CHEBI:30616", "kinase", "insulin receptor", "imatinib"):
+    for query in (
+        "TP53",
+        "EGFR",
+        "glucose",
+        "ATP",
+        "CHEBI:30616",
+        "kinase",
+        "insulin receptor",
+        "imatinib",
+    ):
         row = client.search(query).fetchone()
         if row:
             cases.append((f"search {query!r}", row[0]))
     for name, sql in (
-        ("most structural relations", "SELECT key FROM relation_endpoint WHERE key_kind = 'entity' "
-         "AND predicate IN ('has_input', 'has_output', 'enabled_by', 'has_member', 'has_part') "
-         "GROUP BY key ORDER BY count(*) DESC, key LIMIT 1"),
-        ("most associations", "SELECT key FROM relation_endpoint WHERE key_kind = 'entity' "
-         "AND category = 'association' GROUP BY key ORDER BY count(*) DESC, key LIMIT 1"),
-        ("an ontology term", "SELECT entity_key FROM entity WHERE has_hierarchy ORDER BY child_count DESC, entity_key LIMIT 1"),
-        ("most annotations", "SELECT entity_key FROM entity ORDER BY annotation_count DESC, entity_key LIMIT 1"),
-        ("in most resources", "SELECT entity_key FROM entity GROUP BY entity_key ORDER BY count(*) DESC, entity_key LIMIT 1"),
+        (
+            "most structural relations",
+            "SELECT key FROM relation_endpoint WHERE key_kind = 'entity' "
+            "AND predicate IN ('has_input', 'has_output', 'enabled_by', 'has_member', 'has_part') "
+            "GROUP BY key ORDER BY count(*) DESC, key LIMIT 1",
+        ),
+        (
+            "most associations",
+            "SELECT key FROM relation_endpoint WHERE key_kind = 'entity' "
+            "AND category = 'association' GROUP BY key ORDER BY count(*) DESC, key LIMIT 1",
+        ),
+        (
+            "an ontology term",
+            "SELECT entity_key FROM entity WHERE has_hierarchy ORDER BY child_count DESC, entity_key LIMIT 1",
+        ),
+        (
+            "most annotations",
+            "SELECT entity_key FROM entity ORDER BY annotation_count DESC, entity_key LIMIT 1",
+        ),
+        (
+            "in most resources",
+            "SELECT entity_key FROM entity GROUP BY entity_key ORDER BY count(*) DESC, entity_key LIMIT 1",
+        ),
     ):
         row = client.sql(sql).fetchone()
         if row:
@@ -209,7 +273,9 @@ def compare_entity(client, api) -> int:
         verdict = "same" if want == got else "DIFFERENT"
         failures += verdict != "same"
         relations = len(want["relationships"]) if want else 0
-        print(f"{name[:42]:42} {relations:>7}  {api_s:8.2f}  {client_s:8.2f}  {verdict}", flush=True)
+        print(
+            f"{name[:42]:42} {relations:>7}  {api_s:8.2f}  {client_s:8.2f}  {verdict}", flush=True
+        )
     return failures
 
 
@@ -223,7 +289,11 @@ def main(data_dir: str, parts: list[str]) -> int:
     failures = 0
     try:
         for part in parts or ["relations", "search", "entity"]:
-            failures += {"relations": compare_relations, "search": compare_search, "entity": compare_entity}[part](client, api)
+            failures += {
+                "relations": compare_relations,
+                "search": compare_search,
+                "entity": compare_entity,
+            }[part](client, api)
             print()
     finally:
         api.close()

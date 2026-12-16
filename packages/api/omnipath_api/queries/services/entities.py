@@ -38,12 +38,22 @@ class EntitiesQueries:
         return self.search_entity_groups(strategy="chemical_connectivity", **kwargs)
 
     def get_molecular_context(
-        self, entity_id, resources=None, *, view="reference", isoform_identifier=None, limit=20, offset=0
+        self,
+        entity_id,
+        resources=None,
+        *,
+        view="reference",
+        isoform_identifier=None,
+        limit=20,
+        offset=0,
     ):
         """An entity's molecular context: the query molecular_context."""
         params = {
-            "entity_id": str(entity_id), "view": view, "isoform_identifier": isoform_identifier,
-            "limit": int(limit), "offset": int(offset),
+            "entity_id": str(entity_id),
+            "view": view,
+            "isoform_identifier": isoform_identifier,
+            "limit": int(limit),
+            "offset": int(offset),
         }
         text = self.run_query("molecular_context", params, resources)
         return json.loads(text) if text else None
@@ -171,8 +181,9 @@ class EntitiesQueries:
                 {
                     "identifier": m["identifier"],
                     # entities of the same canonical identifier share their public id
-                    "entityIds": list(dict.fromkeys(
-                        public_ids[k] for k in m["entityKeys"] if k in public_ids)),
+                    "entityIds": list(
+                        dict.fromkeys(public_ids[k] for k in m["entityKeys"] if k in public_ids)
+                    ),
                 }
                 for m in resolved.get("matches") or []
             ]
@@ -191,5 +202,6 @@ class EntitiesQueries:
             for entity in hits:
                 unique[entity["entityPk"]] = entity
             matches.append(
-                {"identifier": value, "entityIds": list(dict.fromkeys(map(_public_id, hits)))})
+                {"identifier": value, "entityIds": list(dict.fromkeys(map(_public_id, hits)))}
+            )
         return {"matches": matches, "entities": list(unique.values())}

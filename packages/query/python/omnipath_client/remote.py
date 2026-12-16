@@ -35,16 +35,34 @@ _SCALARS = {"gene_mode", "molecular_endpoint_mode", "is_directed", "sign", "min_
 
 # The filters of GET /sets/metsigdb (and its set listing), which the API validates.
 _METSIGDB_SET_FILTERS = (
-    "resource", "set_type", "set_sub_type", "organism", "set", "limit", "offset", "total",
+    "resource",
+    "set_type",
+    "set_sub_type",
+    "organism",
+    "set",
+    "limit",
+    "offset",
+    "total",
 )
 _METSIGDB_FILTERS = (
-    *_METSIGDB_SET_FILTERS, "entity", "metabolite_structure_key", "exclude_metabolites",
-    "fields", "group",
+    *_METSIGDB_SET_FILTERS,
+    "entity",
+    "metabolite_structure_key",
+    "exclude_metabolites",
+    "fields",
+    "group",
 )
 # The filters of GET /sets/exclusion-metabolites and of its report.
 _EXCLUSION_FILTERS = (
-    "exclusion_class", "assignment_source", "origin", "match_kind", "entity", "fields",
-    "limit", "offset", "total",
+    "exclusion_class",
+    "assignment_source",
+    "origin",
+    "match_kind",
+    "entity",
+    "fields",
+    "limit",
+    "offset",
+    "total",
 )
 _EXCLUSION_REPORT_FILTERS = ("kind", "exclusion_class", "limit", "offset", "total")
 
@@ -137,9 +155,7 @@ class ApiClient:
         unknown = set(filters) - set(available)
         if unknown:
             raise TypeError(f"Unknown filters: {sorted(unknown)}; available: {available}")
-        return {
-            name: _value(name, value) for name, value in filters.items() if value is not None
-        }
+        return {name: _value(name, value) for name, value in filters.items() if value is not None}
 
     def resources(self) -> list[dict[str, Any]]:
         """The release's resources with their catalog metadata."""
@@ -149,8 +165,7 @@ class ApiClient:
     @property
     def connection(self) -> duckdb.DuckDBPyConnection:
         raise ClientError(
-            "API mode has no database: install resources with init() and "
-            "connect(data_dir) for SQL"
+            "API mode has no database: install resources with init() and connect(data_dir) for SQL"
         )
 
     def sql(self, query: str, parameters: Sequence[Any] | None = None) -> duckdb.DuckDBPyRelation:
@@ -163,7 +178,11 @@ class ApiClient:
     def search(self, query: str, *, limit: int = 20, **filters: Any) -> duckdb.DuckDBPyRelation:
         """Entities matching a name or identifier, merged across resources and ranked
         as in the explorer's search; the filters of the local ``search``."""
-        named = self._filters("entity_search", {"query", "limit", "cursor_phase", "cursor_offset", "cursor_key"}, filters)
+        named = self._filters(
+            "entity_search",
+            {"query", "limit", "cursor_phase", "cursor_offset", "cursor_key"},
+            filters,
+        )
         return self.query("entity_search", query=query, limit=int(limit), **named)
 
     def relations(
@@ -225,11 +244,11 @@ class ApiClient:
         """What the exclusion build measured, one finding per row (``kind``, class, counts
         and ``detail``): ``count``, ``has_more``, ``rows`` and ``total``. Filters: ``kind``,
         ``exclusion_class``, ``limit``, ``offset`` and ``total``."""
-        return self._sets(
-            "/sets/exclusion-metabolites/report", _EXCLUSION_REPORT_FILTERS, filters
-        )
+        return self._sets("/sets/exclusion-metabolites/report", _EXCLUSION_REPORT_FILTERS, filters)
 
-    def _sets(self, path: str, available: tuple[str, ...], filters: dict[str, Any]) -> dict[str, Any]:
+    def _sets(
+        self, path: str, available: tuple[str, ...], filters: dict[str, Any]
+    ) -> dict[str, Any]:
         unknown = set(filters) - set(available)
         if unknown:
             raise TypeError(f"Unknown filters: {sorted(unknown)}; available: {list(available)}")
@@ -256,8 +275,10 @@ class ApiClient:
         """A query by name, answered by the API from the same SQL the local client runs:
         a relation for ``output="table"``, JSON text (None for no answer) for ``"json"``."""
         response = self._request(
-            "POST", f"/query/{quote(name, safe='')}",
-            params={"format": "json" if output == "json" else "parquet"}, json=params,
+            "POST",
+            f"/query/{quote(name, safe='')}",
+            params={"format": "json" if output == "json" else "parquet"},
+            json=params,
         )
         if output == "json":
             return None if response.text == "null" else response.text

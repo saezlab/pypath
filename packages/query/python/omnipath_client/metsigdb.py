@@ -159,11 +159,10 @@ def resolve_fields(requested: Iterable[str] | None) -> tuple[str, ...]:
 
 
 def _fields(
-        requested: Iterable[str] | None,
-        all_fields: tuple[str, ...],
-        default_fields: tuple[str, ...],
+    requested: Iterable[str] | None,
+    all_fields: tuple[str, ...],
+    default_fields: tuple[str, ...],
 ) -> tuple[str, ...]:
-
     requested = tuple(requested or ())
     if not requested:
         return default_fields
@@ -236,22 +235,19 @@ ROW_CEILING = 50_000
 
 
 def _page(limit: int, offset: int) -> None:
-
     if not 1 <= limit <= MAX_LIMIT:
-
-        raise ValueError(f'limit must be between 1 and {MAX_LIMIT}.')
+        raise ValueError(f"limit must be between 1 and {MAX_LIMIT}.")
 
     if offset < 0:
-
-        raise ValueError('offset must not be negative.')
+        raise ValueError("offset must not be negative.")
 
 
 def set_params(
-        resource: Iterable[str] = (),
-        set_type: Iterable[str] = (),
-        set_sub_type: Iterable[str] = (),
-        organism: int | None = None,
-        sets: Iterable[str] = (),
+    resource: Iterable[str] = (),
+    set_type: Iterable[str] = (),
+    set_sub_type: Iterable[str] = (),
+    organism: int | None = None,
+    sets: Iterable[str] = (),
 ) -> dict:
     """
     The set filters as step-file parameters, in published spelling.
@@ -261,25 +257,23 @@ def set_params(
     """
 
     return {
-        'resource': canonical_values(resource, RESOURCES, 'resource') or None,
-        'set_type': canonical_values(set_type, SET_TYPES, 'set_type') or None,
-        'set_sub_type': (
-            canonical_values(set_sub_type, SET_SUB_TYPES, 'set_sub_type') or None
-        ),
-        'organism': organism,
-        'sets': list(sets) or None,
+        "resource": canonical_values(resource, RESOURCES, "resource") or None,
+        "set_type": canonical_values(set_type, SET_TYPES, "set_type") or None,
+        "set_sub_type": (canonical_values(set_sub_type, SET_SUB_TYPES, "set_sub_type") or None),
+        "organism": organism,
+        "sets": list(sets) or None,
     }
 
 
 def sets_query(
-        resource: Iterable[str] = (),
-        set_type: Iterable[str] = (),
-        set_sub_type: Iterable[str] = (),
-        organism: int | None = None,
-        sets: Iterable[str] = (),
-        limit: int = DEFAULT_LIMIT,
-        offset: int = 0,
-        total: bool = False,
+    resource: Iterable[str] = (),
+    set_type: Iterable[str] = (),
+    set_sub_type: Iterable[str] = (),
+    organism: int | None = None,
+    sets: Iterable[str] = (),
+    limit: int = DEFAULT_LIMIT,
+    offset: int = 0,
+    total: bool = False,
 ) -> tuple[str, dict]:
     """
     The step file and parameters that list the sets.
@@ -293,25 +287,25 @@ def sets_query(
 
     _page(limit, offset)
     params = set_params(resource, set_type, set_sub_type, organism, sets)
-    params |= {'limit': limit, 'offset': offset, 'total': total}
+    params |= {"limit": limit, "offset": offset, "total": total}
 
-    return 'metsigdb_sets', params
+    return "metsigdb_sets", params
 
 
 def memberships_query(
-        resource: Iterable[str] = (),
-        set_type: Iterable[str] = (),
-        set_sub_type: Iterable[str] = (),
-        organism: int | None = None,
-        sets: Iterable[str] = (),
-        entity: Iterable[str] = (),
-        metabolite_structure_key: Iterable[str] = (),
-        exclude_metabolites: Iterable[str] = (),
-        fields: Iterable[str] = (),
-        group: bool = False,
-        limit: int = DEFAULT_LIMIT,
-        offset: int = 0,
-        total: bool = False,
+    resource: Iterable[str] = (),
+    set_type: Iterable[str] = (),
+    set_sub_type: Iterable[str] = (),
+    organism: int | None = None,
+    sets: Iterable[str] = (),
+    entity: Iterable[str] = (),
+    metabolite_structure_key: Iterable[str] = (),
+    exclude_metabolites: Iterable[str] = (),
+    fields: Iterable[str] = (),
+    group: bool = False,
+    limit: int = DEFAULT_LIMIT,
+    offset: int = 0,
+    total: bool = False,
 ) -> tuple[str, dict, tuple[str, ...]]:
     """
     The step file and parameters that read memberships, as rows or grouped by set.
@@ -331,33 +325,29 @@ def memberships_query(
     excluded = exclusion_classes(exclude_metabolites)
     identifiers = entity_parameters(entity)
     params |= {
-        'entity_given': bool(entity),
+        "entity_given": bool(entity),
         **{name: values or None for name, values in identifiers.items()},
-        'structure_keys': list(metabolite_structure_key) or None,
-        'exclude_classes': excluded or None,
-        'limit': limit,
-        'offset': offset,
-        'total': total,
+        "structure_keys": list(metabolite_structure_key) or None,
+        "exclude_classes": excluded or None,
+        "limit": limit,
+        "offset": offset,
+        "total": total,
     }
-    also = ('exclusion_metabolites',) if excluded else ()
+    also = ("exclusion_metabolites",) if excluded else ()
 
     if group:
-
         params |= {
             # The resource is the group's own key, so a set does not repeat it.
-            'set_fields': [
-                f for f in shown
-                if f in SET_FIELDS and f != 'resource'
-            ],
-            'member_fields': [f for f in shown if f in MEMBER_FIELDS],
-            'row_ceiling': ROW_CEILING,
+            "set_fields": [f for f in shown if f in SET_FIELDS and f != "resource"],
+            "member_fields": [f for f in shown if f in MEMBER_FIELDS],
+            "row_ceiling": ROW_CEILING,
         }
 
-        return 'metsigdb_groups', params, also
+        return "metsigdb_groups", params, also
 
-    params['fields'] = list(shown)
+    params["fields"] = list(shown)
 
-    return 'metsigdb_rows', params, also
+    return "metsigdb_rows", params, also
 
 
 # The exclusion metabolite table (``/sets/exclusion-metabolites`` and its report).
@@ -367,73 +357,73 @@ EXCLUSION_ROW_CONTRACT = 1
 
 # The vocabularies of the table's columns (the CHECK constraints of its definition).
 ASSIGNMENT_SOURCES = (
-    'metaproviz_seed',
-    'project_seed',
-    'override_add',
-    'chebi_hierarchy',
-    'chebi_role',
+    "metaproviz_seed",
+    "project_seed",
+    "override_add",
+    "chebi_hierarchy",
+    "chebi_role",
 )
-ORIGINS = ('curated', 'derived')
-MATCH_KINDS = ('entity', 'structure_key')
+ORIGINS = ("curated", "derived")
+MATCH_KINDS = ("entity", "structure_key")
 REPORT_KINDS = (
-    'seed_coverage',
-    'class_size',
-    'seed_not_derived',
-    'derived_not_seeded',
-    'shared_key',
-    'no_key',
-    'veto_applied',
-    'uncommitted_inputs',
-    'cofactor_reactions',
-    'cofactor_cross_check',
+    "seed_coverage",
+    "class_size",
+    "seed_not_derived",
+    "derived_not_seeded",
+    "shared_key",
+    "no_key",
+    "veto_applied",
+    "uncommitted_inputs",
+    "cofactor_reactions",
+    "cofactor_cross_check",
 )
 
 # Everything a row may carry, in the order of the macro `op_exclusion_fields`.
 EXCLUSION_ALL_FIELDS = (
-    'entity',
-    'metabolite_label',
-    'metabolite_entity_type',
-    'inchikey',
-    'hmdb',
-    'pubchem',
-    'chebi',
-    'kegg',
-    'exclusion_class',
-    'assignment_source',
-    'origin',
-    'match_kind',
-    'seed_namespace',
-    'seed_identifier',
-    'evidence',
-    'via_entity',
-    'list_version',
-    'build_id',
+    "entity",
+    "metabolite_label",
+    "metabolite_entity_type",
+    "inchikey",
+    "hmdb",
+    "pubchem",
+    "chebi",
+    "kegg",
+    "exclusion_class",
+    "assignment_source",
+    "origin",
+    "match_kind",
+    "seed_namespace",
+    "seed_identifier",
+    "evidence",
+    "via_entity",
+    "list_version",
+    "build_id",
 )
 EXCLUSION_DEFAULT_FIELDS = (
-    'entity',
-    'metabolite_label',
-    'inchikey',
-    'hmdb',
-    'pubchem',
-    'chebi',
-    'kegg',
-    'exclusion_class',
-    'assignment_source',
-    'origin',
-    'match_kind',
+    "entity",
+    "metabolite_label",
+    "inchikey",
+    "hmdb",
+    "pubchem",
+    "chebi",
+    "kegg",
+    "exclusion_class",
+    "assignment_source",
+    "origin",
+    "match_kind",
 )
 
 
 def exclusion_query(
-        exclusion_class: Iterable[str] = (),
-        assignment_source: Iterable[str] = (),
-        origin: Iterable[str] = (),
-        match_kind: Iterable[str] = (),
-        entity: Iterable[str] = (),
-        fields: Iterable[str] = (),
-        limit: int = DEFAULT_LIMIT,
-        offset: int = 0,
-        total: bool = False,
+    exclusion_class: Iterable[str] = (),
+    assignment_source: Iterable[str] = (),
+    origin: Iterable[str] = (),
+    match_kind: Iterable[str] = (),
+    entity: Iterable[str] = (),
+    fields: Iterable[str] = (),
+    limit: int = DEFAULT_LIMIT,
+    offset: int = 0,
+    total: bool = False,
 ) -> tuple[str, dict]:
     """
     The step file and parameters that read a page of the exclusion metabolite table.
@@ -448,35 +438,34 @@ def exclusion_query(
     _page(limit, offset)
     entity = list(entity)
     params = {
-        'classes': (
-            canonical_values(exclusion_class, EXCLUSION_CLASSES, 'exclusion_class') or None
+        "classes": (
+            canonical_values(exclusion_class, EXCLUSION_CLASSES, "exclusion_class") or None
         ),
-        'sources': (
-            canonical_values(assignment_source, ASSIGNMENT_SOURCES, 'assignment_source') or
-            None
+        "sources": (
+            canonical_values(assignment_source, ASSIGNMENT_SOURCES, "assignment_source") or None
         ),
-        'origins': canonical_values(origin, ORIGINS, 'origin') or None,
-        'match_kinds': canonical_values(match_kind, MATCH_KINDS, 'match_kind') or None,
-        'fields': list(_fields(fields, EXCLUSION_ALL_FIELDS, EXCLUSION_DEFAULT_FIELDS)),
+        "origins": canonical_values(origin, ORIGINS, "origin") or None,
+        "match_kinds": canonical_values(match_kind, MATCH_KINDS, "match_kind") or None,
+        "fields": list(_fields(fields, EXCLUSION_ALL_FIELDS, EXCLUSION_DEFAULT_FIELDS)),
     }
     identifiers = entity_parameters(entity)
     params |= {
-        'entity_given': bool(entity),
+        "entity_given": bool(entity),
         **{name: values or None for name, values in identifiers.items()},
-        'limit': limit,
-        'offset': offset,
-        'total': total,
+        "limit": limit,
+        "offset": offset,
+        "total": total,
     }
 
-    return 'exclusion_metabolites', params
+    return "exclusion_metabolites", params
 
 
 def exclusion_report_query(
-        kind: Iterable[str] = (),
-        exclusion_class: Iterable[str] = (),
-        limit: int = DEFAULT_LIMIT,
-        offset: int = 0,
-        total: bool = False,
+    kind: Iterable[str] = (),
+    exclusion_class: Iterable[str] = (),
+    limit: int = DEFAULT_LIMIT,
+    offset: int = 0,
+    total: bool = False,
 ) -> tuple[str, dict]:
     """
     The step file and parameters that read a page of the exclusion build's report.
@@ -490,13 +479,13 @@ def exclusion_report_query(
 
     _page(limit, offset)
     params = {
-        'kinds': canonical_values(kind, REPORT_KINDS, 'kind') or None,
-        'classes': (
-            canonical_values(exclusion_class, EXCLUSION_CLASSES, 'exclusion_class') or None
+        "kinds": canonical_values(kind, REPORT_KINDS, "kind") or None,
+        "classes": (
+            canonical_values(exclusion_class, EXCLUSION_CLASSES, "exclusion_class") or None
         ),
-        'limit': limit,
-        'offset': offset,
-        'total': total,
+        "limit": limit,
+        "offset": offset,
+        "total": total,
     }
 
-    return 'exclusion_metabolites_report', params
+    return "exclusion_metabolites_report", params
