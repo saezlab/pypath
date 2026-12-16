@@ -19,7 +19,6 @@ import os
 from pathlib import Path
 import re
 import sqlite3
-import threading
 import time
 
 from .identity_kv import SYMBOL_NAMESPACES, DecisionsKv, HubKv

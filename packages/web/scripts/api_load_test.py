@@ -26,7 +26,6 @@ import json
 import multiprocessing as mp
 import random
 import statistics
-import sys
 import threading
 import time
 import urllib.parse

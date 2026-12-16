@@ -344,7 +344,12 @@ def norm(col, side):
 
 
 report = {"scope": SCOPE, "class_resources": len(class_resources)}
-q = lambda sql: con.sql(sql).fetchall()
+
+
+def q(sql):
+    return con.sql(sql).fetchall()
+
+
 report["record_rows"] = {"parquet": q("SELECT count(*) FROM pq_cmp")[0][0], "postgres": q("SELECT count(*) FROM pg_rec")[0][0]}
 # The signature columns are nullable, so the key is compared NULL-safely.
 null_safe_key = " AND ".join(f"p.{k} IS NOT DISTINCT FROM g.{k}" for k in KEY.split(", "))

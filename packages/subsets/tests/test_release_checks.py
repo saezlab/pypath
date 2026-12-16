@@ -5,7 +5,6 @@ the checks compare the tables with each other and with the release they came fro
 """
 
 import json
-from pathlib import Path
 import shutil
 
 import duckdb

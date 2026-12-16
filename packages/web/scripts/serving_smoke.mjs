@@ -81,7 +81,8 @@ try {
   });
   assert.equal(exported.status(), 200);
   // Exports are Parquet: the file starts with its magic bytes.
-  assert.equal((await exported.body()).subarray(0, 4).toString(), "PAR1");
+  const exportedBody = await exported.body();
+  assert.equal(exportedBody.subarray(0, 4).toString(), "PAR1");
   assert.deepEqual(errors, []);
   if (process.env.OMNIPATH_SMOKE_SCREENSHOT) {
     await page.screenshot({
@@ -94,7 +95,7 @@ try {
       {
         resource: resource.resource_id,
         version: resource.version,
-        exportedRelations: rows.length,
+        exportedBytes: exportedBody.length,
         sourceEvidence: 20,
         checks: [
           "search",

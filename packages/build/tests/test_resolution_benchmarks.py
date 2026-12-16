@@ -36,16 +36,16 @@ def chemical(namespace, identifier, *extra):
 
 
 def test_stereoisomers_of_alanine_stay_distinct(matcher):
-    l, d, dl = match(
+    l_ala, d_ala, dl_ala = match(
         matcher,
         chemical("chebi", "CHEBI:16977"),
         chemical("chebi", "CHEBI:15570"),
         chemical("chebi", "CHEBI:16449"),
     )
-    keys = [(m.canonical_namespace, m.canonical_identifier) for m in (l, d, dl)]
+    keys = [(m.canonical_namespace, m.canonical_identifier) for m in (l_ala, d_ala, dl_ala)]
     assert keys == [("inchikey", L_ALANINE), ("inchikey", D_ALANINE), ("inchikey", DL_ALANINE)]
     assert len(set(keys)) == 3
-    assert [m.label.lower() for m in (l, d, dl)] == ["l-alanine", "d-alanine", "alanine"]
+    assert [m.label.lower() for m in (l_ala, d_ala, dl_ala)] == ["l-alanine", "d-alanine", "alanine"]
 
 
 def test_the_alanines_share_a_connectivity_block_and_beta_alanine_does_not(matcher):

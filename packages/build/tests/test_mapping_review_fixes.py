@@ -620,12 +620,12 @@ def test_icellnet_spreadsheet_and_misspelt_cells_are_gene_symbols():
 
 def test_icellnet_roles_follow_the_ligand_and_receptor_columns(tmp_path):
     pairs = [("OSTN", "3,00\xa0NPR"), ("HGF", "SDC1"), ("APOE", "SCARB1"), ("SDC2", "FGFR4")]
-    relations = [icellnet.map_icellnet_interaction(_icellnet_row([l], [r])) for l, r in pairs]
+    relations = [icellnet.map_icellnet_interaction(_icellnet_row([lig], [r])) for lig, r in pairs]
     tables = final(relations, tmp_path, "icellnet")
-    expected = {(icellnet._clean_gene(l), "ligand") for l, _ in pairs}
+    expected = {(icellnet._clean_gene(lig), "ligand") for lig, _ in pairs}
     expected |= {(icellnet._clean_gene(r), "receptor") for _, r in pairs}
     assert _participant_values(tables, "connectomedb:participant_role") == expected
     # The predicate is symmetric: some pairs are stored receptor first, and the
     # roles must still name the right endpoint.
-    ligands = {l for l, _ in pairs}
+    ligands = {lig for lig, _ in pairs}
     assert any(r["subject_label"] not in ligands for r in tables["relation"])
