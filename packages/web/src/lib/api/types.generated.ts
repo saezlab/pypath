@@ -396,7 +396,8 @@ export interface paths {
          * Get Entity
          * @description Fetch one entity by its exact entity key. No identifier or text fallback.
          *
-         *     ``detail_field`` pages one collection (identifiers or attributes) on its own.
+         *     ``detail_field`` pages one collection (identifiers or attributes) on its own;
+         *     ``paged=false`` returns every collection whole, as the clients' ``entity()`` does.
          */
         get: operations["get_entity_entities__entity_id__get"];
         put?: never;
@@ -673,6 +674,69 @@ export interface paths {
          * @description Ancestor tree for one or more ontology terms.
          */
         post: operations["ontology_tree_ontology_tree_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Queries
+         * @description The queries, their parameters and their outputs.
+         */
+        get: operations["list_queries_query_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/query/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Named Query
+         * @description Run a query by name with its parameters (the JSON body): its JSON answer, or its
+         *     table as Parquet. ``resources`` selects resources of the release (the query policy
+         *     still applies).
+         */
+        post: operations["run_named_query_query__name__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/references/taxonomy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Taxonomy
+         * @description The release's taxon names (Parquet: taxon_id, current_taxon_id, scientific_name, common_name), which
+         *     the clients' init downloads. Its ETag is the file's SHA-256.
+         */
+        get: operations["download_taxonomy_references_taxonomy_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -971,6 +1035,141 @@ export interface paths {
          * @description Expand the current explorer selection to associated entities.
          */
         post: operations["selection_scope_selection_scope_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sets/exclusion-metabolites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exclusion metabolite table
+         * @description The exclusion metabolite table: metabolites that mass spectrometry does
+         *     not measure, each in a class, with the assignment that put it there.
+         *
+         *     Classes are ``ions``, ``atoms``, ``small_molecules``, ``xenobiotics``, ``cofactors`` and
+         *     ``cofactors_extended`` (the cofactors ChEBI tags with the cofactor role, beyond the reviewed
+         *     ``cofactors``). A metabolite in one class through two sources has two rows. ``origin`` is
+         *     ``curated`` (a seed list) or ``derived`` (a ChEBI closure). ``match_kind`` is ``entity`` for
+         *     a listed metabolite and ``structure_key`` for a charge, tautomer or stereo variant that
+         *     shares its structure key; ``via_entity`` names the listed one. Variants stay separate
+         *     entities.
+         *
+         *     Every response is paged and the order is stable. ``fields=`` adds any of the other fields to
+         *     the default, ``fields=all`` returns every one. ``entity`` accepts an entity key, an InChIKey,
+         *     or an HMDB, ChEBI, KEGG or PubChem identifier; a bare integer matches ChEBI or PubChem.
+         *
+         *     The same table filters ``/sets/metsigdb`` through ``exclude_metabolites``.
+         */
+        get: operations["rows_sets_exclusion_metabolites_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sets/exclusion-metabolites/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exclusion build report
+         * @description What the exclusion build measured: the size of each class and where its
+         *     members came from, how many seeds resolved, and where the curated and derived lists disagree.
+         *     One row per finding; ``detail`` is JSON.
+         */
+        get: operations["report_sets_exclusion_metabolites_report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sets/metsigdb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * MetSigDB membership rows
+         * @description Membership rows: one metabolite in one set of one resource.
+         *
+         *     Every response is paged. No filter combination returns the whole subset, and the row order
+         *     is stable, so paging through a result neither repeats nor skips a membership.
+         *
+         *     ``has_more`` says whether another page follows. ``total`` is the size of the whole result
+         *     and is computed only when the request asks for it.
+         *
+         *     **Fields.** Thirteen by default. ``fields=`` adds any of the others by name, and
+         *     ``fields=all`` returns every one. An unknown name is refused rather than ignored.
+         *
+         *     **Grouping.** ``group=true`` groups by resource and then by set. Under grouping ``limit``,
+         *     ``offset``, ``has_more`` and ``total`` count **sets**, not rows, so no set straddles a page.
+         *     A set is never truncated: sets are added whole until the next would cross a 50,000-row
+         *     ceiling, and a set larger than the ceiling is returned complete and alone.
+         *
+         *     **Exclusion.** ``exclude_metabolites`` leaves out metabolites that mass spectrometry does
+         *     not measure: ``none`` (the default), ``all``, or a list of ``ions``, ``atoms``,
+         *     ``small_molecules``, ``xenobiotics``, ``cofactors`` and ``cofactors_extended``. The last is
+         *     the cofactors that ChEBI tags with the cofactor role, beyond the reviewed ``cofactors``;
+         *     ``all`` includes it. The memberships stay in the subset; the request leaves them out. It
+         *     applies before paging and counting, so ``total`` and ``has_more`` describe the filtered
+         *     result. Under grouping a set that loses every member is still returned, with an empty
+         *     ``members`` list, ``returned`` of zero and its published ``set_size``.
+         *
+         *     **Identifiers.** ``entity`` accepts an entity key, an InChIKey, or an HMDB, ChEBI, KEGG or
+         *     PubChem identifier, recognised from the value itself. A bare integer matches ChEBI **or**
+         *     PubChem and returns the union, because both are bare integers. ``metabolite_structure_key``
+         *     selects the metabolites that share a connectivity-level structure (the charge, stereo and
+         *     tautomer variants of one molecule). SMILES is published and reachable through ``fields``,
+         *     but is not searchable.
+         *
+         *     Nothing is translated on the request path. Values are matched against the identifier columns
+         *     the subset publishes, and the subset publishes what each resource and the release's other
+         *     resources state about the metabolite, so coverage depends on the resource.
+         *
+         *     **Coverage** is not available: the served release has no MetSigDB subset.
+         */
+        get: operations["memberships_sets_metsigdb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sets/metsigdb/sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * MetSigDB sets
+         * @description The sets of the MetSigDB subset without their members: resource, id,
+         *     label, type, sub-type, organism and size, one row per set, in the order of the key. Takes the
+         *     set-level filters of ``/sets/metsigdb``.
+         */
+        get: operations["sets_sets_metsigdb_sets_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1735,7 +1934,7 @@ export interface components {
         HealthResponse: {
             /**
              * Engine
-             * @default duckdb-parquet
+             * @default duckdb-release
              */
             engine: string;
             /** Status */
@@ -1954,6 +2153,18 @@ export interface components {
             slots: number;
             /** Waiting */
             waiting: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** ReferenceFile */
+        ReferenceFile: {
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Version
+             * @description The file's SHA-256, which names it.
+             */
+            version: string;
         } & {
             [key: string]: unknown;
         };
@@ -2245,6 +2456,8 @@ export interface components {
             entity_count?: number | null;
             /** Files */
             files?: components["schemas"]["ResourceFile"][];
+            /** Full */
+            full?: string | null;
             /** Input Module Url */
             input_module_url?: string | null;
             /** Interaction Count */
@@ -2279,6 +2492,10 @@ export interface components {
             resource_name?: string | null;
             /** Sample Build */
             sample_build?: boolean | null;
+            /** Short */
+            short?: string | null;
+            /** Synonyms */
+            synonyms?: string[];
             /** Tags */
             tags?: components["schemas"]["ResourceTag"][];
             /** Total Size Bytes */
@@ -2328,6 +2545,13 @@ export interface components {
         };
         /** ResourcesResponse */
         ResourcesResponse: {
+            /**
+             * References
+             * @description The release's reference files (`taxonomy`: its taxon names, downloaded from /references/taxonomy); with `shape=svelte`.
+             */
+            references?: {
+                [key: string]: components["schemas"]["ReferenceFile"];
+            } | null;
             /** Resources */
             resources?: components["schemas"]["ResourceRecord"][];
         } & {
@@ -2373,6 +2597,8 @@ export interface components {
             filters?: components["schemas"]["SearchFilters"] | null;
             /** Interactiontypes */
             interactionTypes?: string[];
+            /** Metaboliteclasses */
+            metaboliteClasses?: string[];
             /** Mode */
             mode?: ("union" | "intersection") | null;
             /** Object Aspect Qualifier */
@@ -2431,6 +2657,8 @@ export interface components {
              * @description Exact namespace:id; unspecified forms do not match.
              */
             isoform_identifiers?: string[];
+            /** Metabolite Classes */
+            metabolite_classes?: string[];
             /** Min Evidence Count */
             min_evidence_count?: number | null;
             /**
@@ -3501,6 +3729,7 @@ export interface operations {
                 detail_limit?: number;
                 detail_offset?: number;
                 detail_field?: ("identifiers" | "entityAttributes") | null;
+                paged?: boolean;
             };
             header?: never;
             path: {
@@ -4198,6 +4427,114 @@ export interface operations {
             };
         };
     };
+    list_queries_query_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    run_named_query_query__name__post: {
+        parameters: {
+            query?: {
+                format?: "json" | "parquet";
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    download_taxonomy_references_taxonomy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     relation_evidence_summaries_relations_evidence_post: {
         parameters: {
             query?: never;
@@ -4767,6 +5104,197 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SelectionScopeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    rows_sets_exclusion_metabolites_get: {
+        parameters: {
+            query?: {
+                exclusion_class?: string[] | null;
+                assignment_source?: string[] | null;
+                origin?: string[] | null;
+                match_kind?: string[] | null;
+                entity?: string[] | null;
+                fields?: string[] | null;
+                limit?: number;
+                offset?: number;
+                total?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    report_sets_exclusion_metabolites_report_get: {
+        parameters: {
+            query?: {
+                kind?: string[] | null;
+                exclusion_class?: string[] | null;
+                limit?: number;
+                offset?: number;
+                total?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    memberships_sets_metsigdb_get: {
+        parameters: {
+            query?: {
+                resource?: string[] | null;
+                set_type?: string[] | null;
+                set_sub_type?: string[] | null;
+                organism?: number | null;
+                set?: string[] | null;
+                entity?: string[] | null;
+                metabolite_structure_key?: string[] | null;
+                exclude_metabolites?: string[] | null;
+                fields?: string[] | null;
+                group?: boolean;
+                limit?: number;
+                offset?: number;
+                total?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    sets_sets_metsigdb_sets_get: {
+        parameters: {
+            query?: {
+                resource?: string[] | null;
+                set_type?: string[] | null;
+                set_sub_type?: string[] | null;
+                organism?: number | null;
+                set?: string[] | null;
+                limit?: number;
+                offset?: number;
+                total?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

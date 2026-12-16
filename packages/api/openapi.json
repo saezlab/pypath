@@ -3687,6 +3687,13 @@
             "title": "Interactiontypes",
             "type": "array"
           },
+          "metaboliteClasses": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Metaboliteclasses",
+            "type": "array"
+          },
           "mode": {
             "anyOf": [
               {
@@ -3863,6 +3870,13 @@
               "type": "string"
             },
             "title": "Isoform Identifiers",
+            "type": "array"
+          },
+          "metabolite_classes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Metabolite Classes",
             "type": "array"
           },
           "min_evidence_count": {
