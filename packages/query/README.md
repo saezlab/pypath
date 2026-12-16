@@ -12,7 +12,7 @@ with a Python and an R client that install the data and write that database.
 
 Both clients have two modes: API mode (the default) asks the hosted API; local mode
 downloads the same files into the same data directory and writes the same database,
-which is also the database the API serves a release from (`omnipath_client.database`,
+which is also the database the API serves a release from (`omnipath_client.local.database`,
 `build_release_database` on the server): published tables as native DuckDB tables,
 merged entities and relations numbered at build (`entity_n`, `relation_n`) with the
 resources that state each, every evidence record with its resource, lookup tables
@@ -58,7 +58,7 @@ SELECT to_json(...) FROM __rows
 | `{{p}}`, `{{p*}}`, `{{#p}}`, `{{p[o:l]}}` | A literal; a list's items for `IN (…)` (an empty subquery when empty); its length; a slice. |
 | `error('invalid: …')` | A `ValueError` in Python, an R error, HTTP 400 in the API. |
 
-The runners are `python/omnipath_client/steps.py` and `r/R/steps.R`; each connection
+The runners are `packages/client/omnipath_client/local/steps.py` and `r/R/steps.R`; each connection
 gets the contract's settings (`apply_settings`) and the `shape.sql` macros as
 temporary macros. Comments are dropped before a step runs.
 
@@ -67,8 +67,8 @@ temporary macros. Comments are dropped before a step runs.
 1. Edit `sql/queries/*.sql`, `sql/fragments/*.sql` or `sql/shape.sql`, or the tables
    or Biolink in `packages/core`. A new query needs at least one `-- example:`.
 2. `uv run python packages/query/scripts/generate_contract.py` writes `contract.json`
-   and copies `sql/` into `python/omnipath_client/sql/` and `r/inst/sql/`.
-3. `uv run pytest packages/query/python/tests -q` (with R installed, this includes the
+   and copies `sql/` into `packages/client/omnipath_client/local/sql/` and `r/inst/sql/`.
+3. `uv run pytest packages/client/tests/local -q` (with R installed, this includes the
    R client against the Python client) and
    `Rscript -e 'testthat::test_local("packages/query/r")'`.
 

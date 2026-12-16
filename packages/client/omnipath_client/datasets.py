@@ -295,7 +295,7 @@ def __dir__() -> list[str]:
     try:
         registered = names()
 
-    except Exception:
+    except Exception:  # noqa: BLE001 - completion must never fail
         logger.warning(
             'Could not read the dataset registry for completion',
             exc_info=True,

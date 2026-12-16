@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import os
 import re
-from typing import Any, Iterator, Sequence
+from typing import Any
 from contextlib import contextmanager
+from collections.abc import Iterator, Sequence
 
 from omnipath_client._pivot import (
-    ID_ALIASES,
     DEFAULT_ID_TYPES,
     PARTICIPANT_TYPE_ALIASES,
     expand_aliases,
@@ -826,8 +826,10 @@ class OmniPath:
     # --- Cache management ---
 
     def cache_clear(self) -> int:
-        """Remove every cached response (incl. the cached OpenAPI
-        spec). Returns the number of entries removed."""
+        """Remove every cached response, incl. the cached OpenAPI spec.
+
+        Returns the number of entries removed.
+        """
 
         n = self._downloader.clear_cache()
         # Drop the in-process inventory copy so the next call refetches.
@@ -836,9 +838,11 @@ class OmniPath:
 
     @contextmanager
     def fresh(self) -> Iterator[None]:
-        """Context manager that re-downloads any response touched
-        within the block on first use, then serves subsequent
-        identical requests from the freshly populated cache.
+        """Re-download the responses touched within the block.
+
+        Context manager: a response is re-downloaded on first use within
+        the block, then identical requests are served from the freshly
+        populated cache.
 
         Example::
 
@@ -1262,17 +1266,20 @@ def related(
 
 
 def cache_clear() -> int:
-    """Clear the on-disk cache for the default client. Returns the
-    number of entries removed."""
+    """Clear the on-disk cache for the default client.
+
+    Returns the number of entries removed.
+    """
 
     return _get_default().cache_clear()
 
 
 @contextmanager
 def fresh() -> Iterator[None]:
-    """Context manager that re-downloads any responses touched within
-    the block (first-touch refresh, then served from the freshly
-    populated cache).
+    """Re-download the responses touched within the block.
+
+    Context manager: first-touch refresh, then the responses are served
+    from the freshly populated cache.
 
     Example::
 

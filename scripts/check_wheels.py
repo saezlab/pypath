@@ -24,7 +24,11 @@ DEPENDENCIES = {
     "client": (),
 }
 # Package directories under packages/, where not the package's name.
-DIRECTORIES = {"client": "query/python"}
+DIRECTORIES = {}
+# Extras installed with a package: the client's CLI is its local mode.
+EXTRAS = {"client": ("local",)}
+# Modules of the command line entry points, where not omnipath_<package>.cli.
+CLI_MODULES = {"client": "omnipath_client.local.cli"}
 
 
 def run(*command, cwd=ROOT):
@@ -112,6 +116,7 @@ def check(directory, packages, *, offline=False):
             "--frozen",
             "--package",
             f"omnipath-{package}",
+            *(arg for extra in EXTRAS.get(package, ()) for arg in ("--extra", extra)),
             "--no-dev",
             "--no-emit-workspace",
             "--no-emit-package",
@@ -168,12 +173,13 @@ def check(directory, packages, *, offline=False):
         for name in forbidden:
             code += f"assert importlib.util.find_spec({name!r}) is None, {name!r}\n"
         if package in {"build", "subsets", "postgres", "api", "client"}:
-            code += f"from omnipath_{package}.cli import main\n"
+            cli = CLI_MODULES.get(package, f"omnipath_{package}.cli")
+            code += f"from {cli} import main\n"
             run(
                 str(python),
                 "-I",
                 "-c",
-                f"from omnipath_{package}.cli import main; main(['--help'])",
+                f"from {cli} import main; main(['--help'])",
                 cwd=directory,
             )
         if package == "build":

@@ -1,4 +1,4 @@
-"""Entity queries: each runs a step file (omnipath_client/sql/queries), the same the
+"""Entity queries: each runs a step file (omnipath_client/local/sql/queries), the same the
 clients run."""
 
 from __future__ import annotations

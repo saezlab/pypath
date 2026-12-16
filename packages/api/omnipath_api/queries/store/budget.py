@@ -23,7 +23,7 @@ import os
 from pathlib import Path
 import re
 
-from omnipath_client.budget import cgroup_memory_limit, cpu_count
+from omnipath_client.local.budget import cgroup_memory_limit, cpu_count
 
 # The share of the container's memory DuckDB may use. DuckDB keeps the database blocks it
 # reads until it reaches its limit, so under sustained load it holds all of it, and the

@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 from types import ModuleType
 from unittest.mock import MagicMock, patch
+import importlib.util
 
 import pytest
 
@@ -258,16 +259,10 @@ class TestGetPknFormatDataframe:
 
 
 # Skip entire DataFrame class when neither library is available
-_has_df_lib = False
-try:
-    import polars
-    _has_df_lib = True
-except ImportError:
-    try:
-        import pandas
-        _has_df_lib = True
-    except ImportError:
-        pass
+_has_df_lib = any(
+    importlib.util.find_spec(name) is not None
+    for name in ('polars', 'pandas')
+)
 
 if not _has_df_lib:
     TestGetPknFormatDataframe = pytest.mark.skip(  # type: ignore[misc]

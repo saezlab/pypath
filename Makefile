@@ -80,9 +80,13 @@ test-subsets:
 	OMNIPATH_TEST_POSTGRES=1 uv run --frozen pytest packages/postgres/tests packages/subsets/tests -q -n $(PYTEST_PG_WORKERS) $(PYTEST_ARGS)
 test-api:
 	uv run --frozen pytest packages/api/tests -q -n $(PYTEST_WORKERS) $(PYTEST_ARGS)
+# The client's local mode keeps the workspace style inside the client package.
+CLIENT_LOCAL = packages/client/omnipath_client/local packages/client/tests/local packages/client/examples
 check:
 	uv run --frozen ruff check packages scripts
 	uv run --frozen ruff format --check packages scripts
+	uv run --frozen ruff check --config pyproject.toml $(CLIENT_LOCAL)
+	uv run --frozen ruff format --check --config pyproject.toml $(CLIENT_LOCAL)
 check-web:
 	pnpm --dir packages/web check
 	pnpm --dir packages/web test

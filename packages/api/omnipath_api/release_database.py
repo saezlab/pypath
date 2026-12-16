@@ -1,7 +1,7 @@
 """The served release databases: build one for a published release, prune old ones.
 
 The API serves a release from ``<data_root>/serving/<version>.duckdb``, the release's
-DuckDB database (``omnipath_client.database``, the format local clients write too),
+DuckDB database (``omnipath_client.local.database``, the format local clients write too),
 with ``serving/<version>.json`` describing how it was built. The newest databases are
 kept; the release manifests (``releases/<version>.json``) and the resources' files are
 never removed here, so older releases stay downloadable.
@@ -20,7 +20,7 @@ import subprocess
 from typing import Any, Callable
 
 import duckdb
-from omnipath_client.database import build_release_database
+from omnipath_client.local.database import build_release_database
 from omnipath_core.subset_layout import Subset, present_subsets
 from omnipath_core.versioning import RESOURCE_FILES, SERVING_FILES
 

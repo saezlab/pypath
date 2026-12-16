@@ -12,9 +12,9 @@ import subprocess
 from fastapi.testclient import TestClient
 import pytest
 
-import omnipath_client
-from omnipath_client import ClientError
-from omnipath_client import client as client_module
+import omnipath_client.local
+from omnipath_client.local import ClientError
+from omnipath_client.local import client as client_module
 from omnipath_api.queries import ReleaseQueries
 from omnipath_api.server import create_app
 
@@ -51,7 +51,7 @@ def api(root, tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def local(root, spill):
-    with omnipath_client.connect(
+    with omnipath_client.local.connect(
         database=root,
         release="1",
         temp_directory=spill,
@@ -98,7 +98,7 @@ def test_duckdb_spills_where_the_caller_says(local):
 def test_the_database_folder_is_left_as_it_was(root, spill):
     before = sorted(p.name for p in (root / "serving").iterdir())
 
-    with omnipath_client.connect(
+    with omnipath_client.local.connect(
         database=root / "serving" / "1.duckdb",
         temp_directory=spill,
     ) as client:
@@ -199,26 +199,26 @@ def test_an_unknown_filter_is_refused(local):
 
 def test_a_data_root_needs_a_release(root):
     with pytest.raises(ClientError, match="name the release"):
-        omnipath_client.connect(database=root)
+        omnipath_client.local.connect(database=root)
 
 
 def test_another_release_is_refused(root, spill):
     with pytest.raises(ClientError, match="holds release 1, not 2"):
-        omnipath_client.connect(
+        omnipath_client.local.connect(
             database=root / "serving" / "1.duckdb",
             release="2",
             temp_directory=spill,
         )
 
     with pytest.raises(ClientError, match="No release database"):
-        omnipath_client.connect(database=root, release="2")
+        omnipath_client.local.connect(database=root, release="2")
 
 
 def test_a_database_in_another_format_is_refused(root, spill, monkeypatch):
     monkeypatch.setattr(client_module, "DATABASE_FORMAT", -1)
 
     with pytest.raises(ClientError, match="database format"):
-        omnipath_client.connect(
+        omnipath_client.local.connect(
             database=root,
             release="1",
             temp_directory=spill,
@@ -228,7 +228,7 @@ def test_a_database_in_another_format_is_refused(root, spill, monkeypatch):
 def test_a_database_without_the_subset_is_refused(tmp_path):
     bare = serve(tmp_path, subsets=False)
 
-    with omnipath_client.connect(database=bare, release="1") as client:
+    with omnipath_client.local.connect(database=bare, release="1") as client:
         with pytest.raises(ClientError, match="No metsigdb subset"):
             client.metsigdb_sets()
 

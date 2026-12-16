@@ -33,7 +33,7 @@ def test_examples_are_cached_release_specific_and_do_not_replace_search(tmp_path
     # A fresh engine reads the prepared page without selecting or hydrating again.
     cached = served_queries(tmp_path)
     monkeypatch.setattr(
-        "omnipath_client.steps.run",
+        "omnipath_client.local.steps.run",
         lambda *a, **kw: (_ for _ in ()).throw(AssertionError("cache miss")),
     )
     assert cached.get_entity_examples() == first

@@ -166,6 +166,6 @@ def open_log(
             print(target)
             return target
 
-        subprocess.run([*pager_cmd, str(target)], check=False)  # noqa: S603
+        subprocess.run([*pager_cmd, str(target)], check=False)
 
         return target

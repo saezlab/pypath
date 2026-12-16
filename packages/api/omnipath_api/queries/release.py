@@ -1,7 +1,7 @@
 """The API's queries over the release databases of a serving root, with DuckDB.
 
 Every published release served by the API has one DuckDB database,
-``<data_root>/serving/<version>.duckdb``, written by ``omnipath_client.database`` from
+``<data_root>/serving/<version>.duckdb``, written by ``omnipath_client.local.database`` from
 the release's resource files (see ``omnipath_api.release_database``). A request reads
 one release: the one it names, or by default (``latest``) the newest release with a
 database. Each query connection attaches every served database read-only.
@@ -40,8 +40,8 @@ from omnipath_api.queries.store.connection import get_connection, sql_literal
 from omnipath_core.resource_metadata import resolve_resource_name
 from omnipath_core.schema import PUBLISHED_TABLES, SERVING_TABLES
 from omnipath_core.versioning import RESOURCE_FILES
-from omnipath_client import steps
-from omnipath_client.steps import apply_settings
+from omnipath_client.local import steps
+from omnipath_client.local.steps import apply_settings
 
 from omnipath_api.queries.services.resources import ResourcesQueries
 from omnipath_api.queries.services.relations import RelationsQueries
@@ -372,7 +372,7 @@ class ReleaseQueries(
         *,
         output: str = "json",
     ):
-        """A step-file query (``omnipath_client/sql/queries/<name>.sql``, the same the
+        """A step-file query (``omnipath_client/local/sql/queries/<name>.sql``, the same the
         clients run) on the served release: JSON text (None for no answer) for
         ``output="json"``, an Arrow table for ``"table"``. The selected resources are its
         ``resources`` parameter."""

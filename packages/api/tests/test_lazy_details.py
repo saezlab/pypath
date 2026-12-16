@@ -33,7 +33,7 @@ def resource(root, version, label):
 
 
 def test_lazy_core_does_not_query_relations_and_reuses_cache(tmp_path, monkeypatch):
-    from omnipath_client import steps
+    from omnipath_client.local import steps
 
     resource(tmp_path, "1", "First")
     engine = served_queries(tmp_path)
@@ -196,7 +196,7 @@ def test_attributes_beyond_descriptions_are_grouped_by_term():
 
 
 def test_entity_pages_hold_the_first_relationships_page(tmp_path, monkeypatch):
-    from omnipath_client import steps
+    from omnipath_client.local import steps
 
     for count in (3, 60):
         root = tmp_path / str(count)

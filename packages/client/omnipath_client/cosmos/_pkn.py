@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import logging
 from typing import Any
 
-from omnipath_client._download import Downloader
 from omnipath_client._session import get_logger
+from omnipath_client._download import Downloader
+
 
 logger = get_logger(__name__)
 

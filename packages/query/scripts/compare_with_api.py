@@ -27,7 +27,7 @@ import pyarrow.parquet as pq
 
 from omnipath_api.queries import ReleaseQueries
 from omnipath_api.release_database import serve_newest
-import omnipath_client as op
+import omnipath_client.local as op
 
 THREADS = int(os.environ.get("OP_THREADS", "0")) or None
 

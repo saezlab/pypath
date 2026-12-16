@@ -6,7 +6,7 @@
 (``relations.sql``, ``search.sql``, ``entity.sql``) and ``contract.json``, which this
 script generates from ``omnipath_core`` (table names, the serving tables' queries,
 Biolink names) and the API's export limit. It then copies ``sql/`` into the Python
-package (``python/omnipath_client/sql/``) and the R package (``r/inst/sql/``), which
+package (``packages/client/omnipath_client/local/sql/``) and the R package (``r/inst/sql/``), which
 read only these files at run time. Run it after changing the published or serving
 tables, Biolink or a macro; ``--check`` fails when a file is out of date (the Python
 client's tests run it).
@@ -34,7 +34,8 @@ from omnipath_api.queries.services.export import RELATION_EXPORT_LIMIT
 
 QUERY = Path(__file__).resolve().parents[1]
 SQL = QUERY / "sql"
-COPIES = [QUERY / "python" / "omnipath_client" / "sql", QUERY / "r" / "inst" / "sql"]
+CLIENT_SQL = QUERY.parent / "client" / "omnipath_client" / "local" / "sql"
+COPIES = [CLIENT_SQL, QUERY / "r" / "inst" / "sql"]
 
 # The resources' tables in the build's scratch database carry a global id (resource index
 # * 2^32 + the resource's id), so that their rows find their entity or relation copy by
@@ -130,7 +131,7 @@ BUILD = [
 def build_sql(name: str) -> str:
     """A build statement with the fragments it includes (the queries' own merge and
     summary SQL), as the builders run it."""
-    from omnipath_client import steps
+    from omnipath_client.local import steps
 
     return steps.expand(
         (SQL / "build" / f"{name}.sql").read_text(),

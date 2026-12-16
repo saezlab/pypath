@@ -3,7 +3,7 @@
 > This is the record of the feasibility spike. Its result is in the clients now: the
 > macros are `packages/query/sql/` (also shipped by the R package
 > `packages/query/r`), the lookups and global ids are in
-> `packages/query/python/omnipath_client/database.py`, and
+> `packages/client/omnipath_client/local/database.py`, and
 > `packages/query/scripts/compare_with_api.py` replaces the spike's comparison
 > scripts. Paths below that name `packages/client_refactored/` refer to the removed
 > spike folder; the measurements stand. Since the spike, the macros use DuckDB's

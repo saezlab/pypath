@@ -1,4 +1,4 @@
-# Run by packages/query/python/tests/test_steps.py: run step-file queries with the R
+# Run by packages/client/tests/local/test_steps.py: run step-file queries with the R
 # runner and print their JSON outputs (or {"error": message}) as a JSON array of strings.
 #
 #   Rscript run_steps.R <package dir> <database> <queries dir> <cases.json>

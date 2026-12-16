@@ -7,11 +7,11 @@ instead of issuing bare ``requests`` calls.
 
 from __future__ import annotations
 
-from typing import Any
 import os
+from typing import Any
 
-from omnipath_client._download import Downloader
 from omnipath_client._session import get_logger
+from omnipath_client._download import Downloader
 
 
 _log = get_logger(__name__)

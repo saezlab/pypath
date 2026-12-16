@@ -65,8 +65,10 @@ class Downloader:
         logger.info('Exited fresh-cache scope')
 
     def clear_cache(self) -> int:
-        """Remove every cached response. Returns the number of entries
-        removed."""
+        """Remove every cached response.
+
+        Returns the number of entries removed.
+        """
 
         try:
             items = list(self._dm.cache.contents())

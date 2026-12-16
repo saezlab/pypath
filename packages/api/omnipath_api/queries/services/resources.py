@@ -135,7 +135,7 @@ class ResourcesQueries:
 
     def get_taxonomy_reference(self) -> tuple[Path, str] | None:
         """(file, version) of the taxon names of the release in scope, or None."""
-        from omnipath_client.database import taxonomy_reference
+        from omnipath_client.local.database import taxonomy_reference
 
         manifest = self._release_scope.get() or {}
         path = taxonomy_reference(self.data_root, manifest)

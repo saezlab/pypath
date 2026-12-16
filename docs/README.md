@@ -41,7 +41,7 @@ package guides for operational detail.
 | [build](../packages/build/README.md) | [Identity layer](../packages/build/REFERENCE.md), [identity layer spec](../packages/build/docs/identity-layer-spec.md), [orchestration](../packages/build/ORCHESTRATION.md), [replaying published resources](../packages/build/docs/replaying-published-resources.md), [build log](../packages/build/docs/build-log.md), [history](../packages/build/docs/history/README.md) |
 | [api](../packages/api/README.md) | [Serving deployment](../packages/api/deploy/README.md), [nicesrv](../packages/api/deploy/nicesrv.md), [serving milestone](../packages/api/docs/parquet-serving-milestone.md) |
 | [web](../packages/web/README.md) | [Explorer prototypes](../packages/web/docs/prototypes/) |
-| [query](../packages/query/README.md) | [Python client](../packages/query/python/README.md) |
+| [query](../packages/query/README.md) | [Python client, local mode](../packages/client/docs/local-mode.md) |
 | [postgres](../packages/postgres/README.md) | [PostgreSQL](../packages/postgres/docs/postgres.md), [column map](../packages/postgres/docs/postgres-parquet-column-map.md), [parity with main](../packages/postgres/docs/postgres-main-parity-checklist.md), [build tuning](../packages/postgres/docs/build-tuning.md), [promotion](../packages/postgres/deploy/PROMOTE.md) |
 | [subsets](../packages/subsets/README.md) | [Subsets](../packages/subsets/docs/subsets.md), [subsets milestone](../packages/subsets/docs/parquet-subsets-milestone.md) |
 | [utils](../packages/utils/README.md) | [docs](../packages/utils/docs/index.md) |

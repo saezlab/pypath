@@ -2,7 +2,7 @@ import pytest
 
 from omnipath_api.queries.store import budget
 from omnipath_api.queries.store.budget import query_budget
-from omnipath_client.budget import cgroup_memory_limit, cpu_count
+from omnipath_client.local.budget import cgroup_memory_limit, cpu_count
 
 SETTINGS = ("OMNIPATH_QUERY_CONCURRENCY", "OMNIPATH_DUCKDB_THREADS", "OMNIPATH_DUCKDB_MEMORY_LIMIT")
 

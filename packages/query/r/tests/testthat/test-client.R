@@ -1,5 +1,5 @@
 # Network-independent tests: a mocked catalog and file host over the fixtures, real
-# DuckDB. They mirror the Python client's tests; packages/query/python/tests/test_r_client.py
+# DuckDB. They mirror the Python client's tests; packages/client/tests/local/test_r_client.py
 # compares the two clients' answers on the same directories.
 
 test_that("init selects by name and tag", {

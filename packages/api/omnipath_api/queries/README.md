@@ -10,7 +10,7 @@ Each published release the API serves has one DuckDB database,
 build, with the resources that state them), every evidence record with its resource,
 lookup tables and indexes. It is the database format the clients
 (`packages/query`) write locally too, built by the same code
-(`omnipath_client.database`). A request reads one release, by default the newest one
+(`omnipath_client.local.database`). A request reads one release, by default the newest one
 with a database.
 
 ```python

@@ -23,7 +23,7 @@ def serving_queries(relations: str, entities: str, identifiers: str) -> dict[str
     """{serving table: (SELECT, sort order)} over the given SQL sources of a resource
     version's ``relation``, ``entity`` and ``entity_identifier`` tables.
 
-    The clients ship these queries (``omnipath_client/sql/contract.json``) and run them
+    The clients ship these queries (``omnipath_client/local/sql/contract.json``) and run them
     themselves; ``write_serving_tables`` runs them for the build.
     """
     endpoints = " UNION ALL ".join(

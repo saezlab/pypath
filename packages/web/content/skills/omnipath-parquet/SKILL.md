@@ -9,7 +9,7 @@ Use the Python client in an isolated environment. Choose API mode for targeted
 queries and local mode for SQL, reproducible bulk exports or custom joins.
 
 ```python
-import omnipath_client as op
+import omnipath_client.local as op
 
 with op.connect(mode="api") as api:
     print(api.search("TP53", limit=3).fetchall())
@@ -31,8 +31,8 @@ Python 3.11 or newer. Install the client from GitHub; it needs only DuckDB, http
 platformdirs:
 
 ```bash
-R=git+https://github.com/saezlab/pypath@monorepo
-python -m pip install "omnipath-client @ $R#subdirectory=packages/query/python"
+R=git+https://github.com/saezlab/omnipath
+python -m pip install "omnipath-client[local] @ $R#subdirectory=packages/client"
 # add pandas for .df()
 ```
 
@@ -170,8 +170,8 @@ db.query("ontology_tree", term_id="GO:0006915", output="json")   # JSON text, as
 - With a subset installed, counts and merged entities cover only that subset.
 - `db.query(name, **params)` runs any of the API's queries: entity and relation
   pages, facets, grouped search, ontology search and trees, molecular context,
-  statistics (`omnipath_client.steps.names()` lists them; each file in
-  `omnipath_client/sql/queries/` lists its parameters). A relation by default;
+  statistics (`omnipath_client.local.steps.names()` lists them; each file in
+  `omnipath_client/local/sql/queries/` lists its parameters). A relation by default;
   `output="json"` for the API's JSON (some queries answer only as JSON).
 
 ### Bulk networks and identifier mapping
@@ -192,7 +192,7 @@ Review datasets, predicates, endpoint types and taxa for inclusion. Compound
 interactions can include non-drugs. TF binding alone does not establish a
 regulatory effect. Check both orientations of undirected statements.
 
-The [worked Python example](https://github.com/saezlab/pypath/blob/monorepo/packages/query/python/examples/omnipath_scope_audit.py)
+The [worked Python example](https://github.com/saezlab/pypath/blob/monorepo/packages/client/examples/omnipath_scope_audit.py)
 exports candidate networks, member attributes, evidence and unmapped rows.
 Start with `--sample` for eleven resources. Its conservative projection:
 
@@ -334,7 +334,7 @@ The database works with any DuckDB client, for SQL only (`search`,
 `relations` and `entity` need Python):
 
 ```bash
-duckdb -readonly "$(python -c 'import omnipath_client as op; print(op.data_directory())')/omnipath.duckdb"
+duckdb -readonly "$(python -c 'import omnipath_client.local as op; print(op.data_directory())')/omnipath.duckdb"
 ```
 
 ```sql

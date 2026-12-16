@@ -1,4 +1,4 @@
-# Run by packages/query/python/tests/test_r_client.py: install the fixtures with this
+# Run by packages/client/tests/local/test_r_client.py: install the fixtures with this
 # package into `r_dir`, then answer the same questions on `r_dir` and on `python_dir`
 # (written by the Python client) and print them as JSON.
 #

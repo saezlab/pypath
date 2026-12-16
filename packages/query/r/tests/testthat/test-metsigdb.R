@@ -1,5 +1,5 @@
 # MetSigDB and the exclusion table are answered by the API or a release database; these tests
-# need neither. The Python client's tests (packages/query/python/tests/test_metsigdb_client.py)
+# need neither. The Python client's tests (packages/client/tests/local/test_metsigdb_client.py)
 # run the same questions against the API, and packages/api/tests/test_release_database_client.py
 # runs this client on a release database.
 

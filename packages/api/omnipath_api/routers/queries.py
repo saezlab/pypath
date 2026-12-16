@@ -8,7 +8,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import Response
 
-from omnipath_client import steps
+from omnipath_client.local import steps
 from omnipath_api.routers.common import _call
 
 router = APIRouter()

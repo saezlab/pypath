@@ -19,13 +19,14 @@ Example::
 """
 
 from omnipath_client.cosmos._pkn import (
-    categories,
+    status,
     get_pkn,
     organisms,
     resources,
-    status,
+    categories,
 )
 from omnipath_client.cosmos._annnet import to_annnet
+
 
 __all__ = [
     'categories',

@@ -11,7 +11,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 
-from omnipath_client import metsigdb as contract
+from omnipath_client.local import metsigdb as contract
 from omnipath_api.routers.common import _call
 
 router = APIRouter(prefix="/sets/metsigdb", tags=["sets"])

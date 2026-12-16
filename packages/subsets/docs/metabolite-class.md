@@ -148,5 +148,5 @@ UPDATE_GOLDEN=1 uv run pytest packages/subsets/tests/test_metabolite_class.py
 ```
 
 The tests of the filter in the query layer and the API are
-`packages/query/python/tests/test_metabolite_classes.py` and
+`packages/client/tests/local/test_metabolite_classes.py` and
 `packages/api/tests/test_metabolite_classes_filter.py`.

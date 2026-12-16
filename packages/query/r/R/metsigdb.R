@@ -2,7 +2,7 @@
 # MACdb, ClassyFire), and the exclusion metabolite table. Both subsets are built from a whole
 # release: the API answers them, and so does a release database opened with
 # op_connect(database = ...), through the same step files and the same rules (the Python
-# client's omnipath_client.metsigdb).
+# client's omnipath_client.local.metsigdb).
 
 .metsigdb_set_filters <- c(
   "resource", "set_type", "set_sub_type", "organism", "set", "limit", "offset", "total"
@@ -120,7 +120,7 @@ op_exclusion_metabolite_report <- function(con, ..., simplify = TRUE) {
 
 # MetSigDB on a release database ---------------------------------------------------
 
-# The contract of /sets/metsigdb and /sets/exclusion-metabolites (omnipath_client.metsigdb in
+# The contract of /sets/metsigdb and /sets/exclusion-metabolites (omnipath_client.local.metsigdb in
 # Python): the published vocabularies, fields and page bounds.
 .ms <- list(
   resources = c("KEGG", "Reactome", "WikiPathways", "MACdb", "ClassyFire"),

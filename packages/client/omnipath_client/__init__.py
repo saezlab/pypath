@@ -52,40 +52,42 @@ __all__ = [
     'node_annotations',
 ]
 
-from omnipath_client import cosmos, utils, datasets
+from omnipath_client import utils, cosmos, datasets
 from omnipath_client._graph import (
     to_annnet,
     annotate_nodes,
     node_annotations,
 )
-from omnipath_client._session import logfile
-from omnipath_client._session import open_log as log
+from omnipath_client._session import (
+    logfile,
+    open_log as log,
+)
 from ._client import (
     OmniPath,
-    base_url,
-    set_base_url,
     fresh,
     lookup,
     params,
     values,
     related,
-    entities,
     resolve,
+    base_url,
+    entities,
     endpoints,
     relations,
     resources,
+    ontologies,
+    annotations,
+    cache_clear,
     interactions,
+    search_terms,
+    set_base_url,
+    ontology_tree,
+    entities_slice,
+    ontology_terms,
+    relations_slice,
     interaction_stats,
     interaction_dataset,
     interactions_compose,
     interaction_parameters,
-    annotations,
-    ontologies,
-    cache_clear,
-    search_terms,
-    ontology_tree,
-    ontology_terms,
-    entities_slice,
-    relations_slice,
 )
 from ._metadata import __author__, __version__

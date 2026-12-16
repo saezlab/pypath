@@ -7,7 +7,7 @@ machine into the DuckDB database the API serves a release from; it answers the s
 questions and takes any SQL.
 
 This is the R counterpart of the Python package `omnipath_client`
-(`packages/query/python`). Both read and write the same data directory and run the same SQL,
+(`packages/client`, module `omnipath_client.local`). Both read and write the same data directory and run the same SQL,
 so a directory installed from R can be queried from Python and the other way round.
 Neither needs Python, the API or its queries to query.
 
@@ -154,7 +154,7 @@ op_query(con, "relation_page", entities = key, limit = 20L)
 
 ```bash
 Rscript -e 'testthat::test_local("packages/query/r")'
-uv run pytest packages/query/python/tests/test_r_client.py -q
+uv run pytest packages/client/tests/local/test_r_client.py -q
 ```
 
 The tests replace the package's two HTTP functions with readers of

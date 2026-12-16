@@ -18,7 +18,7 @@ import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / "packages" / "query" / "python" / "tests"))
+sys.path.insert(0, str(ROOT / "packages" / "client" / "tests" / "local"))
 
 from test_client import Service  # noqa: E402
 

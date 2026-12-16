@@ -3,7 +3,7 @@ measure, as the exclusion subset of the served release holds it.
 
 The same table drives ``exclude_metabolites`` on ``/sets/metsigdb``; this route returns it
 itself. Read-only; the queries are the step files ``exclusion_metabolites`` and
-``exclusion_metabolites_report``, with the parameters of ``omnipath_client.metsigdb``, so a
+``exclusion_metabolites_report``, with the parameters of ``omnipath_client.local.metsigdb``, so a
 client on a release database answers as this route does. A release built without the subset
 answers 503.
 """
@@ -14,7 +14,7 @@ from typing import Any
 
 from fastapi import APIRouter, Query, Request, Response
 
-from omnipath_client import metsigdb as contract
+from omnipath_client.local import metsigdb as contract
 from omnipath_api.routers.common import _call
 from omnipath_api.routers.metsigdb import _listed, _refuse, _reject_unknown
 

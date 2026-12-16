@@ -13,7 +13,8 @@ and ``related()``.
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Sequence
+from typing import Any
+from collections.abc import Iterable, Sequence
 
 
 # Friendly alias -> ordered list of underlying identifier_type codes.
@@ -252,7 +253,7 @@ def join_relations_with_entities(
         A wide polars DataFrame.
     """
 
-    pl = _require_polars()
+    _require_polars()
 
     subj = pivot_identifiers(
         entities_df,
