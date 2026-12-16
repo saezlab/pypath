@@ -1,4 +1,4 @@
-name: Developer checks
+name: Tests & docs build
 on:
   push:
   pull_request:
@@ -27,14 +27,42 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y postgresql
           OMNIPATH_POSTGRES_BIN="$(pg_config --bindir)" make test-subsets
+  # The client as users install it: from its own pyproject.toml, without the
+  # workspace lock, on every supported Python version and on each common OS.
+  # The local mode needs omnipath-core and omnipath-api (Python 3.11 and newer).
   client:
-    runs-on: ubuntu-latest
+    name: client (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.experimental || false }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, macos-15-intel, windows-latest]
+        python: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        include:
+          # The newest Python: reported, does not fail the workflow.
+          - { os: ubuntu-latest, python: '3.15', experimental: true }
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - uses: dtolnay/rust-toolchain@stable
-      - run: uv sync --frozen --all-packages
-      - run: make test-client
+      - name: Install
+        shell: bash
+        run: |
+          uv venv --python "${{ matrix.python }}" .venv-client
+          install=("./packages/client[tests,local]")
+          if [ "${{ matrix.python }}" != "3.10" ]; then
+            install+=(./packages/core ./packages/api)
+          fi
+          VIRTUAL_ENV=.venv-client uv pip install "${install[@]}"
+      - name: Test
+        shell: bash
+        working-directory: packages/client
+        run: |
+          python=../../.venv-client/bin/python
+          [ -x "$python" ] || python=../../.venv-client/Scripts/python.exe
+          ignore=()
+          [ "${{ matrix.python }}" = "3.10" ] && ignore=(--ignore=tests/local)
+          "$python" -m pytest tests -q -p no:cacheprovider "${ignore[@]}"
   # utils and resources have failing tests; these jobs report them without
   # failing the workflow. Remove continue-on-error when they pass.
   utils:
@@ -72,12 +100,14 @@ jobs:
           path: site
       # Publish each package's site to docs.omnipathdb.org/<package>/.
       # The key can only write to the docs folder on the VPS (rrsync -wo).
-      # Remove "monorepo" from the branches when main replaces it.
+      # The client is the exception: it is a sysbioverse package, its site is
+      # on GitHub Pages (omnipath.sysbioverse.org, the docs-pages job), and
+      # docs.omnipathdb.org/client/ redirects there.
       - name: Deploy to docs.omnipathdb.org
         if: >-
           github.event_name == 'push' &&
           github.repository_owner == 'saezlab' &&
-          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/monorepo')
+          github.ref == 'refs/heads/main'
         env:
           DOCS_DEPLOY_KEY: ${{ secrets.DOCS_DEPLOY_KEY }}
         run: |
@@ -87,11 +117,32 @@ jobs:
           echo 'omnipathdb.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHYQMCvMLqCV/6a3e8WrLahLKaAPXsUNjh5j6mUtTaOb' > ~/.ssh/known_hosts
           for dir in site/*/; do
             package="$(basename "$dir")"
+            [ "$package" = client ] && continue
             rsync -rlt --delete --chmod=D755,F644 \
               -e 'ssh -i ~/.ssh/docs_deploy -o IdentitiesOnly=yes' \
               "$dir" "docs@omnipathdb.org:$package/"
             echo "https://docs.omnipathdb.org/$package/"
           done
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/client
+  docs-pages:
+    needs: docs
+    if: >-
+      github.event_name == 'push' &&
+      github.repository_owner == 'saezlab' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
   web:
     runs-on: ubuntu-latest
     steps:

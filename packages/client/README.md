@@ -2,7 +2,7 @@
 
 [![Tests](https://img.shields.io/github/actions/workflow/status/saezlab/omnipath-client/ci-testing-unit.yml?branch=master&label=tests)](https://github.com/saezlab/omnipath-client/actions/workflows/ci-testing-unit.yml)
 [![Codecov](https://img.shields.io/codecov/c/github/saezlab/omnipath-client)](https://codecov.io/gh/saezlab/omnipath-client)
-[![Docs](https://img.shields.io/badge/docs-MkDocs-blue)](https://docs.omnipathdb.org/client/)
+[![Docs](https://img.shields.io/badge/docs-MkDocs-blue)](https://omnipath.sysbioverse.org/)
 [![PyPI](https://img.shields.io/pypi/v/omnipath-client)](https://pypi.org/project/omnipath-client/)
 [![Python](https://img.shields.io/pypi/pyversions/omnipath-client)](https://pypi.org/project/omnipath-client/)
 [![License](https://img.shields.io/github/license/saezlab/omnipath-client)](https://github.com/saezlab/omnipath-client/blob/master/LICENSE)
@@ -124,7 +124,7 @@ with op.fresh():
 op.cache_clear()
 ```
 
-For more examples, see the [quickstart guide](https://docs.omnipathdb.org/client/quickstart/).
+For more examples, see the [quickstart guide](https://omnipath.sysbioverse.org/quickstart/).
 
 ## OmniPath Utils
 
@@ -154,7 +154,7 @@ Full API: [utils.omnipathdb.org](https://utils.omnipathdb.org)
 
 ## Documentation
 
-Full documentation: [docs.omnipathdb.org/client](https://docs.omnipathdb.org/client/)
+Full documentation: [omnipath.sysbioverse.org](https://omnipath.sysbioverse.org/)
 
 ## Data licensing
 

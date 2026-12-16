@@ -76,7 +76,7 @@ tests-local = [
 ]
 
 [project.urls]
-Documentation = "https://docs.omnipathdb.org/client/"
+Documentation = "https://omnipath.sysbioverse.org/"
 Homepage = "https://github.com/saezlab/omnipath"
 Issues = "https://github.com/saezlab/omnipath/issues"
 Repository = "https://github.com/saezlab/omnipath"
