@@ -1,0 +1,22 @@
+# The release series (major.minor) that all packages share.
+#
+# Do not run bump-my-version here by hand: scripts/release.py runs it,
+# together with the per-package configs ([tool.bumpversion] in each
+# packages/*/pyproject.toml). See docs/releasing.md.
+#
+# This config rewrites the pins between the packages ("omnipath-core~=0.17.0")
+# when the series changes.
+
+[tool.bumpversion]
+current_version = "0.17"
+parse = '(?P<major>\d+)\.(?P<minor>\d+)'
+serialize = ["{major}.{minor}"]
+commit = false
+tag = false
+
+[[tool.bumpversion.files]]
+glob = "packages/*/pyproject.toml"
+regex = true
+search = '(?P<package>"omnipath-[a-z]+(\[[a-z0-9,-]+\])?)~={current_version}\.0"'
+replace = '\g<package>~={new_version}.0"'
+ignore_missing_version = true

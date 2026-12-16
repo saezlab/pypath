@@ -12,7 +12,7 @@ requires = ["hatchling"]
 
 [project]
 name = "omnipath-resources"
-version = "0.16.31"
+version = "0.17.0"
 description = "Molecular signaling prior knowledge processing"
 license = "GPL-3.0-or-later"
 readme = "README.rst"
@@ -88,11 +88,11 @@ dependencies = [
 [project.optional-dependencies]
 curl = ["pycurl>=7.45.3"]
 # omnipath_resources.inputs_v2 (Parquet migration) needs the shared OmniPath contracts.
-inputs-v2 = ["biolink-model==4.4.4", "omnipath-core>=0.1.0,<0.2", "polars"]
+inputs-v2 = ["biolink-model==4.4.4", "omnipath-core~=0.17.0", "polars"]
 vis = ["matplotlib"]
 graph = ["python-igraph"]
 metabo = ["openbabel", "rdkit", "epam.indigo"]
-dev = ["pre-commit", "bump2version"]
+dev = ["pre-commit"]
 tests = ["pytest>=6.0", "pytest-cov", "coverage>=6.0", "ruff"]
 docs = [
     "mkdocs>=1.6,<2",
@@ -104,8 +104,8 @@ docs = [
 [project.urls]
 Documentation = "https://docs.omnipathdb.org/resources/"
 Homepage = "https://omnipathdb.org"
-Repository = "https://github.com/saezlab/pypath"
-Issues = "https://github.com/saezlab/pypath/issues"
+Repository = "https://github.com/saezlab/omnipath"
+Issues = "https://github.com/saezlab/omnipath/issues"
 
 [project.scripts]
 bio2bel_omnipath = "omnipath_resources.omnipath.bel:main"
@@ -231,3 +231,16 @@ convention = "google"
 
 [tool.uv.sources]
 omnipath-core = { workspace = true }
+
+[tool.bumpversion]
+current_version = "0.17.0"
+commit = false
+tag = false
+
+[[tool.bumpversion.files]]
+filename = "pyproject.toml"
+search = 'version = "{current_version}"'
+replace = 'version = "{new_version}"'
+
+[[tool.bumpversion.files]]
+filename = "omnipath_resources/_metadata.py"

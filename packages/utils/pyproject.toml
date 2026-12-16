@@ -40,7 +40,7 @@ maintainers = [
 name = "omnipath-utils"
 readme = "README.md"
 requires-python = ">=3.10"
-version = "0.1.1"
+version = "0.17.0"
 
 [project.optional-dependencies]
 db = [
@@ -59,7 +59,7 @@ build = [
     "pyyaml>=6.0",
 ]
 resources = [
-    "omnipath-resources>=0.16",
+    "omnipath-resources~=0.17.0",
 ]
 chem = [
     "rdkit>=2023.9",
@@ -69,7 +69,6 @@ lipid = [
 ]
 dev = [
     "pre-commit",
-    "bump2version",
 ]
 docs = [
     "mkdocs>=1.6,<2",
@@ -90,24 +89,14 @@ omnipath-utils = "omnipath_utils.cli._main:main"
 
 [project.urls]
 Documentation = "https://docs.omnipathdb.org/utils/"
-Homepage = "https://github.com/saezlab/omnipath-utils"
-Issues = "https://github.com/saezlab/omnipath-utils/issues"
-Repository = "https://github.com/saezlab/omnipath-utils"
+Homepage = "https://github.com/saezlab/omnipath"
+Issues = "https://github.com/saezlab/omnipath/issues"
+Repository = "https://github.com/saezlab/omnipath"
 
 # ===================================
 # =======        TOOLS       ========
 # ===================================
 
-[tool.bumpversion]
-current_version = "0.1.1"
-commit = true
-tag = true
-
-[[tool.bumpversion.files]]
-filename = "pyproject.toml"
-
-[[tool.bumpversion.files]]
-filename = "omnipath_utils/_metadata.py"
 
 [tool.coverage.run]
 omit = ["**/test_*.py"]
@@ -176,3 +165,16 @@ convention = "google"
 
 [tool.uv.sources]
 omnipath-resources = { workspace = true }
+
+[tool.bumpversion]
+current_version = "0.17.0"
+commit = false
+tag = false
+
+[[tool.bumpversion.files]]
+filename = "pyproject.toml"
+search = 'version = "{current_version}"'
+replace = 'version = "{new_version}"'
+
+[[tool.bumpversion.files]]
+filename = "omnipath_utils/_metadata.py"

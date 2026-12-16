@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omnipath-core"
-version = "0.1.0"
+version = "0.17.0"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 description = "Core shared vocabulary, schemas, keys, and versioning for OmniPath Parquet"
@@ -17,9 +17,25 @@ dependencies = [
     "linkml-runtime>=1.9.5,<2",
 ]
 
+[project.urls]
+Homepage = "https://omnipathdb.org"
+Repository = "https://github.com/saezlab/omnipath"
+Source = "https://github.com/saezlab/omnipath/tree/main/packages/core"
+Issues = "https://github.com/saezlab/omnipath/issues"
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["omnipath_core*"]
 
 [tool.setuptools.package-data]
 "omnipath_core" = ["vocab/*.yaml", "vocab/upstream/*.yaml"]
+
+[tool.bumpversion]
+current_version = "0.17.0"
+commit = false
+tag = false
+
+[[tool.bumpversion.files]]
+filename = "pyproject.toml"
+search = 'version = "{current_version}"'
+replace = 'version = "{new_version}"'

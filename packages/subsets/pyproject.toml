@@ -4,17 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omnipath-subsets"
-version = "0.1.0"
+version = "0.17.0"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 description = "Release-pinned MetSigDB, network presets and COSMOS products"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "omnipath-core>=0.1.0,<0.2.0",
+    "omnipath-core~=0.17.0",
     "duckdb>=1.5,<2",
     "psycopg2-binary>=2.9,<3",
 ]
+
+[project.urls]
+Homepage = "https://omnipathdb.org"
+Repository = "https://github.com/saezlab/omnipath"
+Source = "https://github.com/saezlab/omnipath/tree/main/packages/subsets"
+Issues = "https://github.com/saezlab/omnipath/issues"
 
 [project.scripts]
 omnipath-subsets = "omnipath_subsets.cli:main"
@@ -28,3 +34,13 @@ omnipath-core = { workspace = true }
 
 [tool.setuptools.package-data]
 omnipath_subsets = ["**/*.sql", "**/*.yaml"]
+
+[tool.bumpversion]
+current_version = "0.17.0"
+commit = false
+tag = false
+
+[[tool.bumpversion.files]]
+filename = "pyproject.toml"
+search = 'version = "{current_version}"'
+replace = 'version = "{new_version}"'

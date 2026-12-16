@@ -30,7 +30,7 @@ maintainers = [
 name = "omnipath-client"
 readme = "README.md"
 requires-python = ">=3.10"
-version = "0.4.1"
+version = "0.17.0"
 
 [project.optional-dependencies]
 polars = ["polars>=0.20.0"]
@@ -47,7 +47,6 @@ local = [
 dev = [
     "distlib",
     "pre-commit",
-    "bump2version",
     "twine"
 ]
 docs = [
@@ -72,15 +71,15 @@ tests = [
 # The local mode tests compare the answers with the API's and build
 # fixtures with core.
 tests-local = [
-    "omnipath-core>=0.1.0,<0.2.0",
-    "omnipath-api>=0.1.0,<0.2.0",
+    "omnipath-core~=0.17.0",
+    "omnipath-api~=0.17.0",
 ]
 
 [project.urls]
 Documentation = "https://docs.omnipathdb.org/client/"
-Homepage = "https://github.com/saezlab/omnipath-client"
-Issues = "https://github.com/saezlab/omnipath-client/issues"
-Repository = "https://github.com/saezlab/omnipath-client"
+Homepage = "https://github.com/saezlab/omnipath"
+Issues = "https://github.com/saezlab/omnipath/issues"
+Repository = "https://github.com/saezlab/omnipath"
 
 [project.scripts]
 omnipath-client = "omnipath_client.local.cli:main"
@@ -227,3 +226,16 @@ convention = "google"
 
 [tool.hatch.metadata]
 allow-direct-references = true
+
+[tool.bumpversion]
+current_version = "0.17.0"
+commit = false
+tag = false
+
+[[tool.bumpversion.files]]
+filename = "pyproject.toml"
+search = 'version = "{current_version}"'
+replace = 'version = "{new_version}"'
+
+[[tool.bumpversion.files]]
+filename = "omnipath_client/_metadata.py"

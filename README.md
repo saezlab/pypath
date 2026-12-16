@@ -36,7 +36,8 @@ Each package keeps what belongs to it: its README and code, `tests/`, and where 
 has them `docs/` (guides, plans, dated reports, history), `scripts/` (tools run from
 the repository root) and `deploy/` (containers and services). The root holds the
 workspace: `pyproject.toml` and `uv.lock`, the `Makefile`, [`docs/`](docs/README.md)
-for what spans packages (overview, glossary, architecture, versioning), and
+for what spans packages (overview, glossary, architecture, versioning,
+[releasing](docs/releasing.md)), and
 `scripts/` for the two workspace-wide tools: the isolated wheel check and the build
 constraints it shares with the container images.
 

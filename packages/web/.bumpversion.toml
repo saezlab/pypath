@@ -1,0 +1,10 @@
+# The version of the web app; scripts/release.py runs bump-my-version with it.
+[tool.bumpversion]
+current_version = "0.17.0"
+commit = false
+tag = false
+
+[[tool.bumpversion.files]]
+filename = "package.json"
+search = '"version": "{current_version}"'
+replace = '"version": "{new_version}"'

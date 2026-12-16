@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omnipath-postgres"
-version = "0.1.0"
+version = "0.17.0"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 description = "Load pinned, resolved OmniPath Parquet releases into PostgreSQL"
@@ -12,15 +12,21 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "certifi>=2023.7.22",
-    "omnipath-core>=0.1.0,<0.2.0",
-    "omnipath-resolver>=0.1.0,<0.2.0",
-    "omnipath-subsets>=0.1.0,<0.2.0",
+    "omnipath-core~=0.17.0",
+    "omnipath-resolver~=0.17.0",
+    "omnipath-subsets~=0.17.0",
     "duckdb>=1.5,<2",
     "pyarrow>=14",
     "psycopg2-binary>=2.9,<3",
     "PyYAML>=6,<7",
-    "omnipath-resources",
+    "omnipath-resources~=0.17.0",
 ]
+
+[project.urls]
+Homepage = "https://omnipathdb.org"
+Repository = "https://github.com/saezlab/omnipath"
+Source = "https://github.com/saezlab/omnipath/tree/main/packages/postgres"
+Issues = "https://github.com/saezlab/omnipath/issues"
 
 [project.scripts]
 omnipath-postgres = "omnipath_postgres.cli:main"
@@ -36,3 +42,13 @@ omnipath-subsets = { workspace = true }
 
 [tool.setuptools.package-data]
 omnipath_postgres = ["relational/**/*.sql", "relational/**/*.yaml"]
+
+[tool.bumpversion]
+current_version = "0.17.0"
+commit = false
+tag = false
+
+[[tool.bumpversion.files]]
+filename = "pyproject.toml"
+search = 'version = "{current_version}"'
+replace = 'version = "{new_version}"'

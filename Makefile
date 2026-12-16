@@ -98,6 +98,7 @@ check:
 	uv run --frozen ruff format --check packages scripts
 	uv run --frozen ruff check --config pyproject.toml $(CLIENT_LOCAL)
 	uv run --frozen ruff format --check --config pyproject.toml $(CLIENT_LOCAL)
+	python3 scripts/release.py check
 check-web:
 	pnpm --dir packages/web check
 	pnpm --dir packages/web test
