@@ -147,6 +147,8 @@ def test_r_and_python_share_directories_and_answers(service, tmp_path):  # noqa:
 def r_http_available() -> bool:
     """R's curl package loads (httr2 needs it for real requests; a CRAN binary built
     for another R fails to load)."""
+    if not shutil.which("Rscript"):
+        return False
     check = subprocess.run(
         ["Rscript", "-e", "loadNamespace('curl')"],
         capture_output=True,
