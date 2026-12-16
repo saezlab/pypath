@@ -15,7 +15,7 @@ from ..stream import iter_url_lines
 from ..writer import HubParquetWriter
 
 HUB = "ontology"
-# Ontology -> OBO file (the files the pypath inputs of these ontologies read).
+# Ontology -> OBO file (the files the omnipath-resources inputs of these ontologies read).
 SOURCES = {
     "go": "https://purl.obolibrary.org/obo/go.obo",
     "chemont": "http://classyfire.wishartlab.com/system/downloads/1_0/chemont/ChemOnt_2_1.obo.zip",

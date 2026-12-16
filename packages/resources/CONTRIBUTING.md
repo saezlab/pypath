@@ -1,6 +1,6 @@
 # Contribution guidelines
 
-Here are some guidelines to effectively contribute to `pypath` development.
+Here are some guidelines to effectively contribute to `omnipath-resources` development.
 Please make sure you follow them as much as possible.
 
 ## Adding a new resource
@@ -67,8 +67,8 @@ Please make sure you follow them as much as possible.
 
 ## Coding style
 
-The `pypath` aims to follow the style standards most widely shared in the
-Python community such as [PEP8][1] and the [Google style guide][2]. `pypath`
+omnipath-resources aims to follow the style standards most widely shared in the
+Python community such as [PEP8][1] and the [Google style guide][2]. `omnipath-resources`
 has undergone large refactoring efforts since 2019 and it has still around 30%
 of its working codebase left with a sometimes messy and ugly style. Please
 forgiving when you see these parts and feel free to improvethem if you want.
@@ -249,13 +249,13 @@ We group imports the following way:
 - Standard library imports
 - Typing imports
 - Imports from other third party dependencies (e.g. `numpy`)
-- Imports from `pypath` itself
+- Imports from `omnipath-resources` itself
 
 Between these sections we leave an empty line
 
 ## Logging
 
-`pypath` has its own session and log manager built in. A class either should
+`omnipath-resources` has its own session and log manager built in. A class either should
 inherit from `omnipath_resources.share.session.Logger` and then have its `_log` method
 or a logger instance should be created at the module level and used by
 methods and classes in that module. Each logger instance have a default label
@@ -276,6 +276,6 @@ so in the log one can see which message comes from which part of the module.
 [12]: omnipath_resources/resources/data_formats.py
 [13]: omnipath_resources/core/annot.py
 [14]: omnipath_resources/core/complex.py
-[15]: https://github.com/saezlab/pypath/blob/master/pypath/resources/data/resources.json
+[15]: https://github.com/saezlab/omnipath/blob/main/packages/resources/omnipath_resources/resources/data/resources.json
 [16]: omnipath_resources/core/intercell_annot.py
 [17]: https://sphinxcontrib-napoleon.readthedocs.io/en/latest/example_google.html

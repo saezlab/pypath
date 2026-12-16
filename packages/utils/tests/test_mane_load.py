@@ -1,6 +1,6 @@
 """MANE — the matched RefSeq<->Ensembl transcript set (human).
 
-Contract check that the loader and its pypath input stay wired, plus an optional
+Contract check that the loader and its omnipath-resources input stay wired, plus an optional
 live check (``OMNIPATH_UTILS_TEST_DB``) that a MANE RefSeq transcript translates
 to its Ensembl counterpart and back, and that MANE ids reach the gene anchor.
 """

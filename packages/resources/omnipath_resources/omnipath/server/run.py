@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -114,7 +114,7 @@ class BaseServer(TwistedWebResource, session_mod.Logger):
 
         self.htmls = ['info', 'error_page.html']
         self.welcome_message = (
-            'Hello, this is the REST service of pypath %s. Welcome!\n'
+            'Hello, this is the REST service of omnipath-resources %s. Welcome!\n'
             'For the descriptions of pathway resources go to `/info`.\n'
             'Available query types: interactions, enz_sub, complexes, \n'
             'annotations, intercell'
@@ -1667,11 +1667,11 @@ class TableServer(BaseServer):
             return (
                 'Something is not entirely good:\n%s\n\n'
                 'Please check the examples at\n'
-                'https://github.com/saezlab/pypath\n'
+                'https://github.com/saezlab/omnipath\n'
                 'and\n'
                 'https://github.com/saezlab/DoRothEA\n'
                 'If you still experiencing issues contact us at\n'
-                'https://github.com/saezlab/pypath/issues'
+                'https://github.com/saezlab/omnipath/issues'
                 '' % '\n'.join(result)
             )
 

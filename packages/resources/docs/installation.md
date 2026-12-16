@@ -49,7 +49,7 @@ pip install "omnipath-resources[metabo]"
 ## Development installation
 
 ```bash
-git clone https://github.com/saezlab/pypath.git
-cd pypath
-uv sync --extra dev --extra tests
+git clone https://github.com/saezlab/omnipath.git
+cd omnipath
+uv sync --package omnipath-resources --extra dev --extra tests
 ```

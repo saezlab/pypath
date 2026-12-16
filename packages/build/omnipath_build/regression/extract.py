@@ -1,6 +1,6 @@
 """Extract pre-resolution observations from raw source extraction.
 
-For each resource, every dataset is run through the normal pypath extraction
+For each resource, every dataset is run through the normal omnipath-resources extraction
 (the same raw iterator and mapper the build uses), records go through
 ``SilverExtractor`` and each extracted entity is turned into ``queries`` and
 ``votes`` by ``votes_for`` and ``observation_bundle``, exactly as

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -90,7 +90,7 @@ def generate_about_html(descriptions, format = 'b'):
         'webpages. URLs pointing to the articles and the webpages, and some\n'
         'additional metadata are provided where available.\n'
         'The resources with green title are included by default in\n'
-        'OmniPath. <span class="code">pypath</span> methods are listed\n'
+        'OmniPath. <span class="code">omnipath-resources</span> methods are listed\n'
         ' where available, to know more please look at\n<a '
         'target="_blank" href="https://pypath.omnipathdb.org/">'
         'pypath documentation.</a>\n'
@@ -261,7 +261,7 @@ def generate_about_html(descriptions, format = 'b'):
                 doc += '\t\t\t\t</div>\n'
         if 'data_integration' in v:
             doc += '\t\t\t<p><b>Data integration in '\
-                '<span class="code">pypath:</span></b> %s</p>' % \
+                '<span class="code">omnipath-resources:</span></b> %s</p>' % \
                 v['data_integration']
         # turned off temporarily, until we update this information
         #if 'pypath' in v:

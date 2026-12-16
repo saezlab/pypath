@@ -7,7 +7,7 @@ as Additional file 1 of Mizuno et al. 2012 (PMID 22647208). alzpathway.org
 describes the map and does not serve it; the file is read from the PubMed
 Central open access dataset.
 
-The legacy input read ``alzpw-ppi.csv``, a table that the pypath authors
+The legacy input read ``alzpw-ppi.csv``, a table that the omnipath-resources authors
 derived from the map: the proteins of each complex expanded to pairs, with
 UniProt accessions translated from the names. It is not a file of the
 source. This module reads the same information from the map itself: each

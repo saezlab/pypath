@@ -1,6 +1,6 @@
 """Maintain the API-facing resource summary table.
 
-The resource table joins static pypath resource configuration with the content
+The resource table joins static omnipath-resources resource configuration with the content
 that is actually present in PostgreSQL. Counts can come either from direct
 evidence/graph tables or from bitmap tables when they have been refreshed.
 """
@@ -1174,7 +1174,7 @@ def _validate_resource_names(rows: list[dict[str, Any]]) -> None:
     try:
         from omnipath_resources.inputs_v2.resource_names import validate_resource_name
     except ImportError:
-        return  # pypath without the 3-name model (older pin); skip validation
+        return  # omnipath-resources without the 3-name model (older pin); skip validation
 
     violations: list[tuple[str, list[str]]] = []
     for row in rows:
@@ -1211,7 +1211,7 @@ def _resource_names(config: object, source: str):
     try:
         from omnipath_resources.inputs_v2.resource_names import resolve_filter, resolve_names
     except ImportError:
-        # pypath without the 3-name model (older pin): short/full fall back to
+        # omnipath-resources without the 3-name model (older pin): short/full fall back to
         # the resource's existing name, no synonyms.
         name = getattr(config, "name", None) or source
         return _FallbackNames(short=name, full=name, synonyms=())

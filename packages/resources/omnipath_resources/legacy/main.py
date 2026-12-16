@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -16198,7 +16198,7 @@ class PyPath(session_mod.Logger):
         Example:
         --------
             >>> import igraph
-            >>> import pypath
+            >>> import omnipath-resources
             >>> pa = omnipath_resources.PyPath()
             >>> pa.init_network({
                     'signor': omnipath_resources.data_formats.pathway['signor']

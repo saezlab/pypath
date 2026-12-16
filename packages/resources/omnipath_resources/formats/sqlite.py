@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -76,7 +76,7 @@ def list_columns(con: sqlite3.Connection) -> dict[str, list[str]]:
 def sqlite_cache_path(database: str, version: str) -> Path:
     """Constructs the standard local cache path for a SQLite database.
 
-    The path is generated based on the pypath cache directory, the database
+    The path is generated based on the omnipath-resources cache directory, the database
     name, and its version.
 
     Args:

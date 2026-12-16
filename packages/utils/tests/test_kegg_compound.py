@@ -6,11 +6,11 @@ exclusion logging → reverse mapping → error paths.
 Must fail before T079 (``_kegg_compound.py`` + id_types.yaml wiring) is
 implemented.
 
-NOTE: pypath imports trigger a numpy C-extension load which fails in the
+NOTE: omnipath-resources imports trigger a numpy C-extension load which fails in the
 current test venv (libstdc++.so.6 not on LD_LIBRARY_PATH). Tests therefore
 exercise the backend's ``_load_kegg_to_chebi(mx_fn, rest_fn)`` interface
 directly via plain callables, and patch ``_read_via_pypath`` for end-to-end
-paths — rather than patching deep pypath module symbols.
+paths — rather than patching deep omnipath-resources module symbols.
 """
 
 from __future__ import annotations
@@ -268,7 +268,7 @@ class TestKeggCompoundReverseAndErrors:
             pass
 
         # Call read() directly; the real _read_via_pypath detects the unsupported pair
-        # and returns {} before any pypath import.
+        # and returns {} before any omnipath-resources import.
         with patch.object(
             KeggCompoundBackend, "_read_via_pypath", return_value={}
         ):
@@ -276,7 +276,7 @@ class TestKeggCompoundReverseAndErrors:
         assert result == {}
 
     def test_fallback_on_import_error(self):
-        """Returns empty dict when pypath is not available."""
+        """Returns empty dict when omnipath-resources is not available."""
         from omnipath_utils.mapping.backends._kegg_compound import KeggCompoundBackend
 
         with patch.object(

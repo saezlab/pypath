@@ -6,7 +6,7 @@ Builds a Reactome pathway ontology from the BioPAX pathway records parsed by
 ontology service.
 
 Usage:
-    uv run python pypath/scripts/export_reactome_pathway_obo.py [output_path]
+    uv run python omnipath-resources/scripts/export_reactome_pathway_obo.py [output_path]
 """
 
 from __future__ import annotations

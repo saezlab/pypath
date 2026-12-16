@@ -1,6 +1,6 @@
 """Generic ``inputs_v2`` adapter backend (Milestone I).
 
-Consumes a pypath ``inputs_v2`` resource's raw structure-bearing rows
+Consumes a omnipath-resources ``inputs_v2`` resource's raw structure-bearing rows
 (``resource.<dataset>.raw()`` → dict rows like ``chebi_id``/``inchikey``/
 ``inchi``/``smiles``) into the ``dict[str, set]`` mapping contract — without
 building Entity records (no ``Dataset.__call__`` overhead) and without RDKit
@@ -109,4 +109,4 @@ class InputsV2Backend(MappingBackend):
         tgt_col: str,
         **kwargs: object,
     ) -> dict[str, set[str]]:
-        raise ImportError(f'{self.name} requires pypath inputs_v2')
+        raise ImportError(f'{self.name} requires omnipath-resources inputs_v2')

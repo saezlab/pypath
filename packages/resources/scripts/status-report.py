@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright
 #  2014-2022
@@ -22,13 +22,13 @@
 #
 
 """
-Here we take a snapshot from the current tip of the master branch of pypath,
+Here we take a snapshot from the current tip of the master branch of omnipath-resources,
 collect all functions from the omnipath_resources.inputs module and run them with an
 empty cache directory. Basic metrics about the returned values and errors
 are presented. This simple and automatized procedure is able to reveal the
 most common errors: if a server is down, if the URL, format or access
-restrictions changed, or pypath got broken in the recent developments.
-Note: this report is only about pypath, not about the data in the OmniPath
+restrictions changed, or omnipath-resources got broken in the recent developments.
+Note: this report is only about omnipath-resources, not about the data in the OmniPath
 web service; before we build the OmniPath database, we aim to fix the errors
 which could have an impact on its content.
 """
@@ -51,7 +51,7 @@ import subprocess as sproc
 
 import bs4
 
-# Note: modules from pypath are imported in the `init_pypath` method,
+# Note: modules from omnipath-resources are imported in the `init_pypath` method,
 # because the source we load the module from depends on the parameters,
 # we might even fetch it from git before importing.
 
@@ -377,7 +377,7 @@ class StatusReport(object):
         )
         self.clargs.add_argument(
             '-g', '--nogit',
-            help = 'Do not fetch the latest pypath from git, use the one '
+            help = 'Do not fetch the latest omnipath-resources from git, use the one '
                 'in the current directory or installed in system paths',
             action = 'store_true',
         )
@@ -391,7 +391,7 @@ class StatusReport(object):
         )
         self.clargs.add_argument(
             '-y', '--poetry',
-            help = 'Running inside a poetry environment where pypath has '
+            help = 'Running inside a poetry environment where omnipath-resources has '
                 'already been installed. Do not try to find or install '
                 'pypath but simply import it and run.',
             action = 'store_true',
@@ -417,7 +417,7 @@ class StatusReport(object):
         self.set_bin_paths()
         self.set_dirs() # calls init_pypath
         self.read_prev_result()
-        _log('Started generating pypath inputs status report.')
+        _log('Started generating omnipath-resources inputs status report.')
 
 
     def finish(self):
@@ -431,7 +431,7 @@ class StatusReport(object):
             self.reset_result()
             self.finished = True
 
-            _log('Finished generating pypath inputs status report.')
+            _log('Finished generating omnipath-resources inputs status report.')
 
 
     def reset_counters(self):
@@ -723,9 +723,9 @@ class StatusReport(object):
 
     def init_pypath(self):
         """
-        Attempts to find the pypath module in the current working directory
+        Attempts to find the omnipath-resources module in the current working directory
         or parent directory, or clones the latest version from github
-        according to the settings. Then imports the required pypath modules.
+        according to the settings. Then imports the required omnipath-resources modules.
         """
 
         self.pypath_from = 'system directory'
@@ -798,7 +798,7 @@ class StatusReport(object):
         _logger = session.Logger(name = 'status_report')
         globals()['_logger'] = _logger
         globals()['_log'] = _logger._log
-        _log('Loading pypath modules')
+        _log('Loading omnipath-resources modules')
 
         import omnipath_resources.inputs as inputs
         import omnipath_resources.share.settings as settings

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -467,7 +467,7 @@ class Export(session.Logger):
         Args
         -----
         :param igraph.Edge e:
-            An edge from a pypath igraph object.
+            An edge from a omnipath-resources igraph object.
         """
 
         if self.only_sources and not e['sources'] & self.only_sources:
@@ -530,7 +530,7 @@ class Export(session.Logger):
         Args
         -----
         :param igraph.Edge e:
-            An edge from a pypath igraph object.
+            An edge from a omnipath-resources igraph object.
         """
 
         lines = []

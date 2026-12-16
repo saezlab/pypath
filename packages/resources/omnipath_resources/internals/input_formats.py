@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -389,7 +389,7 @@ class UniprotMapping(MappingInput):
     @staticmethod
     def resource_id_type(id_type, override = None):
         """
-        For an ID type label used in pypath, returns the one used in the
+        For an ID type label used in omnipath-resources, returns the one used in the
         UniProt web service. If the label is not available in the built in
         list None is returned.
 

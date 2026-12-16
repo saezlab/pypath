@@ -1,4 +1,4 @@
-"""Audit two candidate networks from the pypath monorepo client (Python >=3.11).
+"""Audit two candidate networks from the omnipath-resources monorepo client (Python >=3.11).
 
 In a fresh environment:
 pip install 'omnipath-client[local] @ git+https://github.com/saezlab/omnipath.git#subdirectory=packages/client'

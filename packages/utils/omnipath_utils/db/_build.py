@@ -192,70 +192,70 @@ class DatabaseBuilder:
             'polymer entry.'
         ),
         'phenol_explorer': (
-            'No pypath loader exists; id_types.yaml declares it reachable '
+            'No omnipath-resources loader exists; id_types.yaml declares it reachable '
             'via hmdb, but HMDB\'s raw metabolite records carry no '
             'phenol_explorer cross-reference field.'
         ),
         'wikipedia': (
-            'No pypath loader exists; id_types.yaml declares it reachable '
+            'No omnipath-resources loader exists; id_types.yaml declares it reachable '
             'via hmdb, but HMDB\'s raw metabolite records carry no '
             'wikipedia cross-reference field.'
         ),
         'biocyc': (
-            'No pypath loader exists; id_types.yaml declares it reachable '
+            'No omnipath-resources loader exists; id_types.yaml declares it reachable '
             'via hmdb, but HMDB\'s raw metabolite records carry no biocyc '
             'cross-reference field.'
         ),
         'fbonto': (
-            'No pypath loader exists; id_types.yaml declares it reachable '
+            'No omnipath-resources loader exists; id_types.yaml declares it reachable '
             'via hmdb, but HMDB\'s raw metabolite records carry no fbonto '
             'cross-reference field.'
         ),
         'ehmn': (
-            'No pypath loader exists for chalmers_gem (the Human-GEM-style '
+            'No omnipath-resources loader exists for chalmers_gem (the Human-GEM-style '
             'genome-scale metabolic model id_types.yaml declares this '
             'reachable through) at all -- no inputs_v2 or legacy inputs '
             'module.'
         ),
         'hepatonet': (
-            'No pypath loader exists for chalmers_gem (see ehmn -- same '
+            'No omnipath-resources loader exists for chalmers_gem (see ehmn -- same '
             'root cause, same missing backend).'
         ),
         'hmr2': (
-            'No pypath loader exists for chalmers_gem (see ehmn -- same '
+            'No omnipath-resources loader exists for chalmers_gem (see ehmn -- same '
             'root cause, same missing backend).'
         ),
         'metabolicatlas': (
-            'No pypath loader exists for chalmers_gem (see ehmn -- same '
+            'No omnipath-resources loader exists for chalmers_gem (see ehmn -- same '
             'root cause, same missing backend).'
         ),
         'metabolicatlas_comp': (
-            'No pypath loader exists for chalmers_gem (see ehmn -- same '
+            'No omnipath-resources loader exists for chalmers_gem (see ehmn -- same '
             'root cause, same missing backend).'
         ),
         'knapsack': (
-            'No pypath loader exists (no inputs_v2 or legacy inputs module); '
+            'No omnipath-resources loader exists (no inputs_v2 or legacy inputs module); '
             'id_types.yaml declares it reachable via hmdb, but HMDB\'s raw '
             'metabolite records carry no knapsack cross-reference field.'
         ),
         'chemspider': (
-            'No pypath loader exists; id_types.yaml declares it reachable '
+            'No omnipath-resources loader exists; id_types.yaml declares it reachable '
             'via hmdb, but HMDB\'s raw metabolite records carry no '
             'chemspider cross-reference field.'
         ),
         'metlin': (
-            'No pypath loader exists; id_types.yaml declares it reachable '
+            'No omnipath-resources loader exists; id_types.yaml declares it reachable '
             'via hmdb, but HMDB\'s raw metabolite records carry no metlin '
             'cross-reference field.'
         ),
         'vmh': (
-            'No dedicated pypath loader; Recon3D (hosted on VMH\'s own '
+            'No dedicated omnipath-resources loader; Recon3D (hosted on VMH\'s own '
             'site) does not carry a distinct VMH accession field in its '
             'own schema, only bigg_metabolite_id/hmdb/chebi/kegg_compound/'
             'metanetx.'
         ),
         'wikidata': (
-            'No pypath loader exists; id_types.yaml declares it reachable '
+            'No omnipath-resources loader exists; id_types.yaml declares it reachable '
             'via ramp, but RaMP\'s auto-discovered compound ID types do '
             'not currently include a wikidata entry.'
         ),

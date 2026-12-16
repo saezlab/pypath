@@ -18,7 +18,7 @@ implemented yet in the new webservice.
 Interaction datasets
 --------------------
 
-The instance of the ``pypath`` webserver running at the domain
+The instance of the ``omnipath-resources`` web server running at the domain
 https://omnipathdb.org/, serves not only the OmniPath data but also other
 datasets. Each of them has a short name what you can use in the queries
 (e.g. ``&datasets=omnipath,pathwayextra``).

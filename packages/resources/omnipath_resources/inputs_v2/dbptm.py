@@ -6,7 +6,7 @@ releases up to dbPTM 3.0 named the enzyme of a site, taken from the
 "by <enzyme>" notes of Swiss-Prot. The dbPTM 3.0 files are gone from the
 dbPTM hosts, so the module reads the table OmniPath rescued from them
 (``rescued.omnipathdb.org/old_dbptm.tab``), which is a product of the legacy
-pypath reader and not a file of dbPTM; ``parsers/dbptm.py`` describes it and
+omnipath-resources reader and not a file of dbPTM; ``parsers/dbptm.py`` describes it and
 reads it. A site without an enzyme is not an enzyme-substrate relation and is
 not read.
 """

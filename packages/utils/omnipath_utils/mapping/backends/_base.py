@@ -18,7 +18,7 @@ class MappingBackend(ABC):
 
     - ID type column resolution via IdTypeRegistry
     - Support checking with debug log when columns are not found
-    - pypath vs direct HTTP dispatch with ImportError fallback
+    - omnipath-resources vs direct HTTP dispatch with ImportError fallback
     - Info logging at start and end of each read
     """
 
@@ -43,7 +43,7 @@ class MappingBackend(ABC):
         """Read mapping data.
 
         Resolves backend-specific column names, checks support,
-        then dispatches to pypath or direct HTTP.
+        then dispatches to omnipath-resources or direct HTTP.
 
         Returns:
             Dict mapping source IDs to sets of target IDs.
@@ -81,7 +81,7 @@ class MappingBackend(ABC):
             )
         except ImportError:
             _log.debug(
-                '%s: pypath not available, using direct HTTP',
+                '%s: omnipath-resources not available, using direct HTTP',
                 self.name,
             )
             data = self._read_direct(
@@ -119,9 +119,9 @@ class MappingBackend(ABC):
         tgt_col: str,
         **kwargs: object,
     ) -> dict[str, set[str]]:
-        """Backend-specific pypath loading.
+        """Backend-specific omnipath-resources loading.
 
-        Must raise ``ImportError`` if pypath is not available so
+        Must raise ``ImportError`` if omnipath-resources is not available so
         the base class can fall back to :meth:`_read_direct`.
         """
 

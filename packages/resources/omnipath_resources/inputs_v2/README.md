@@ -5,10 +5,10 @@ This module provides a declarative framework for downloading, parsing, and norma
 Read [Biolink modeling conventions](BIOLINK_MODELING.md) before changing an input module.
 
 `inputs_v2` needs the `inputs-v2` extra (`omnipath-resources[inputs-v2]`), which adds
-`biolink-model`, `polars` and `omnipath-core`. `omnipath-core` is not on PyPI yet:
-it lives in the [omnipath-build](https://github.com/saezlab/omnipath-build)
-superproject (`packages/core`), which contains pypath as its `pypath` submodule, and
-uv resolves it from there (`../packages/core`). The rest of pypath installs without it.
+`biolink-model`, `polars` and `omnipath-core`. `omnipath-core` is a package of the
+OmniPath monorepo ([saezlab/omnipath](https://github.com/saezlab/omnipath),
+`packages/core`); in the workspace, uv installs it from there. The rest of
+omnipath-resources installs without it.
 
 ## Overview
 

@@ -1,7 +1,7 @@
 ---
 name: inputs-v2-convert-legacy
-description: Convert an existing legacy pypath input module from omnipath_resources.inputs into a modern inputs_v2 module. Use for legacy audit, upstream re-checking, semantic redesign, implementation, and parity-oriented smoke testing.
-compatibility: Requires the pypath repository with both legacy inputs and inputs_v2 code available.
+description: Convert an existing legacy input module from omnipath_resources.inputs into a modern inputs_v2 module. Use for legacy audit, upstream re-checking, semantic redesign, implementation, and parity-oriented smoke testing.
+compatibility: Requires the OmniPath monorepo (saezlab/omnipath) with both legacy inputs and inputs_v2 code available.
 ---
 
 # inputs-v2-convert-legacy

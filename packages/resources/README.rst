@@ -28,9 +28,9 @@ about the `web service here`_.
 Do you need omnipath-resources?
 ===============================
 
-Pypath is the database builder of OmniPath. For most people the data
+omnipath-resources is the database builder of OmniPath. For most people the data
 distributed in OmniPath is satisfying (see above), they don't really need
-pypath. Typically you need pypath to:
+omnipath-resources. Typically you need omnipath-resources to:
 
 * Build a custom or very fresh version of the OmniPath database(s)
 * Use one of the utilities such as ID translation, homology translation, etc.
@@ -60,7 +60,7 @@ Docs
 ====
 
 Read the `reference documentation`_ or check out the tutorials_. The most
-comprehensive guide to *pypath* is `The Pypath Book`_.
+comprehensive guide is the manual of the former pypath, `The Pypath Book`_.
 
 .. _`reference documentation`: https://docs.omnipathdb.org/resources/
 .. _tutorials: https://workflows.omnipathdb.org/
@@ -75,7 +75,7 @@ the `Github issues`_ page.
 Features
 ========
 
-**pypath** is a Python module for processing molecular biology data resources,
+**omnipath-resources** is a Python module for processing molecular biology data resources,
 combining them into databases and providing a versatile interface in Python
 as well as exporting the data for access through other platforms such as
 R_, `web service`_, Cytoscape_ and BEL (Biological Expression Language).
@@ -84,15 +84,15 @@ R_, `web service`_, Cytoscape_ and BEL (Biological Expression Language).
 .. _`web service`: https://omnipathdb.org/
 .. _Cytoscape: https://apps.cytoscape.org/apps/omnipath
 
-**pypath** provides access to more than 100 resources! It builds 5 major
+**omnipath-resources** provides access to more than 100 resources! It builds 5 major
 combined databases and within these we can distinguish different datasets.
 The 5 major databases are interactions (molecular interaction network or
 pathways), enzyme-substrate relationships, protein complexes, molecular
 annotations (functional roles, localizations, and more) and inter-cellular
 communication roles.
 
-**pypath** consists of a number of submodules and each of them again contains
-a number of submodules. Overall **pypath** consists of around 100 modules.
+**omnipath-resources** consists of a number of submodules and each of them again contains
+a number of submodules. Overall **omnipath-resources** consists of around 100 modules.
 The most important higher level submodules:
 
 * *omnipath_resources.core:* contains the database classes e.g. network, complex,
@@ -110,7 +110,7 @@ Integrated databases
 In the beginning the primary aim of ``pypath`` was to build networks from
 multiple sources using an igraph object as the fundament of the integrated
 data structure. From version 0.7 and 0.8 this design principle started to
-change. Today ``pypath`` builds a number of different databases, exposes them
+change. Today ``omnipath-resources`` builds a number of different databases, exposes them
 by a rich API and each of them can be converted to ``pandas.DataFrame``.
 The modules and classes responsible for the integrated databases are located
 in ``omnipath_resources.core``. The five main databases are the followings:
@@ -132,10 +132,10 @@ However building the databases require time and memory so we want to avoid
 building them more often than necessary or keeping more than one copies
 in the memory. Some of the modules listed above have a method ``get_db``
 which ensures only one instance of the database is loaded. But there is a
-more full featured database management system available in **pypath**,
+more full featured database management system available in **omnipath-resources**,
 this is the **omnipath_resources.omnipath** module. This module is able to build the
 databases, automatically saves them to ``pickle`` files and loads them from
-there in subsequent sessions. **pypath** comes with a number of database
+there in subsequent sessions. **omnipath-resources** comes with a number of database
 definitions and users can add more. The ``pickle`` files are located by
 default in the ``pickles`` folder of the cache directory (on Linux
 ``~/.cache/omnipath_resources/pickles/``). With the ``omnipath``
@@ -156,14 +156,14 @@ of this file to find out the reason and possibly delete the file to ensure
 another download attempt when you call the database build again. Sometimes
 the original resources change their content or go offline. If you encounter
 such case please open an issue at https://github.com/saezlab/omnipath/issues
-so we can fix it in ``pypath``. Once all the necessary contents are
+so we can fix it in ``omnipath-resources``. Once all the necessary contents are
 downloaded and stored in the cache, the database builds are much faster,
 but still can take minutes.
 
-Further modules in pypath
--------------------------
+Further modules in omnipath-resources
+-------------------------------------
 
-Apart from the databases, **pypath** has many submodules with standalone
+Apart from the databases, **omnipath-resources** has many submodules with standalone
 functionality which can be used in other modules and scripts. Below we
 present a few of these.
 
@@ -208,15 +208,15 @@ FAQ
 
 **Does it run on my old Python?**
 
-Most likely it doesn't. The oldest supported version, currently 3.9, is
+Most likely it doesn't. The oldest supported version, currently 3.11, is
 defined in our `pyproject.toml`_.
 
-.. _`pyproject.toml`: https://github.com/saezlab/pypath/blob/master/pyproject.toml
+.. _`pyproject.toml`: https://github.com/saezlab/omnipath/blob/main/packages/resources/pyproject.toml
 
 **Is there something similar in R?**
 
 `OmniPath's R client`_, besides accessing data from OmniPath, provides many
-similar services as pypath: `ID translation`_, `homology translation`_,
+similar services as omnipath-resources: `ID translation`_, `homology translation`_,
 `taxonomy support`_, `GO support`_, and many more.
 
 .. _`OmniPath's R client`: https://r.omnipathdb.org
@@ -240,7 +240,7 @@ or sensitive matters feel free to contact us by omnipathdb@gmail.com.
 Impressum
 =========
 
-The development of ``pypath`` is coordinated by `Dénes Türei`_ in the
+The development of ``omnipath-resources`` (formerly ``pypath``) is coordinated by `Dénes Türei`_ in the
 `Saez Lab`_, with the contribution of developers and scientists from
 other groups:
 
@@ -280,10 +280,10 @@ other groups:
 History and releases
 ====================
 
-See here_ a bird eye view of pypath's development history. For more details
+See here_ a bird eye view of the development history of pypath, the former name of omnipath-resources. For more details
 about recent developments see the `Github releases`_.
 
 .. _here: https://pypath.omnipathdb.org/releasehistory.html
-.. _`Github releases`: https://github.com/saezlab/pypath/releases
+.. _`Github releases`: https://github.com/saezlab/pypath-archive/releases
 
-.. |Demo| image:: https://raw.githubusercontent.com/saezlab/pypath/master/docs/source/_static/img/pypath-demo.webp
+.. |Demo| image:: https://raw.githubusercontent.com/saezlab/pypath-archive/master/docs/source/_static/img/pypath-demo.webp

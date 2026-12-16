@@ -2,7 +2,7 @@
 
 This backend uses the UniProt ID Mapping batch service for targeted
 translations of specific source IDs. It does not use the standard
-pypath/direct dispatch because its workflow is fundamentally different
+omnipath-resources/direct dispatch because its workflow is fundamentally different
 (submit job, poll, collect).
 """
 

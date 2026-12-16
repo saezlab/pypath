@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -22,7 +22,7 @@
 This module also provides a command line interface that can either be acccessed
 via: ``python -m omnipath_resources.bel`` or directly as ``bio2bel_omnipath``.
 
-This file is part of the `pypath` python module'
+This file is part of the `omnipath_resources` Python module'
 
 Copyright
 2014-2022
@@ -102,7 +102,7 @@ __all__ = [
 
 class Bel(BELManagerMixin, session_mod.Logger):
     """
-    Converts pypath objects to BEL format.
+    Converts omnipath-resources objects to BEL format.
     
     Parameters
     ----------
@@ -112,7 +112,7 @@ class Bel(BELManagerMixin, session_mod.Logger):
     Examples
     --------
     >>> import os
-    >>> from pypath import main, data_formats, bel
+    >>> from omnipath-resources import main, data_formats, bel
     >>> pa = main.PyPath()
     >>> pa.init_network(data_formats.pathway)
     >>> be = bel.Bel(resource = pa)

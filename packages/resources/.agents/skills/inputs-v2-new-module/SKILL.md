@@ -1,7 +1,7 @@
 ---
 name: inputs-v2-new-module
-description: Create a new pypath inputs_v2 module for an external database. Use for structured research, semantic mapping, CV review, implementation, and poetry-based smoke testing.
-compatibility: Requires the pypath repository with uv and the inputs_v2 framework.
+description: Create a new omnipath-resources inputs_v2 module for an external database. Use for structured research, semantic mapping, CV review, implementation, and poetry-based smoke testing.
+compatibility: Requires the OmniPath monorepo (saezlab/omnipath) with uv and the inputs_v2 framework.
 ---
 
 # inputs-v2-new-module

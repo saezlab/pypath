@@ -1,4 +1,4 @@
-"""Source metadata usable by the API without importing pypath input modules."""
+"""Source metadata usable by the API without importing omnipath-resources input modules."""
 
 from enum import StrEnum
 from functools import lru_cache

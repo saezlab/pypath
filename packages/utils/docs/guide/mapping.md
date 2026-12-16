@@ -610,12 +610,12 @@ fails (network error, missing data), the next one is tried.
 | `metanetx` | MNXref `chem_xref.tsv` (3.4M cross-reference entries) | Pairwise metabolite ID translation via MetaNetX bridge: bigg↔chebi, kegg↔chebi, hmdb↔chebi, lipidmaps↔chebi, swisslipids↔chebi, and all metanetx↔* combinations | No | omnipath_resources.inputs.metanetx |
 | `bigg` | BiGG Models universal metabolite TSV (9,090 universal metabolites across 85+ models) | bigg↔chebi, bigg↔hmdb, bigg↔kegg, bigg↔metanetx | No | omnipath_resources.inputs.bigg |
 
-### Pypath integration
+### omnipath-resources integration
 
-Most backends try to use `omnipath_resources.inputs` first. If pypath is not
+Most backends try to use `omnipath_resources.inputs` first. If omnipath-resources is not
 installed, the `uniprot` and `biomart` backends fall back to direct HTTP
 requests against the upstream APIs. The `mirbase`, `unichem`, `ramp`, and
-`hmdb` backends require pypath (they raise `ImportError` if it is
+`hmdb` backends require omnipath-resources (they raise `ImportError` if it is
 unavailable). The `uploadlists` backend always uses direct HTTP.
 
 ### Using a specific backend (developer info)

@@ -10,7 +10,7 @@ from omnipath_utils.mapping.backends._base import MappingBackend
 _log = logging.getLogger(__name__)
 
 # Map our canonical names to UniChem source labels used by pypath.
-# UniChem labels are case-sensitive; pypath uses the label field
+# UniChem labels are case-sensitive; omnipath-resources uses the label field
 # returned by the UniChem REST API.
 _UNICHEM_LABELS: dict[str, str] = {
     'chembl': 'ChEMBL',

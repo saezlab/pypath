@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -85,7 +85,7 @@ def get_all_models():
 def download_single_model(model_id):
     """
     Download the main file of a single model to extract relevant data 
-    for pypath integration. Downloaded models should be cached.
+    for omnipath-resources integration. Downloaded models should be cached.
     """
 
 

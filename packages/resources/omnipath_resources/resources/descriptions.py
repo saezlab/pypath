@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -590,7 +590,7 @@ descriptions = {
         ],
         'notes': [
             u'''
-            For OmniPath we used the literature curated part of version 3 of SignaLink, which is unpublished yet. Version 2 is publicly available, and format definitions in pypath exist to load the version 2 alternatively.
+            For OmniPath we used the literature curated part of version 3 of SignaLink, which is unpublished yet. Version 2 is publicly available, and format definitions in omnipath-resources exist to load the version 2 alternatively.
             '''
         ],
         'emails': [('korcsmaros@gmail.com', 'Tamas Korcsmaros'),
@@ -1687,7 +1687,7 @@ descriptions = {
         ],
         'notes': [
             u'''
-            CORUM is not part of the OmniPath pathways network, because we did not applied any complex expansion. But it has an interface built in the pypath module.
+            CORUM is not part of the OmniPath pathways network, because we did not applied any complex expansion. But it has an interface built in the omnipath-resources module.
             '''
         ],
         'type': 'literature curated',
@@ -3089,11 +3089,11 @@ def gen_html():
         'URLs pointing to the articles and the webpages, and some '
         'additional metadata are provided where available. '
         'The resources with green title are included by default in '
-        'OmniPath. <span class="code">pypath</span> methods are listed '
+        'OmniPath. <span class="code">omnipath-resources</span> methods are listed '
         ' where available, to know more please look at <a '
         'target="_blank" href="http://pypath.omnipathdb.org/">'
         'pypath documentation.</a> This list is only about network '
-        'resources. <span class="code">pypath</span> is able to '
+        'resources. <span class="code">omnipath-resources</span> is able to '
         'process and integrate many other resources, please see '
         'the paper and the documentation to know more.</p>'
         '<p class="small">We searched for license information '
@@ -3215,7 +3215,7 @@ def gen_html():
                 doc += '\t\t\t\t</div>\n'
         if 'data_integration' in v:
             doc += '\t\t\t<p><b>Data integration in '\
-                '<span class="code">pypath:</span></b> %s</p>' % \
+                '<span class="code">omnipath-resources:</span></b> %s</p>' % \
                 v['data_integration']
         if 'pypath' in v:
             doc += '\t\t\t<h3>Methods in <span class="code">pypath'\

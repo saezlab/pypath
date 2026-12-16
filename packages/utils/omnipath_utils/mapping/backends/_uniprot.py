@@ -24,9 +24,9 @@ _RE_MULTI_SEP = re.compile(r';\s*')
 class UniProtBackend(MappingBackend):
     """Fetch ID mappings from UniProt.
 
-    Uses omnipath_resources.inputs.uniprot (UniprotQuery) when pypath is available.
+    Uses omnipath_resources.inputs.uniprot (UniprotQuery) when omnipath-resources is available.
     Falls back to direct HTTP against the /uniprotkb/stream endpoint
-    when pypath is not installed.
+    when omnipath-resources is not installed.
     """
 
     name = 'uniprot'
@@ -90,7 +90,7 @@ class UniProtBackend(MappingBackend):
         reviewed = self._reviewed_filter(id_type, target_id_type)
 
         _log.info(
-            'UniProt query (pypath): field=%s, organism=%d, reviewed=%s',
+            'UniProt query (omnipath-resources): field=%s, organism=%d, reviewed=%s',
             field,
             ncbi_tax_id,
             reviewed,
@@ -129,7 +129,7 @@ class UniProtBackend(MappingBackend):
         tgt_col: str,
         **kwargs: object,
     ) -> dict[str, set[str]]:
-        """Query UniProt REST API directly (no pypath dependency)."""
+        """Query UniProt REST API directly (no omnipath-resources dependency)."""
 
         import requests
 

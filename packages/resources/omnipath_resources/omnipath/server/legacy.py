@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -29,9 +29,9 @@ import omnipath_resources.omnipath.server.run as server
 class PypathServer(server.BaseServer):
     
     
-    def __init__(self, pypath):
+    def __init__(self, omnipath-resources):
         
-        self.p = pypath
+        self.p = omnipath-resources
         self.g = pypath.graph
         self.isLeaf = True
         

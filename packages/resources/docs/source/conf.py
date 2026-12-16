@@ -156,7 +156,7 @@ html_theme_options = {
         'alt_text': 'Pypath',
     },
     'show_toc_level': 2,
-    'github_url': 'https://github.com/saezlab/pypath',
+    'github_url': 'https://github.com/saezlab/omnipath',
     'twitter_url': 'https://twitter.com/omnipathdb',
     'header_links_before_dropdown': 5,
     'navbar_align': 'left',

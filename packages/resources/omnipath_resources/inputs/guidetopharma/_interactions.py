@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2025
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University

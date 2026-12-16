@@ -84,7 +84,7 @@ class UniProtFTPBackend(MappingBackend):
         tgt_col,
         **kwargs,
     ):
-        # The FTP backend always needs the pypath input module for download
+        # The FTP backend always needs the omnipath-resources input module for download
         # Fall back: use requests to download directly
         import os
         import gzip

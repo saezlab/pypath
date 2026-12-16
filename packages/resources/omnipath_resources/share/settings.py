@@ -2,7 +2,7 @@
 
 Configuration files are read from the working directory and from the user
 config directory (``omnipath_resources.yaml`` or ``settings.yaml``). The old
-pypath locations (``~/.pypath``, ``~/.config/pypath``, ``~/.cache/pypath``)
+omnipath-resources locations (``~/.pypath``, ``~/.config/pypath``, ``~/.cache/pypath``)
 and the ``PYPATH_*`` environment variables are not read.
 """
 

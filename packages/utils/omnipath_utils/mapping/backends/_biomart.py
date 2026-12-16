@@ -157,7 +157,7 @@ class BioMartBackend(MappingBackend):
             return {}
 
         if target.division is not None:
-            # pypath cannot reach the genomes host — force the direct path.
+            # omnipath-resources cannot reach the genomes host — force the direct path.
             raise ImportError('division organism: use direct BioMart')
 
         from omnipath_resources.inputs.biomart import biomart_query
@@ -165,7 +165,7 @@ class BioMartBackend(MappingBackend):
         attrs = [src_col, tgt_col] if src_col != tgt_col else [src_col]
 
         _log.info(
-            'BioMart query (pypath): attrs=%s, dataset=%s',
+            'BioMart query (omnipath-resources): attrs=%s, dataset=%s',
             attrs, target.dataset,
         )
 

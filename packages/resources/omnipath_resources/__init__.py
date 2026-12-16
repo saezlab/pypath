@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -18,11 +18,11 @@
 #
 
 """
-``pypath`` is a Python module building molecular biology databases. With
-``pypath`` you can access, process and combine more than 170 public
+``omnipath-resources`` is a Python module building molecular biology databases. With
+``omnipath-resources`` you can access, process and combine more than 170 public
 resources, build molecular interaction networks, include annotations
 about the function, localization, structure and other properties of
-genes and proteins. ``pypath`` also provides a number of utilities for
+genes and proteins. ``omnipath-resources`` also provides a number of utilities for
 ID translation, orthology translation, handling of taxonomy and sequences,
 serving the combined databases by a web server, etc.
 """
@@ -40,7 +40,7 @@ session = _session.session()
 
 def log():
     """
-    Browse the current pypath logfile.
+    Browse the current omnipath-resources logfile.
     """
 
     session._logger.browse()
@@ -85,7 +85,7 @@ def info(loglevel = -9):
             '\t- working directory: `%s`\n'
             '\t- logfile: `%s`\n'
             '\t- config: \n\t\t- %s\n'
-            '\t- pypath version: %s\n'
+            '\t- omnipath-resources version: %s\n'
             '\t- imported from: `%s`\n'
             '\t- Python version: %s\n'
             '\t- Platform: %s'% (

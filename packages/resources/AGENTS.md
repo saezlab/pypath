@@ -1,8 +1,8 @@
-# CLAUDE.md - PyPath Development Guide
+# AGENTS.md - omnipath-resources development guide
 
 ## Project Overview
 
-PyPath is a Python library for molecular biology and biomedical prior knowledge processing. It aggregates data from ~200 biological databases into unified structures for network biology, annotations, protein complexes, and enzyme-substrate relationships.
+omnipath-resources is a Python library for molecular biology and biomedical prior knowledge processing. It aggregates data from ~200 biological databases into unified structures for network biology, annotations, protein complexes, and enzyme-substrate relationships.
 
 **Key facts:**
 - 12+ years of development history with heterogeneous code quality
@@ -14,7 +14,7 @@ PyPath is a Python library for molecular biology and biomedical prior knowledge 
 ## Project Structure
 
 ```
-pypath/
+omnipath_resources/
 ├── core/          # Database classes (network, complex, annot, enz_sub, intercell)
 ├── inputs/        # Data acquisition: 189 modules for ~150 data sources
 ├── share/         # Shared utilities (curl, session/logging, settings, cache)
@@ -28,7 +28,7 @@ pypath/
 ```
 
 **External companion packages:**
-- `pypath-common` - Shared utilities across pypath projects
+- `pypath-common` - Shared utilities across OmniPath projects
 - `download-manager` - Generic download infrastructure
 - `cachemanager` - Cache management
 
@@ -108,7 +108,7 @@ Order (with blank lines between sections):
 2. Standard library
 3. Typing imports
 4. Third-party packages
-5. PyPath internal imports
+5. omnipath-resources internal imports
 
 ```python
 from __future__ import annotations

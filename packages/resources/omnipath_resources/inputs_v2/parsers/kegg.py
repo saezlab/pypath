@@ -42,7 +42,7 @@ def _raw(
     Parameters
     ----------
     opener:
-        A pypath curl opener whose ``result`` attribute is a dict of
+        A omnipath-resources curl opener whose ``result`` attribute is a dict of
         file-like objects keyed by filename, matching the multi-file
         download pattern used by dlmachine.
     data_type:

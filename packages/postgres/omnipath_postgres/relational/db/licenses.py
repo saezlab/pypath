@@ -3,7 +3,7 @@
 The build database recorded no license anywhere. `data_source` held
 ``(source_id, name)`` and nothing more, so "everything usable commercially" was
 a question no query could ask. This module answers it by loading the terms
-pypath already maintains next to its resource definitions.
+omnipath-resources already maintains next to its resource definitions.
 
 **Where the terms come from — two sources, one precedence.**
 
@@ -26,7 +26,7 @@ Either way the name is resolved against ``omnipath_resources/data/licenses/*.jso
 live: ``purpose``, ``sharing`` and ``attrib``, each a point on a scale from the
 smallest to the greatest freedom (``omnipath_resources/internals/license.py``). The levels
 are read off that model rather than transcribed here, so a license whose terms
-are corrected in pypath is corrected in the build at the next load.
+are corrected in omnipath-resources is corrected in the build at the next load.
 
 **Where the two disagree, the load says so.** Precedence makes the behaviour
 defined; it does not make the disagreement resolved. A resource whose curated
@@ -51,8 +51,8 @@ does not reach gets a row all the same, carrying ``is_known = false`` and no
 levels at all. Nothing here invents a level for it: a NULL level is silently
 dropped by a range predicate, which is the right answer for the wrong reason,
 so the exclusion is carried by ``is_known`` and never by the numbers. A license
-that maps but whose level pypath cannot place on its scale is treated the same
-way — pypath scores an unplaceable level 99, which every ``>=`` filter admits,
+that maps but whose level omnipath-resources cannot place on its scale is treated the same
+way — omnipath-resources scores an unplaceable level 99, which every ``>=`` filter admits,
 and admitting it is exactly the failure mode this table cannot detect
 downstream. ``LicenseCV.UNSPECIFIED`` says the same thing in the vocabulary's
 own words and is treated the same: it is the absence of terms, never a
@@ -81,7 +81,7 @@ import psycopg2.extensions
 
 logger = logging.getLogger(__name__)
 
-# pypath scores a level it cannot place on its ordinal scale as 99, which sits
+# omnipath-resources scores a level it cannot place on its ordinal scale as 99, which sits
 # above every real level and would therefore pass every `>=` filter.
 UNPLACEABLE_LEVEL = 99
 
@@ -91,9 +91,9 @@ UNSPECIFIED_TERM = "OM:0599"
 # `LicenseCV` accession -> the key of the record in pypath's license database
 # (`omnipath_resources/data/licenses/*.json`, keyed by each file's `name`). This is an
 # identity mapping between two spellings of the same license and nothing more:
-# the levels are still read off the pypath record, never written here.
+# the levels are still read off the omnipath-resources record, never written here.
 #
-# Four members are deliberately absent, because pypath has no license record
+# Four members are deliberately absent, because omnipath-resources has no license record
 # for them and inventing one would be inventing terms:
 #
 #   OM:0505 ACADEMIC_FREE — "free for academic use"; `afl_v3.json` is the
@@ -184,13 +184,13 @@ def _resources_json() -> dict:
 
 @lru_cache(maxsize=1)
 def _license_db() -> object | None:
-    """The pypath license database: license name → :class:`License`."""
+    """The omnipath-resources license database: license name → :class:`License`."""
 
     try:
         from omnipath_resources.resources.licenses import Licenses
 
         return Licenses()
-    except Exception:  # noqa: BLE001 - pypath without the license database
+    except Exception:  # noqa: BLE001 - omnipath-resources without the license database
         logger.warning("pypath license database is unavailable")
         return None
 
@@ -201,7 +201,7 @@ def _cv_terms() -> dict[str, object]:
 
     try:
         from omnipath_resources.internals.cv_terms import LicenseCV
-    except ImportError:  # pypath without the CV terms (older pin)
+    except ImportError:  # omnipath-resources without the CV terms (older pin)
         logger.warning("pypath LicenseCV is unavailable; no CV term read")
         return {}
 
@@ -222,7 +222,7 @@ def _name_mapping() -> tuple[dict[str, str], dict[str, str]]:
             resource_registry,
             build_filter_index,
         )
-    except ImportError:  # pypath without the 3-name model (older pin)
+    except ImportError:  # omnipath-resources without the 3-name model (older pin)
         logger.warning("pypath resource_names is unavailable; no license loaded")
         return {}, {}
 
@@ -237,7 +237,7 @@ def _slugify(name: str) -> str:
 
 
 def _levels(license_obj: object) -> tuple[int, int, int] | None:
-    """The three ordinal levels, or ``None`` when pypath cannot place one.
+    """The three ordinal levels, or ``None`` when omnipath-resources cannot place one.
 
     ``LicenseFeature.level_to_int`` warns and returns 99 for a level outside
     its vocabulary. 99 is above every real level, so storing it would admit the
@@ -266,7 +266,7 @@ def _from_record(
     resource_key: str | None = None,
     matched_on: str | None = None,
 ) -> ResourceLicense:
-    """One license record, as a row: with levels when pypath can place them.
+    """One license record, as a row: with levels when omnipath-resources can place them.
 
     A record whose levels the model cannot place keeps its name for
     attribution and stays unknown. An unplaceable level scores 99, which sits
@@ -343,7 +343,7 @@ def resolve_cv_license(accession: str | None) -> ResourceLicense:
 
     ``accession`` is the OM term ``sync_resources_table`` copied out of
     ``ResourceConfig.license`` into ``resources.license``. ``UNSPECIFIED``, and
-    any member pypath has no license record for, resolve to unknown — with the
+    any member omnipath-resources has no license record for, resolve to unknown — with the
     accession and the term's own words kept for attribution, so that a row a
     filter must exclude still says what it was excluded for.
     """
@@ -359,7 +359,7 @@ def resolve_cv_license(accession: str | None) -> ResourceLicense:
         if term is None:
             logger.warning("unknown license CV accession %r", accession)
             return _UNKNOWN
-        # A term the vocabulary has and pypath has no record for: state it,
+        # A term the vocabulary has and omnipath-resources has no record for: state it,
         # store no level for it.
         return ResourceLicense(
             license_name=accession,
@@ -390,7 +390,7 @@ def resolve_license(
     from_cv = resolve_cv_license(accession)
 
     # `UNSPECIFIED` is the absence of terms, so it disagrees with nothing. Any
-    # other CV term names something concrete, including the ones pypath has no
+    # other CV term names something concrete, including the ones omnipath-resources has no
     # record for: `PUBLIC` against a curated `CC0 1.0` is a real disagreement
     # about which instrument applies, and is worth a person's attention.
     cv_concrete = bool(from_cv.license_name) and accession != UNSPECIFIED_TERM

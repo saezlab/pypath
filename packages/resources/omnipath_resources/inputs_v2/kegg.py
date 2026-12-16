@@ -915,7 +915,7 @@ def make_kegg_resource(
     shared compound cross-references, and batched reaction flat files via the
     dlmachine cache infrastructure. Organism-specific files are stored under
     ``kegg_{organism_code}/`` and shared files under ``kegg_shared/`` in the
-    pypath data directory.
+    omnipath-resources data directory.
 
     Args:
         organism_code: KEGG organism code, NCBI taxonomy ID, iterable of either,

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -57,7 +57,7 @@ from typing import Iterable, List, Literal, Optional, Set, Union
 import pandas as pd
 import timeloop
 
-# from pypath:
+# from omnipath-resources:
 import omnipath_resources.share.progress as progress
 import omnipath_resources.share.common as common
 import pypath_common._constants as _const
@@ -236,7 +236,7 @@ class MapReader(session_mod.Logger):
             lifetime (int): If this table has not been used for longer than
                 this preiod it is to be removed at next cleanup. Time in
                 seconds. Passed to ``MappingTable``.
-            resource_id_types: Additional mappings between pypath and resource
+            resource_id_types: Additional mappings between omnipath-resources and resource
                 specific identifier type labels.
         """
 
@@ -3205,7 +3205,7 @@ class Mapper(session_mod.Logger):
 
         Returns
             (list): A list of tuples with the identifier type labels used
-                in pypath and in the original resource. If the latter is
+                in omnipath-resources and in the original resource. If the latter is
                 None, typically the ID type has no name in the original
                 resource.
         """

@@ -1,4 +1,4 @@
-"""T023 -- pypath ChEMBL molecule_synonyms exposure (spec 005)."""
+"""T023 -- omnipath-resources ChEMBL molecule_synonyms exposure (spec 005)."""
 
 
 def test_molecules_parser_splits_synonyms(monkeypatch, tmp_path):

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -18,7 +18,7 @@
 #
 
 """
-BioCypher graph database interface. Loads various pypath objects, such as
+BioCypher graph database interface. Loads various omnipath-resources objects, such as
 databases, resources and records into neo4j, using the BioCypher database
 schema.
 """
@@ -50,7 +50,7 @@ class Adapter(_session.Logger):
 
     Here we implement a temporary solution for writing OmniPath data into
     BioCypher. It will be replaced by methods integrated into fundamental
-    pypath object, especially Resource objects.
+    omnipath-resources object, especially Resource objects.
     """
 
     _network_param = {
@@ -83,7 +83,7 @@ class Adapter(_session.Logger):
             **kwargs
         ):
         """
-        Load pypath database obejcts into biocypher (Neo4j).
+        Load omnipath-resources database obejcts into biocypher (Neo4j).
 
         Args
             driver:
@@ -168,7 +168,7 @@ class Adapter(_session.Logger):
             db_name: Optional[str] = None,
         ) -> Generator[tuple, None, None]:
         """
-        Loads a pypath network into the biocypher (Neo4j) backend.
+        Loads a omnipath-resources network into the biocypher (Neo4j) backend.
 
         Args
             network:
@@ -192,7 +192,7 @@ class Adapter(_session.Logger):
             return
 
         # create id-type tuples for nodes
-        # to enable translation between pypath and biocypher notation
+        # to enable translation between omnipath-resources and biocypher notation
         # TODO: other node properties (as dict?)
         def gen_nodes(nodes):
 
@@ -214,7 +214,7 @@ class Adapter(_session.Logger):
             self.bcy.add_nodes(nodes = nodes)
 
         # create id-type tuples for edges
-        # to enable translation between pypath and biocypher notation
+        # to enable translation between omnipath-resources and biocypher notation
         # TODO: other edge properties (as dict?)
         def gen_edges(edges):
 
@@ -246,7 +246,7 @@ class Adapter(_session.Logger):
 
     def _process_id(self, identifier: str) -> str:
         """
-        Replace critical symbols in pypath ids so that neo4j doesn't throw
+        Replace critical symbols in omnipath-resources ids so that neo4j doesn't throw
         a type error.
         """
 

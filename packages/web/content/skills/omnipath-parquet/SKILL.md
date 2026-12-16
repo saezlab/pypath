@@ -192,7 +192,7 @@ Review datasets, predicates, endpoint types and taxa for inclusion. Compound
 interactions can include non-drugs. TF binding alone does not establish a
 regulatory effect. Check both orientations of undirected statements.
 
-The [worked Python example](https://github.com/saezlab/pypath/blob/monorepo/packages/client/examples/omnipath_scope_audit.py)
+The [worked Python example](https://github.com/saezlab/omnipath/blob/main/packages/client/examples/omnipath_scope_audit.py)
 exports candidate networks, member attributes, evidence and unmapped rows.
 Start with `--sample` for eleven resources. Its conservative projection:
 

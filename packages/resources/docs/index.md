@@ -1,10 +1,17 @@
-# pypath
+# omnipath-resources
 
-Molecular signaling prior knowledge processing.
+Download and process the original resources of OmniPath.
 
-pypath is a Python library for building molecular interaction databases
-from various resources. It serves as the data integration backend for
-[OmniPath](https://omnipathdb.org).
+omnipath-resources reads more than a hundred molecular biology resources:
+interactions, enzyme-substrate relations, complexes, annotations,
+metabolites and more. The OmniPath database build uses it to get the data of
+each resource.
+
+!!! note "Formerly pypath"
+    omnipath-resources was called **pypath** (PyPI: `pypath-omnipath`). The
+    old pypath, with its branches, tags and releases, is archived at
+    [saezlab/pypath-archive](https://github.com/saezlab/pypath-archive), and
+    its manual stays at [pypath.omnipathdb.org](https://pypath.omnipathdb.org/).
 
 ## Quick start
 
@@ -18,6 +25,8 @@ import omnipath_resources
 
 ## Links
 
-- [Repository](https://github.com/saezlab/pypath)
+- [Source code](https://github.com/saezlab/omnipath/tree/main/packages/resources)
+  in the OmniPath monorepo
+- [Issues](https://github.com/saezlab/omnipath/issues)
 - [OmniPath](https://omnipathdb.org)
-- [Issues](https://github.com/saezlab/pypath/issues)
+- [All OmniPath packages](https://omnipathdb.org/#packages)

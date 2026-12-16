@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2024
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -25,7 +25,7 @@ genome-scale metabolic networks.  The MNXref cross-reference file maps
 external database identifiers (ChEBI, HMDB, KEGG, etc.) to MetaNetX
 compound identifiers (``MNXM*``).
 
-Primary use-case in pypath: bridging database-specific compound IDs
+Primary use-case in omnipath-resources: bridging database-specific compound IDs
 (e.g. BiGG base metabolite IDs via their ``metanetx.chemical``
 annotations) to ChEBI identifiers when direct cross-references are
 unavailable.

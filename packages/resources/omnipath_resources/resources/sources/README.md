@@ -1,6 +1,6 @@
-# PyPath Input Module Configuration System
+# omnipath-resources Input Module Configuration System
 
-This directory contains YAML configuration files for PyPath data sources. The new system simplifies adding and maintaining data sources by using declarative configuration instead of code.
+This directory contains YAML configuration files for omnipath-resources data sources. The new system simplifies adding and maintaining data sources by using declarative configuration instead of code.
 
 ## Overview
 

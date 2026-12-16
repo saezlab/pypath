@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -45,7 +45,7 @@ from . import licenses as licenses
 
 class ResourceController(session_mod.Logger):
     """
-    Resource controller is aimed to be the central part of pypath
+    Resource controller is aimed to be the central part of omnipath-resources
     communication with resources.
 
     14.01.2020: the initial step for resource controller development:

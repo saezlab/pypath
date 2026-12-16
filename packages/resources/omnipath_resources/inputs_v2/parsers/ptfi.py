@@ -18,7 +18,7 @@ from collections.abc import Generator
 from pathlib import Path
 from typing import Any
 
-# Delimiter for member lists (using || as per pypath standard)
+# Delimiter for member lists (using || as per omnipath-resources standard)
 MEMBER_DELIMITER = '||'
 
 

@@ -1,4 +1,4 @@
-"""T021 -- pypath KEGG compound names input (spec 005)."""
+"""T021 -- omnipath-resources KEGG compound names input (spec 005)."""
 
 
 def test_kegg_compound_names_parsing(monkeypatch):

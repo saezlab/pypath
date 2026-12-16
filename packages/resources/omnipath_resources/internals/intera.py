@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright 2014-2023
 #  EMBL, EMBL-EBI, Uniklinik RWTH Aachen, Heidelberg University
@@ -34,7 +34,7 @@ import importlib as imp
 import collections
 import itertools
 
-# from pypath:
+# from omnipath-resources:
 import omnipath_resources.share.common as common
 import pypath_common._constants as _const
 import omnipath_resources.utils.mapping as mapping

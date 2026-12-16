@@ -1,7 +1,7 @@
 #!/bin/bash
 
 #
-#  This file is part of the `pypath` python module
+#  This file is part of the `omnipath_resources` Python module
 #
 #  Copyright
 #  2014-2021

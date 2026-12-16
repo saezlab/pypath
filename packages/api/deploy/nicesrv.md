@@ -1,6 +1,6 @@
 # nicesrv serving deployment
 
-The API, explorer and HTTPS file service follow branch `monorepo` of saezlab/pypath:
+The API, explorer and HTTPS file service follow branch `main` of saezlab/omnipath:
 `deploy.sh` checks out the branch head, builds images tagged with its short
 commit (`serving-mono-<commit>`) and restarts the stack. The deployed commit is
 recorded in `source-commit.txt`.
@@ -10,7 +10,7 @@ recorded in `source-commit.txt`.
 - Deployment root: `/root/projects/omnipath-releases/20261007-serving-tables`
   (`deploy.sh`, `serving.env`, `source-commit.txt` and one log per deploy).
 - Source checkout used by `deploy.sh`: `/root/projects/omnipath-monorepo`
-  (detached at `origin/monorepo`).
+  (detached at `origin/main`).
 - Artifact root: `/root/data/release-20261007-native` (release `2026.10.25.1`, 173
   resources), mounted read-only at `/data`.
 - Project: `omnipath-serving-20261007-full`; loopback API/web/files ports:
@@ -21,7 +21,7 @@ recorded in `source-commit.txt`.
 ```sh
 ssh -T -o BatchMode=yes -o ForwardAgent=no -o ConnectTimeout=15 nicesrv
 deployment_root=/root/projects/omnipath-releases/20261007-serving-tables
-# Deploy the current head of monorepo (push first).
+# Deploy the current head of main (push first).
 "$deployment_root/deploy.sh"
 # Inspect the running stack.
 cd /root/projects/omnipath-monorepo

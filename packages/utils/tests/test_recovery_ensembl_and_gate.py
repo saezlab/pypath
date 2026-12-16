@@ -6,7 +6,7 @@ candidates flagged ``ambiguous`` (FR-009 clarification — never a silent pick);
 recovery is a gated post-primary fallback (only recoverable source_types, only
 still-missing ids). DB-free (query layers monkeypatched).
 
-Note: the ``ensembl-history`` *loader* (pypath bulk stable_id_event input) is a
+Note: the ``ensembl-history`` *loader* (omnipath-resources bulk stable_id_event input) is a
 follow-up; the recovery *query* path already handles ``ensg`` via ``_RECOVERY``, so
 these tests exercise it with mocked recovery data.
 """

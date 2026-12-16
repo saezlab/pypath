@@ -421,7 +421,7 @@ returns non-empty data wins.
 
 - **Data:** Precursor names (`mir-pre`), mature names (`mir-mat-name`),
   miRBase accessions (`mirbase`).
-- **Access:** `omnipath_resources.inputs.mirbase` (requires pypath).
+- **Access:** `omnipath_resources.inputs.mirbase` (requires omnipath-resources).
 - **Organism-specific:** Yes.
 - **When to force:** miRNA translations.
 
@@ -429,7 +429,7 @@ returns non-empty data wins.
 
 - **Data:** Cross-references between chemical databases (ChEMBL, ChEBI,
   DrugBank, PubChem, KEGG, etc.).
-- **Access:** `omnipath_resources.inputs.unichem` (requires pypath).
+- **Access:** `omnipath_resources.inputs.unichem` (requires omnipath-resources).
 - **Organism-specific:** No (chemicals are universal).
 - **When to force:** Chemical compound ID translation.
 
@@ -437,7 +437,7 @@ returns non-empty data wins.
 
 - **Data:** Metabolite cross-references and synonym mappings from
   RaMP-DB.
-- **Access:** `omnipath_resources.inputs.ramp` (requires pypath).
+- **Access:** `omnipath_resources.inputs.ramp` (requires omnipath-resources).
 - **Organism-specific:** No.
 - **When to force:** Metabolite ID translation, especially when you
   need common-name-to-database-ID resolution.
@@ -445,7 +445,7 @@ returns non-empty data wins.
 #### hmdb
 
 - **Data:** HMDB, PubChem, ChEBI, DrugBank, KEGG compound.
-- **Access:** `omnipath_resources.inputs.hmdb` (requires pypath).
+- **Access:** `omnipath_resources.inputs.hmdb` (requires omnipath-resources).
 - **Organism-specific:** Human-derived data, but identifiers are universal.
 - **When to force:** HMDB-centric metabolite lookups.
 
@@ -453,7 +453,7 @@ returns non-empty data wins.
 
 - **Data:** Pairwise metabolite ID cross-references from MNXref
   `chem_xref.tsv` (3.4M cross-reference entries).
-- **Access:** `omnipath_resources.inputs.metanetx.metanetx_mapping()` (requires pypath).
+- **Access:** `omnipath_resources.inputs.metanetx.metanetx_mapping()` (requires omnipath-resources).
 - **Organism-specific:** No (chemicals are universal).
 - **Supported pairs:** bigg↔chebi, kegg↔chebi, hmdb↔chebi,
   lipidmaps↔chebi, swisslipids↔chebi, and all metanetx↔*
@@ -468,7 +468,7 @@ returns non-empty data wins.
 
 - **Data:** BiGG Models universal metabolite TSV (9,090 universal
   metabolites across 85+ models).
-- **Access:** `omnipath_resources.inputs.bigg.bigg_metabolite_mapping()` (requires pypath).
+- **Access:** `omnipath_resources.inputs.bigg.bigg_metabolite_mapping()` (requires omnipath-resources).
 - **Organism-specific:** No (chemicals are universal).
 - **Supported pairs:** bigg↔chebi, bigg↔hmdb, bigg↔kegg,
   bigg↔metanetx.
@@ -501,7 +501,7 @@ To add a new data source:
         ):
             import omnipath_resources.inputs.mybackend as mymod
             # ... fetch and return dict[str, set[str]]
-            raise ImportError  # if pypath not available
+            raise ImportError  # if omnipath-resources not available
 
         def _read_direct(
             self, id_type, target_id_type, ncbi_tax_id,

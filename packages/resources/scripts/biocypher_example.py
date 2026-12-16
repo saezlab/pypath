@@ -4,7 +4,7 @@
 """
 This is a script to exemplarise the usage of an adapter 
 (pypath_biocypher_adapter) to create a BioCypher-compatible graph 
-database from pypath objects. The mode of interaction with the graph in 
+database from omnipath-resources objects. The mode of interaction with the graph in 
 this case is the passing of the locally instantiated Neo4j driver to the 
 biocypher module, which resembles just one of multiple possible modes of 
 interaction. Merging nodes and edges with an UNWIND APOC call is safe, 
@@ -50,7 +50,7 @@ def bc_write_online():
     # existing BioCypher graph.
     bcy_adapter = adapter.BiocypherAdapter(db_name = "test", wipe=True)
 
-    # Build a pypath network database:
+    # Build a omnipath-resources network database:
     bcy_adapter.build_python_object()
 
     # Load the python database object into the connected Neo4j DB:
@@ -66,7 +66,7 @@ def bc_write_offline():
     # Instantiating adapter in offline mode
     bcy_adapter = adapter.BiocypherAdapter(offline=True)
 
-    # Build a pypath network database:
+    # Build a omnipath-resources network database:
     bcy_adapter.build_python_object()
 
     # Write CSVs for admin import function

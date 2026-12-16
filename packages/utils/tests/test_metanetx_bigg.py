@@ -22,7 +22,7 @@ class TestMetaNetXBackend:
         assert backend.name == "metanetx"
 
     def test_read_bigg_to_chebi(self):
-        """Mock pypath and verify read returns dict[str, set[str]]."""
+        """Mock omnipath-resources and verify read returns dict[str, set[str]]."""
         with patch("omnipath_resources.inputs.metanetx.metanetx_mapping") as mock:
             mock.return_value = {
                 "atp": {"CHEBI:30616"},
@@ -45,7 +45,7 @@ class TestMetaNetXBackend:
             assert result == {}
 
     def test_fallback_on_import_error(self):
-        """Returns empty dict when pypath not available."""
+        """Returns empty dict when omnipath-resources not available."""
         with patch.object(
             MetaNetXBackend, "_read_via_pypath", side_effect=ImportError
         ):
@@ -105,7 +105,7 @@ class TestBiggBackend:
         assert result == {}
 
     def test_read_empty_when_no_data(self):
-        """Returns empty dict when pypath returns nothing."""
+        """Returns empty dict when omnipath-resources returns nothing."""
         with patch("omnipath_resources.inputs.bigg.bigg_metabolite_mapping") as mock:
             mock.return_value = {}
             backend = BiggBackend()

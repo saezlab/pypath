@@ -240,7 +240,7 @@ class AdminService:
         )
         if self._injected_ops and not checker():
             raise BuildUnavailable(
-                "Resource builds need pypath (omnipath-build pipeline)."
+                "Resource builds need omnipath-resources (omnipath-build pipeline)."
                 if needs_pipeline
                 else "Hub export is not available in this API process."
             )
