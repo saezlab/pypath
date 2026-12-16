@@ -50,6 +50,8 @@ class ResourceCv(CvEnum):
     # Accessions as assigned on pypath master, where these modules were added.
     PMIDB = ("OM:1169", "PMI-DB", "http://easybioai.com/PMIDB/")
     METACHATDB = ("OM:1182", "MetaChatDB", "https://github.com/SonghaoLuo/MetaChat")
+    PHISTO = ("OM:1183", "PHISTO", "https://phisto.org/")
+    PHIBASE = ("OM:1184", "PHI-base", "http://www.phi-base.org/")
 
     # Metabolite and lipid databases (OM:1170-1179 range)
     HMDB = ("OM:1170", "Human Metabolome Database", "https://hmdb.ca/")

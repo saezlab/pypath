@@ -20,7 +20,7 @@ from omnipath_resources.internals.tabular_builder import (
     RelationBuilder,
 )
 from omnipath_resources.inputs_v2.base import Dataset, Download, Resource, ResourceConfig
-from omnipath_resources.inputs_v2.parsers.phibase import iter_phi_phenotypes
+from omnipath_resources.inputs_v2.parsers.phi_base import iter_phi_phenotypes
 from omnipath_resources.share.downloads import download_and_open
 
 

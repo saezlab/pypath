@@ -2661,6 +2661,48 @@
     },
     "input_module_url": "https://github.com/saezlab/pypath/blob/parquet-migration/packages/resources/omnipath_resources/inputs_v2/phenol_explorer.py"
   },
+  "phi_base": {
+    "display_name": "PHI-base",
+    "short": "PHI-base",
+    "full_name": "PHI-base",
+    "synonyms": [],
+    "description": "Experimentally supported pathogen-host phenotype annotations for pathogen genes and genotypes.",
+    "tags": [
+      "disease_phenotype",
+      "trait_associations",
+      "experimental",
+      "literature_curated"
+    ],
+    "website": "https://phi5.phi-base.org/",
+    "license": "Creative Commons Attribution 4.0 International license",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "license_use": {
+      "academic": "allowed",
+      "commercial": "allowed"
+    },
+    "input_module_url": "https://github.com/saezlab/pypath/blob/parquet-migration/packages/resources/omnipath_resources/inputs_v2/phi_base.py"
+  },
+  "phisto": {
+    "display_name": "PHISTO",
+    "short": "PHISTO",
+    "full_name": "PHISTO",
+    "synonyms": [],
+    "description": "Pathogen-host interaction data with identifiers and experimental evidence.",
+    "tags": [
+      "disease_phenotype",
+      "physical_interactions",
+      "experimental",
+      "literature_curated"
+    ],
+    "website": "https://phisto.org/",
+    "license": "Free for academic use, restrictions may apply for commercial use",
+    "license_url": null,
+    "license_use": {
+      "academic": "allowed",
+      "commercial": "unknown"
+    },
+    "input_module_url": "https://github.com/saezlab/pypath/blob/parquet-migration/packages/resources/omnipath_resources/inputs_v2/phisto.py"
+  },
   "phobius": {
     "display_name": "Phobius",
     "short": "Phobius",
@@ -2784,6 +2826,25 @@
       "commercial": "not_allowed"
     },
     "input_module_url": "https://github.com/saezlab/pypath/blob/parquet-migration/packages/resources/omnipath_resources/inputs_v2/phosphosite.py"
+  },
+  "phytohub": {
+    "display_name": "PhytoHub",
+    "short": "PhytoHub",
+    "full_name": "PhytoHub",
+    "synonyms": [],
+    "description": "Dietary phytochemicals, food sources, and their metabolites.",
+    "tags": [
+      "nutrition",
+      "food_composition"
+    ],
+    "website": "https://phytohub.eu/",
+    "license": "Free for academic use, restrictions may apply for commercial use",
+    "license_url": null,
+    "license_use": {
+      "academic": "allowed",
+      "commercial": "unknown"
+    },
+    "input_module_url": "https://github.com/saezlab/pypath/blob/parquet-migration/packages/resources/omnipath_resources/inputs_v2/phytohub.py"
   },
   "pmidb": {
     "display_name": "PMI-DB",
