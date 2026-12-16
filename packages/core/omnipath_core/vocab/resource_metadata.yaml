@@ -2661,7 +2661,7 @@
     },
     "input_module_url": "https://github.com/saezlab/pypath/blob/parquet-migration/packages/resources/omnipath_resources/inputs_v2/phenol_explorer.py"
   },
-  "phi_base": {
+  "phibase": {
     "display_name": "PHI-base",
     "short": "PHI-base",
     "full_name": "PHI-base",
@@ -2680,7 +2680,7 @@
       "academic": "allowed",
       "commercial": "allowed"
     },
-    "input_module_url": "https://github.com/saezlab/pypath/blob/parquet-migration/packages/resources/omnipath_resources/inputs_v2/phi_base.py"
+    "input_module_url": "https://github.com/saezlab/pypath/blob/parquet-migration/packages/resources/omnipath_resources/inputs_v2/phibase.py"
   },
   "phisto": {
     "display_name": "PHISTO",
