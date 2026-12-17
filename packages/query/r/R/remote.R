@@ -96,10 +96,48 @@ print.omnipath_api <- function(x, ...) {
   .api_query(con, "entity_search", c(list(query = query, limit = as.integer(limit)), filters))
 }
 
-.api_relations <- function(con, entities, limit, filters) {
-  filters <- .api_filters("relations", c("entities", "max_relations"), filters)
+.api_relations <- function(con, entities, limit, after, filters, page_size = NULL) {
+  filters <- .api_filters("relations", c("entities", "max_relations", "after_relation_key"), filters)
   if (!is.null(entities)) filters$entities <- as.list(unlist(entities))
-  .api_query(con, "relations", c(filters, list(max_relations = as.integer(limit))))
+  if (is.null(page_size)) {
+    contract <- .contract()
+    page_size <- if (!is.null(contract$relation_export_chunk_size)) {
+      contract$relation_export_chunk_size
+    } else {
+      contract$relation_export_limit
+    }
+  }
+  page_size <- as.integer(page_size)
+  paths <- character()
+  on.exit(unlink(paths), add = TRUE)
+  cursor <- if (is.null(after)) NULL else as.character(after)
+  fetched <- 0L
+  repeat {
+    take <- if (is.null(limit)) page_size else min(as.integer(limit) - fetched, page_size)
+    body <- c(filters, list(max_relations = as.integer(take)))
+    if (!is.null(cursor)) body$after_relation_key <- cursor
+    response <- .api_request(con, "POST", "/query/relations",
+      query = list(format = "parquet"), body = body)
+    path <- tempfile("omnipath-", fileext = ".parquet")
+    writeBin(httr2::resp_body_raw(response), path)
+    paths <- c(paths, path)
+    row_count <- httr2::resp_header(response, "x-row-count")
+    has_more <- httr2::resp_header(response, "x-has-more")
+    next_cursor <- httr2::resp_header(response, "x-next-cursor")
+    if (!is.null(row_count)) {
+      fetched <- fetched + as.integer(row_count)
+    } else {
+      fetched <- fetched + as.integer(DBI::dbGetQuery(con$state$db,
+        sprintf("SELECT count(*) AS n FROM read_parquet(%s)", .quote(path)))$n[[1]])
+    }
+    if (!identical(has_more, "true") || is.null(next_cursor) || !nzchar(next_cursor)) break
+    if (!is.null(limit) && fetched >= as.integer(limit)) break
+    cursor <- next_cursor
+  }
+  table <- .api_table(con)
+  listed <- paste(vapply(paths, .quote, ""), collapse = ", ")
+  DBI::dbExecute(con$state$db, sprintf("CREATE TABLE %s AS SELECT * FROM read_parquet([%s])", table, listed))
+  DBI::dbGetQuery(con$state$db, sprintf("SELECT * FROM %s", table))
 }
 
 .api_entity <- function(con, entity_key, simplify) {

@@ -2,7 +2,9 @@
 -- Relations as the explorer exports them: one row per relation with its annotations,
 -- evidence and the product records its evidence names. Endpoint filters (entities,
 -- scope entities, reference keys) read the endpoint table's ranges; the other filters
--- are conditions on the relations. At most max_relations relations, by key.
+-- are conditions on the relations. Ordered by key (relation_n); after_relation_key
+-- resumes strictly after a previous relation_key, and max_relations bounds the slice
+-- (NULL returns every matching relation).
 -- param: entities VARCHAR[] = NULL
 -- param: gene_mode VARCHAR = "any"
 -- param: scope_entity_ids VARCHAR[] = NULL
@@ -27,7 +29,8 @@
 -- param: transcript_entity_keys VARCHAR[] = NULL
 -- param: isoform_identifiers VARCHAR[] = NULL
 -- param: molecular_endpoint_mode VARCHAR = "any"
--- param: max_relations INTEGER = 100000
+-- param: after_relation_key VARCHAR = NULL
+-- param: max_relations INTEGER = NULL
 -- param: resources VARCHAR[] = NULL
 -- output: table rows
 -- example: {"entities": ["TP53"]}
@@ -44,6 +47,15 @@ SELECT true
 -- (the relation_folds fragment's, of the candidates)
 SELECT DISTINCT relation_n FROM __candidate_rows WHERE NOT list_has_all({{resources}}, resources) ORDER BY relation_n
 
+-- step: after_exact AS value when {{after_relation_key}} IS NOT NULL
+SELECT relation_n FROM relation WHERE relation_key = {{after_relation_key}}
+
+-- step: after_fallback AS value when {{after_relation_key}} IS NOT NULL AND {{after_exact}} IS NULL
+SELECT coalesce(max(relation_n), 0)::INTEGER FROM relation WHERE relation_key <= {{after_relation_key}}
+
+-- step: after_n AS value
+SELECT coalesce({{after_exact}}, {{after_fallback}})::INTEGER
+
 -- step: selection AS table
 -- the relations to return, by key: the filters read the candidates' filter columns, so
 -- that only the returned relations' rows are read below (not every candidate's), and
@@ -51,11 +63,12 @@ SELECT DISTINCT relation_n FROM __candidate_rows WHERE NOT list_has_all({{resour
 -- keys is read much more slowly)
 SELECT relation_n FROM (
     SELECT r.relation_n FROM __candidate_rows r
-    WHERE {{keyed}} AND {{include:relation_conditions r}}
+    WHERE {{keyed}} AND ({{after_n}} IS NULL OR r.relation_n > {{after_n}}) AND {{include:relation_conditions r}}
     UNION ALL
     SELECT r.relation_n FROM relation r
-    WHERE NOT {{keyed}} AND (op_unset({{scope}})
-        OR r.relation_n IN (SELECT relation_n FROM relation_resource WHERE resource IN ({{scope*}})))
+    WHERE NOT {{keyed}} AND ({{after_n}} IS NULL OR r.relation_n > {{after_n}})
+        AND (op_unset({{scope}})
+            OR r.relation_n IN (SELECT relation_n FROM relation_resource WHERE resource IN ({{scope*}})))
         AND {{include:relation_conditions r}})
 ORDER BY relation_n
 LIMIT {{max_relations}}

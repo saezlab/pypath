@@ -257,6 +257,7 @@
  "macro_files": [
   "shape.sql"
  ],
+ "relation_export_chunk_size": 100000,
  "relation_export_limit": 100000,
  "biolink_names": [
   [

@@ -473,8 +473,12 @@ export interface paths {
         put?: never;
         /**
          * Export Slice
-         * @description A filtered relation slice as Parquet: at most 100,000 relations, with their
-         *     annotations and evidence.
+         * @description A filtered relation slice as Parquet, with its annotations and evidence.
+         *
+         *     Streams all matching relations by default in bounded chunks. Pass ``limit`` to cap
+         *     the number of rows and ``cursor`` (from ``X-Next-Cursor``) to resume after a previous
+         *     slice. Response headers include ``X-Row-Count``, ``X-Has-More``, and (when more rows
+         *     follow) ``X-Next-Cursor``.
          */
         post: operations["export_slice_export_post"];
         delete?: never;
@@ -1841,6 +1845,11 @@ export interface components {
          * @description A relation slice, defined by filters (entity and group keys included).
          */
         ExportRequest: {
+            /**
+             * Cursor
+             * @description Last relation_key from a previous export (X-Next-Cursor) to resume after.
+             */
+            cursor?: string | null;
             filters?: components["schemas"]["SearchFilters"];
             /**
              * Format
@@ -1850,9 +1859,9 @@ export interface components {
             format: "parquet";
             /**
              * Limit
-             * @default 100000
+             * @description Maximum number of relations to return. Omit for all matching relations.
              */
-            limit: number;
+            limit?: number | null;
             /** Resources */
             resources?: string[] | null;
         } & {

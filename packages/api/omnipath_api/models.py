@@ -549,7 +549,15 @@ class ExportRequest(APIModel):
     filters: SearchFilters = Field(default_factory=SearchFilters)
     resources: list[str] | None = None
     format: Literal["parquet"] = "parquet"
-    limit: int = Field(default=100_000, ge=1, le=100_000)
+    limit: int | None = Field(
+        default=None,
+        ge=1,
+        description="Maximum number of relations to return. Omit for all matching relations.",
+    )
+    cursor: str | None = Field(
+        default=None,
+        description="Last relation_key from a previous export (X-Next-Cursor) to resume after.",
+    )
 
 
 class RelationMolecularEvidence(APIModel):

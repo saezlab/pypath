@@ -29,6 +29,9 @@ from .remote import (
 from . import steps
 from .steps import apply_settings
 
+RELATION_EXPORT_CHUNK_SIZE: int = CONTRACT.get(
+    "relation_export_chunk_size", CONTRACT["relation_export_limit"]
+)
 RELATION_EXPORT_LIMIT: int = CONTRACT["relation_export_limit"]
 # Macro parameters that take one value; every other filter takes a list, and one value
 # stands for a list of one.
@@ -452,7 +455,8 @@ class Client:
         self,
         entities: str | Sequence[str] | None = None,
         *,
-        limit: int = RELATION_EXPORT_LIMIT,
+        limit: int | None = None,
+        after: str | None = None,
         **filters: Any,
     ) -> duckdb.DuckDBPyRelation:
         """Relations as the explorer exports them: one row per relation with its
@@ -462,18 +466,27 @@ class Client:
         ``gene:entrez:7157``, at either endpoint. ``filters`` are the explorer's, such
         as ``sources``, ``predicates``, ``taxonomy_ids``, ``signs``,
         ``reference_entity_keys``, ``protein_entity_keys`` and ``isoform_identifiers``.
-        At most 100,000 relations; larger selections are SQL on ``relation``. The
-        query ``relations``."""
-        if not 1 <= limit <= RELATION_EXPORT_LIMIT:
-            raise ValueError(f"limit must be between 1 and {RELATION_EXPORT_LIMIT}")
+        Pass ``limit`` to cap the number of relations returned and ``after`` (a
+        ``relation_key``) to resume after a previous slice; ``limit=None`` returns all
+        matching relations. The query ``relations``."""
+        if limit is not None and limit < 1:
+            raise ValueError("limit must be at least 1")
         if "entity_ids" in filters:
             if entities is not None:
                 raise TypeError("Give entities once: positionally or as entity_ids")
             entities = filters.pop("entity_ids")
-        named = self._filters("relations", {"entities", "max_relations"}, filters)
+        named = self._filters(
+            "relations", {"entities", "max_relations", "after_relation_key"}, filters
+        )
         if entities is not None:
             named["entities"] = _value("entities", entities)
-        return self.query("relations", **named, max_relations=int(limit))
+        if after is not None:
+            named["after_relation_key"] = str(after)
+        return self.query(
+            "relations",
+            **named,
+            max_relations=None if limit is None else int(limit),
+        )
 
     def entity(self, entity_key: str) -> dict[str, Any] | None:
         """One entity by its exact key (as ``search`` returns it), with its identifiers,

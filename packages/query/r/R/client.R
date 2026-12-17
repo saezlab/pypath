@@ -235,7 +235,7 @@ op_sql <- function(con, query, params = NULL) {
 
 # Macro parameters that take one value; every other filter takes a list, and one
 # value stands for a list of one.
-.scalars <- c("gene_mode", "molecular_endpoint_mode", "is_directed", "sign", "min_evidence_count", "max_results", "max_relations")
+.scalars <- c("gene_mode", "molecular_endpoint_mode", "is_directed", "sign", "min_evidence_count", "max_results", "max_relations", "after_relation_key")
 .biolink <- c(predicates = "predicate", interaction_types = "class", entity_types = "class", partner_types = "class")
 
 .parameters <- function(con, macro, internal) {
@@ -327,26 +327,28 @@ op_search <- function(con, query, limit = 20, ..., lazy = FALSE) {
 #' Relations as the explorer exports them
 #'
 #' One row per relation with its annotations, evidence and the product records its
-#' evidence names; at most 100,000 relations (larger selections are SQL on
-#' `relation`). The query `relations`.
+#' evidence names; pass `limit` to cap the result and `after` (a `relation_key`)
+#' to resume after a previous slice (`NULL` returns all matching relations). The
+#' query `relations`.
 #'
 #' @param con A connection from [op_connect()].
 #' @param entities Exact names, identifiers, entity keys or group keys such as
 #'   `gene:entrez:7157`, at either endpoint, or `NULL`.
-#' @param limit The most relations to return.
+#' @param limit The most relations to return, or `NULL` for all matching relations.
+#' @param after Resume strictly after this `relation_key`, or `NULL`.
 #' @param ... The explorer's filters, such as `sources`, `predicates`,
 #'   `taxonomy_ids`, `signs`, `reference_entity_keys`, `protein_entity_keys`,
 #'   `isoform_identifiers`, `gene_mode`.
 #' @param lazy Return a dplyr table instead of a data frame.
 #' @return A data frame; annotations, evidence and product records are list columns.
 #' @export
-op_relations <- function(con, entities = NULL, limit = 100000, ..., lazy = FALSE) {
-  most <- .contract()$relation_export_limit
-  if (limit < 1 || limit > most) stop("limit must be between 1 and ", format(most, big.mark = ","), call. = FALSE)
-  if (.is_api(con)) return(.api_relations(con, entities, limit, list(...)))
-  filters <- .filters(con, "relations", c("entities", "max_relations"), list(...))
+op_relations <- function(con, entities = NULL, limit = NULL, after = NULL, ..., lazy = FALSE) {
+  if (!is.null(limit) && limit < 1) stop("limit must be at least 1", call. = FALSE)
+  if (.is_api(con)) return(.api_relations(con, entities, limit, after, list(...)))
+  filters <- .filters(con, "relations", c("entities", "max_relations", "after_relation_key"), list(...))
   if (!is.null(entities)) filters$entities <- as.list(entities)
-  filters$max_relations <- as.integer(limit)
+  if (!is.null(after)) filters$after_relation_key <- as.character(after)
+  filters$max_relations <- if (is.null(limit)) NULL else as.integer(limit)
   .lazy_or_frame(con, .run_query(con, "relations", filters, output = "table"), lazy)
 }
 

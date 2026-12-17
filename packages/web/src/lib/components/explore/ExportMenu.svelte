@@ -26,8 +26,8 @@
     body: Record<string, unknown>;
     /** What is exported, e.g. 'relations'; names the file. */
     name: string;
-    /** Most rows one export returns. */
-    limit: number;
+    /** Optional row cap; omit when exporting all matching rows. */
+    limit?: number;
     /** Why the current results cannot be exported; the menu explains it instead. */
     disabledReason?: string;
   } = $props();
@@ -84,7 +84,10 @@
   </DropdownMenuTrigger>
   <DropdownMenuContent align="end" class="w-64">
     <DropdownMenuLabel class="text-xs font-normal text-muted-foreground">
-      {disabledReason ?? `Current results as Parquet, up to ${limit.toLocaleString('en')} ${name}`}
+      {disabledReason ??
+        (limit != null
+          ? `Current results as Parquet, up to ${limit.toLocaleString('en')} ${name}`
+          : `All matching ${name} as Parquet`)}
     </DropdownMenuLabel>
     <DropdownMenuSeparator />
     <DropdownMenuItem onSelect={download} disabled={downloading || !!disabledReason}>

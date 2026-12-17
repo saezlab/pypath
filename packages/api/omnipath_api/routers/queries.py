@@ -6,10 +6,12 @@ import io
 from typing import Any, Literal
 
 from fastapi import APIRouter, Body, HTTPException, Request
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
+from starlette.background import BackgroundTask
 
 from omnipath_client.local import steps
-from omnipath_api.routers.common import _call
+from omnipath_api.routers.common import _call, _unlink
+from omnipath_api.routers.export import export_headers
 
 router = APIRouter()
 PARQUET = "application/vnd.apache.parquet"
@@ -51,6 +53,29 @@ def run_named_query(
     output = "json" if format == "json" else "table"
     if output not in steps.load(name).outputs:
         raise HTTPException(status_code=422, detail=f"{name} has no {format} answer")
+    if name == "relations" and output == "table":
+        try:
+            bound = steps.bind(steps.load(name), params)
+            max_relations = bound.pop("max_relations")
+            after_relation_key = bound.pop("after_relation_key")
+            result = _call(
+                request,
+                "export_relations_file",
+                bound,
+                resources,
+                limit=max_relations,
+                cursor=after_relation_key,
+            )
+        except TypeError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return FileResponse(
+            result.path,
+            media_type=result.content_type,
+            headers=export_headers(result),
+            background=BackgroundTask(_unlink, result.path),
+        )
     try:
         result = _call(request, "run_query", name, params, resources, output=output)
     except TypeError as exc:

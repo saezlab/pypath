@@ -391,8 +391,9 @@ def test_prebuilt_queries_answer_like_the_api(service):
             db.relations("TP53", source="alpha")
         with pytest.raises(TypeError, match="once"):
             db.relations("TP53", entity_ids=["TP53"])
+        assert db.relations(limit=100_001).count("*").fetchone() == (2,)
         with pytest.raises(ValueError, match="limit"):
-            db.relations(limit=100_001)
+            db.relations(limit=0)
 
         details = db.entity(key("P04637"))
         assert details["entity"]["label"] == "TP53"
@@ -661,6 +662,33 @@ def test_api_mode_answers_like_local_mode(service):
             assert remote.entity("0" * 64) is None
             with pytest.raises(TypeError, match="Unknown filters"):
                 remote.relations("TP53", no_such_filter=1)
+            with pytest.raises(ValueError, match="limit"):
+                remote.relations("TP53", limit=0)
+            with pytest.raises(ValueError, match="limit"):
+                local.relations("TP53", limit=0)
+
+            # Unbounded (> 100k limit) and multi-page API relations match local mode.
+            all_local = local.relations("TP53", limit=100_001).to_arrow_table()
+            all_remote = remote.relations("TP53", limit=100_001, page_size=1).to_arrow_table()
+            assert canonical(all_remote) == canonical(all_local)
+            keys = all_local["relation_key"].to_pylist()
+            assert len(keys) >= 2
+            assert (
+                local.relations("TP53", after=keys[0]).to_arrow_table()["relation_key"].to_pylist()
+                == keys[1:]
+            )
+            assert (
+                remote.relations("TP53", after=keys[0], page_size=1)
+                .to_arrow_table()["relation_key"]
+                .to_pylist()
+                == keys[1:]
+            )
+            assert (
+                remote.relations("TP53", limit=1, page_size=1)
+                .to_arrow_table()["relation_key"]
+                .to_pylist()
+                == keys[:1]
+            )
             with pytest.raises(ClientError, match="local installation"):
                 remote.sql("SELECT 1")
             assert {r["resource_id"] for r in remote.resources()} == {"alpha", "beta", "gamma"}

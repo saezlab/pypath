@@ -154,10 +154,13 @@ test_that("prebuilt queries answer like the explorer", {
   expect_equal(nrow(op_relations(con, c("caffeine", "O'Brien"))), 2)
   expect_equal(nrow(op_relations(con, "gene:entrez:7157")), 2)
   expect_equal(nrow(op_relations(con, limit = 1)), 1)
+  expect_equal(nrow(op_relations(con, limit = 100001)), 2)
+  first_key <- relations$relation_key[[1]]
+  expect_equal(op_relations(con, "TP53", after = first_key)$relation_key, relations$relation_key[-1])
   expect_error(op_relations(con, "TP53", sources = "gamma"), "unavailable")
   expect_error(op_relations(con, "TP53", source = "alpha"), "Unknown filters: \\['source'\\]")
   expect_error(op_relations(con, "TP53", predicates = "nonsense"), "Unknown Biolink predicate: nonsense")
-  expect_error(op_relations(con, limit = 100001), "limit")
+  expect_error(op_relations(con, limit = 0), "limit")
 
   details <- op_entity(con, found$entity_key)
   expect_equal(details$entity$label, "TP53")

@@ -63,8 +63,8 @@ def engine(tmp_path):
     result.close()
 
 
-def _export(engine, filters, limit=100_000):
-    data, _ = engine.export_slice(filters, limit=limit)
+def _export(engine, filters, limit=None, **kwargs):
+    data, _ = engine.export_slice(filters, limit=limit, **kwargs)
     return pq.read_table(io.BytesIO(data))
 
 
@@ -107,3 +107,37 @@ def test_export_without_endpoint_filters_applies_filters_before_the_limit(engine
     table = _export(engine, {"predicates": ["affects"]}, limit=2)
     assert table.num_rows == 2
     assert set(table["predicate"].to_pylist()) == {"affects"}
+
+
+def test_export_chunks_and_cursor_match_full_slice(engine):
+    full = _export(engine, {"entity_ids": ["HUB"]})
+    assert full.num_rows == 6
+
+    # Multi-chunk export (chunk_size=2 over 6 rows) produces identical table and rows.
+    chunked = _export(engine, {"entity_ids": ["HUB"]}, chunk_size=2)
+    assert chunked.equals(full)
+
+    # Multi-chunk export without endpoint filters also preserves exact order and rows.
+    full_unkeyed = _export(engine, {"predicates": ["interacts_with"]})
+    chunked_unkeyed = _export(engine, {"predicates": ["interacts_with"]}, chunk_size=1)
+    assert chunked_unkeyed.equals(full_unkeyed)
+
+    # Cursor pagination with export_slice_file walks all 6 rows cleanly and cleans up files.
+    collected = []
+    cursor = None
+    while True:
+        result = engine.export_slice_file(
+            {"entity_ids": ["HUB"]}, limit=2, cursor=cursor, chunk_size=1
+        )
+        try:
+            part = pq.read_table(result.path)
+            assert part.num_rows == result.row_count
+            collected.extend(part["relation_key"].to_pylist())
+            cursor = result.next_cursor
+            if not result.has_more:
+                assert cursor is None
+                break
+            assert cursor == part["relation_key"].to_pylist()[-1]
+        finally:
+            result.path.unlink(missing_ok=True)
+    assert collected == full["relation_key"].to_pylist()

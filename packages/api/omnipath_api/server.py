@@ -125,6 +125,7 @@ def create_app(
         allow_origins=["*"],
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["*"],
+        expose_headers=["X-Row-Count", "X-Has-More", "X-Next-Cursor", "Content-Disposition"],
     )
     app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=5)
 

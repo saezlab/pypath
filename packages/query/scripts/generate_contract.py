@@ -30,7 +30,10 @@ from omnipath_core.schema import (
     SERVING_TABLES,
 )
 from omnipath_core.serving_tables import serving_queries
-from omnipath_api.queries.services.export import RELATION_EXPORT_LIMIT
+from omnipath_api.queries.services.export import (
+    RELATION_EXPORT_CHUNK_SIZE,
+    RELATION_EXPORT_LIMIT,
+)
 
 QUERY = Path(__file__).resolve().parents[1]
 SQL = QUERY / "sql"
@@ -247,6 +250,7 @@ def contract() -> dict:
         "derived_tables": derived_tables(),
         "indexes": INDEXES,
         "macro_files": ["shape.sql"],
+        "relation_export_chunk_size": RELATION_EXPORT_CHUNK_SIZE,
         "relation_export_limit": RELATION_EXPORT_LIMIT,
         "biolink_names": biolink_names(),
         # Tables of rules the queries read, created on each connection from here (so

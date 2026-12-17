@@ -363,7 +363,6 @@
     endpoint="/export"
     body={{ filters: exportFilters }}
     name="relations"
-    limit={100_000}
     disabledReason={exportable
       ? undefined
       : 'Choose an entity or filters first: exports cover specific relations, not the whole collection.'}

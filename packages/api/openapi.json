@@ -1554,6 +1554,18 @@
         "additionalProperties": true,
         "description": "A relation slice, defined by filters (entity and group keys included).",
         "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last relation_key from a previous export (X-Next-Cursor) to resume after.",
+            "title": "Cursor"
+          },
           "filters": {
             "$ref": "#/components/schemas/SearchFilters"
           },
@@ -1564,11 +1576,17 @@
             "type": "string"
           },
           "limit": {
-            "default": 100000,
-            "maximum": 100000.0,
-            "minimum": 1.0,
-            "title": "Limit",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Maximum number of relations to return. Omit for all matching relations.",
+            "title": "Limit"
           },
           "resources": {
             "anyOf": [
@@ -5866,7 +5884,7 @@
     },
     "/export": {
       "post": {
-        "description": "A filtered relation slice as Parquet: at most 100,000 relations, with their\nannotations and evidence.",
+        "description": "A filtered relation slice as Parquet, with its annotations and evidence.\n\nStreams all matching relations by default in bounded chunks. Pass ``limit`` to cap\nthe number of rows and ``cursor`` (from ``X-Next-Cursor``) to resume after a previous\nslice. Response headers include ``X-Row-Count``, ``X-Has-More``, and (when more rows\nfollow) ``X-Next-Cursor``.",
         "operationId": "export_slice_export_post",
         "requestBody": {
           "content": {

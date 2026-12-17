@@ -27,6 +27,9 @@ from .contracts import CONTRACT, validate_catalog, validate_url
 from .errors import ClientError
 
 DEFAULT_API_URL = "https://omnipath-metabo-dev.schaul.click/api"
+RELATION_EXPORT_CHUNK_SIZE: int = CONTRACT.get(
+    "relation_export_chunk_size", CONTRACT["relation_export_limit"]
+)
 RELATION_EXPORT_LIMIT: int = CONTRACT["relation_export_limit"]
 # The local search's columns and their types.
 _answers = itertools.count()
@@ -189,22 +192,69 @@ class ApiClient:
         self,
         entities: str | Sequence[str] | None = None,
         *,
-        limit: int = RELATION_EXPORT_LIMIT,
+        limit: int | None = None,
+        after: str | None = None,
+        page_size: int = RELATION_EXPORT_CHUNK_SIZE,
         **filters: Any,
     ) -> duckdb.DuckDBPyRelation:
         """Relations as the explorer exports them, with their annotations, evidence and
         the product records their evidence names; the filters of the local
-        ``relations``. At most 100,000 relations."""
-        if not 1 <= limit <= RELATION_EXPORT_LIMIT:
-            raise ValueError(f"limit must be between 1 and {RELATION_EXPORT_LIMIT}")
+        ``relations``. ``limit=None`` pages through all matching relations in bounded
+        chunks; pass ``after`` (a ``relation_key``) to resume after a previous slice."""
+        if limit is not None and limit < 1:
+            raise ValueError("limit must be at least 1")
+        if page_size < 1:
+            raise ValueError("page_size must be at least 1")
         if "entity_ids" in filters:
             if entities is not None:
                 raise TypeError("Give entities once: positionally or as entity_ids")
             entities = filters.pop("entity_ids")
-        named = self._filters("relations", {"entities", "max_relations"}, filters)
+        named = self._filters(
+            "relations", {"entities", "max_relations", "after_relation_key"}, filters
+        )
         if entities is not None:
             named["entities"] = _value("entities", entities)
-        return self.query("relations", **named, max_relations=int(limit))
+
+        table = f"answer_{next(_answers)}"
+        with tempfile.TemporaryDirectory(prefix="omnipath-") as directory:
+            paths: list[str] = []
+            cursor = None if after is None else str(after)
+            fetched = 0
+            page_index = 0
+            while True:
+                take = page_size if limit is None else min(limit - fetched, page_size)
+                body = {**named, "max_relations": int(take)}
+                if cursor is not None:
+                    body["after_relation_key"] = cursor
+                response = self._request(
+                    "POST",
+                    "/query/relations",
+                    params={"format": "parquet"},
+                    json=body,
+                )
+                path = Path(directory) / f"part_{page_index}.parquet"
+                path.write_bytes(response.content)
+                paths.append(str(path))
+                page_index += 1
+
+                row_count_header = response.headers.get("x-row-count")
+                has_more_header = response.headers.get("x-has-more")
+                next_cursor = response.headers.get("x-next-cursor")
+                if row_count_header is not None:
+                    fetched += int(row_count_header)
+                else:
+                    fetched += self._db.execute(
+                        "SELECT count(*) FROM read_parquet(?)", [str(path)]
+                    ).fetchone()[0]
+                if has_more_header != "true" or not next_cursor:
+                    break
+                if limit is not None and fetched >= limit:
+                    break
+                cursor = next_cursor
+
+            quoted = ", ".join("'" + p.replace("'", "''") + "'" for p in paths)
+            self._db.execute(f"CREATE TABLE {table} AS SELECT * FROM read_parquet([{quoted}])")
+        return self._db.table(table)
 
     def metsigdb(self, **filters: Any) -> dict[str, Any]:
         """Metabolite memberships of resource-native sets (MetSigDB), one page: ``count``,

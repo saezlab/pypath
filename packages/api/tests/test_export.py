@@ -45,11 +45,93 @@ def rows(response):
     return pq.read_table(io.BytesIO(response.content)).to_pylist()
 
 
-def test_exports_are_parquet_and_relation_exports_are_bounded(tmp_path):
+def test_exports_are_parquet_and_support_unbounded_and_paged_slices(tmp_path):
     api = client(tmp_path)
-    assert len(rows(api.post("/export", json={"limit": 2}))) == 2
-    assert api.post("/export", json={"limit": 100_001}).status_code == 422
+    all_resp = api.post("/export", json={})
+    all_rows = rows(all_resp)
+    assert len(all_rows) == 3
+    assert all_resp.headers["x-row-count"] == "3"
+    assert all_resp.headers["x-has-more"] == "false"
+    assert "x-next-cursor" not in all_resp.headers
+
+    # A limit above the old 100k cap is accepted, while invalid limits/formats fail 422.
+    over_100k = api.post("/export", json={"limit": 100_001})
+    assert len(rows(over_100k)) == 3
+    assert over_100k.headers["x-has-more"] == "false"
+    assert api.post("/export", json={"limit": 0}).status_code == 422
     assert api.post("/export", json={"format": "csv"}).status_code == 422
+
+    # Keyset paging via limit + X-Next-Cursor walks every row without gaps or duplicates.
+    first = api.post("/export", json={"limit": 2})
+    first_rows = rows(first)
+    assert [r["relation_key"] for r in first_rows] == [r["relation_key"] for r in all_rows[:2]]
+    assert first.headers["x-row-count"] == "2"
+    assert first.headers["x-has-more"] == "true"
+    cursor = first.headers["x-next-cursor"]
+    assert cursor == first_rows[-1]["relation_key"]
+
+    second = api.post("/export", json={"limit": 2, "cursor": cursor})
+    second_rows = rows(second)
+    assert [r["relation_key"] for r in second_rows] == [r["relation_key"] for r in all_rows[2:]]
+    assert second.headers["x-row-count"] == "1"
+    assert second.headers["x-has-more"] == "false"
+    assert "x-next-cursor" not in second.headers
+
+    # Exact-boundary limit reports has_more=false when no further rows exist.
+    exact = api.post("/export", json={"limit": 3})
+    assert len(rows(exact)) == 3
+    assert exact.headers["x-has-more"] == "false"
+    assert "x-next-cursor" not in exact.headers
+
+
+def test_export_and_query_relations_chunk_past_chunk_size(tmp_path, monkeypatch):
+    from omnipath_api.queries.services import export as export_service
+
+    api = client(tmp_path)
+    # Force chunking every 1 row to exercise multi-chunk ParquetWriter streaming.
+    original = export_service.ExportQueries.export_relations_file
+
+    def small_chunks(self, params, resources=None, *, limit=None, cursor=None, chunk_size=1):
+        return original(self, params, resources, limit=limit, cursor=cursor, chunk_size=1)
+
+    monkeypatch.setattr(export_service.ExportQueries, "export_relations_file", small_chunks)
+
+    exported = api.post("/export", json={})
+    export_rows = rows(exported)
+    assert [r["relation_key"] for r in export_rows] == ["r0", "r1", "r2"]
+    assert exported.headers["x-row-count"] == "3"
+    assert exported.headers["x-has-more"] == "false"
+
+    # Generic /query/relations endpoint also streams across chunks and emits pagination headers.
+    queried = api.post("/query/relations", params={"format": "parquet"}, json={})
+    assert [r["relation_key"] for r in rows(queried)] == ["r0", "r1", "r2"]
+    assert queried.headers["x-row-count"] == "3"
+    assert queried.headers["x-has-more"] == "false"
+
+    paged = api.post(
+        "/query/relations",
+        params={"format": "parquet"},
+        json={"max_relations": 2},
+    )
+    assert [r["relation_key"] for r in rows(paged)] == ["r0", "r1"]
+    assert paged.headers["x-has-more"] == "true"
+    assert paged.headers["x-next-cursor"] == "r1"
+
+    rest = api.post(
+        "/query/relations",
+        params={"format": "parquet"},
+        json={"after_relation_key": paged.headers["x-next-cursor"]},
+    )
+    assert [r["relation_key"] for r in rows(rest)] == ["r2"]
+    assert rest.headers["x-has-more"] == "false"
+
+    # Non-existent cursor key between existing keys and past the end both behave cleanly.
+    mid = api.post("/export", json={"cursor": "r0z"})
+    assert [r["relation_key"] for r in rows(mid)] == ["r1", "r2"]
+    empty = api.post("/export", json={"cursor": "r9"})
+    assert rows(empty) == []
+    assert empty.headers["x-row-count"] == "0"
+    assert empty.headers["x-has-more"] == "false"
 
 
 def test_group_keys_select_their_members(tmp_path):
